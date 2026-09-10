@@ -26,12 +26,22 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   nombres del enum `evento_tipo`; se suma `Recuperatorio`). Migración
   `20261209120000_eventos_hora_nota_tipo.sql`, solo aditiva, que se aplica a
   mano **antes** de desplegar la app.
+- Tres carreras nuevas de UTN, Plan 2026: **Licenciatura en Inteligencia
+  Artificial** (Ord. 2188/2189), **Licenciatura en Seguridad Informática**
+  (Ord. 2190/2191) y **Licenciatura en Ciencia de Datos** (Ord. 2194/2195),
+  con su plan de estudios y su régimen de correlatividades completo. Todavía
+  sin comisiones: los planes son de Rectorado y no hay horarios de cátedra.
+- `src/lib/data/registry.test.ts`: chequeo de integridad del catálogo entero
+  (ids únicos por carrera, correlativas que apuntan a materias existentes,
+  nombre corto y prefijo presentes para toda carrera del registry).
 
 ### Changed
 - Nuevo lenguaje visual: claro "Libreta" y oscuro "Nocturno", Instrument Sans +
   IBM Plex Mono.
 - Ningún control nativo del navegador: selector, fecha, hora, nota y
   confirmaciones son componentes propios, con un test que lo controla.
+- `app/plan/page.tsx` usa `NOMBRES_CARRERAS` del registry en vez de mantener
+  su propia copia de la tabla.
 
 ### Fixed
 - Las fechas de hoy ya no se calculan en UTC (en Argentina caían el día

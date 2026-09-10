@@ -13,6 +13,9 @@ insert into carreras (universidad_id, slug, nombre, plan, titulo_intermedio, tit
   ((select id from universidades where slug = 'utn-frlp'), 'utn-mecanica-2023', 'Ingeniería Mecánica', 'Ord. 1027', 'No posee', 'Ingeniero/a Mecánico/a', 39),
   ((select id from universidades where slug = 'utn-frlp'), 'utn-quimica-2008', 'Ingeniería Química', 'Ord. 1028 (2008)', 'Técnico Universitario en Química', 'Ingeniero/a Químico/a', 35),
   ((select id from universidades where slug = 'utn-frlp'), 'utn-electrica-2023', 'Ingeniería Eléctrica', 'Plan 2023', 'No posee', 'Ingeniero/a Electricista', 41),
+  ((select id from universidades where slug = 'utn-frlp'), 'utn-ia-2026', 'Licenciatura en Inteligencia Artificial', 'Plan 2026', 'No posee', 'Licenciado/a en Inteligencia Artificial', 0),
+  ((select id from universidades where slug = 'utn-frlp'), 'utn-seginf-2026', 'Licenciatura en Seguridad Informática', 'Plan 2026', 'No posee', 'Licenciado/a en Seguridad Informática', 0),
+  ((select id from universidades where slug = 'utn-frlp'), 'utn-cienciadatos-2026', 'Licenciatura en Ciencia de Datos', 'Plan 2026', 'No posee', 'Licenciado/a en Ciencia de Datos', 0),
   ((select id from universidades where slug = 'unlp'), 'unlp-apu-2021', 'Analista Programador Universitario', 'Plan 2021', '', 'Analista Programador Universitario', 0),
   ((select id from universidades where slug = 'unlp'), 'unlp-sistemas-2021', 'Licenciatura en Sistemas', 'Plan 2021', 'Analista en TIC', 'Licenciado/a en Sistemas', 0),
   ((select id from universidades where slug = 'unlp'), 'unlp-informatica-2021', 'Licenciatura en Informática', 'Plan 2021', 'Analista en TIC', 'Licenciado/a en Informática', 0),
@@ -3241,6 +3244,299 @@ begin
   ) as x(materia_codigo, comision_codigo, dia, hora_inicio, hora_fin)
   join materias m on m.carrera_id = v_carrera_id and m.codigo = x.materia_codigo
   join comisiones c on c.materia_id = m.id and c.codigo = x.comision_codigo;
+
+end $$;
+
+-- ── utn-ia-2026 ──
+do $$
+declare
+  v_carrera_id uuid;
+begin
+  select id into v_carrera_id from carreras where slug = 'utn-ia-2026';
+
+  insert into materias (carrera_id, codigo, numero, nombre, nivel, carga_horaria, duracion, es_electiva, es_placeholder_electiva, horas_anuales_electiva, horas_anuales_requeridas, es_seminario, fuera_de_plan, solo_ingenieria) values
+    (v_carrera_id, 'UTN-AM1', '01', 'Análisis Matemático I', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-AGA', '02', 'Álgebra y Geometría Analítica', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-3', '03', 'Lógica y Estructuras Discretas', 1, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-4', '04', 'Sistemas de Procesos de Negocios', 1, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-5', '05', 'Arquitectura de Computadoras', 1, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-6', '06', 'Algoritmos y Estructuras de Datos', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-ING1', '07', 'Inglés I', 1, '2 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-8', '08', 'Sistemas Operativos', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-9', '09', 'Sintaxis y Semántica de los Lenguajes', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-10', '10', 'Paradigmas de Programación', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-11', '11', 'Comunicación de Datos', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-12', '12', 'Análisis de Sistemas de Información', 2, '6 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-13', '13', 'Probabilidad y Estadística', 2, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-14', '14', 'Bases de Datos', 3, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-15', '15', 'Desarrollo de Software', 3, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-16', '16', 'Diseño de Sistemas de Información', 3, '6 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-17', '17', 'Inteligencia Artificial', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-ING2', '18', 'Inglés II', 3, '2 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-19', '19', 'Aprendizaje Automático', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-20', '20', 'Redes de Datos', 3, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-21', '21', 'Ciencia de Datos', 4, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-22', '22', 'Visión Artificial y Lenguaje Natural', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-23', '23', 'Aprendizaje Profundo', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-24', '24', 'Electiva I', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-25', '25', 'Electiva II', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'IA-26', '26', 'Trabajo Final Integrador', 4, '5 hs/sem', 'A', false, false, null, null, false, false, false)
+  on conflict (carrera_id, codigo) do nothing;
+
+  insert into correlatividades (materia_id, requisito_id, tipo)
+  select m.id, r.id, x.tipo::tipo_correlatividad
+  from (values
+    ('IA-8', 'IA-5', 'cursada'),
+    ('IA-9', 'IA-3', 'cursada'),
+    ('IA-9', 'IA-6', 'cursada'),
+    ('IA-10', 'IA-3', 'cursada'),
+    ('IA-10', 'IA-6', 'cursada'),
+    ('IA-11', 'IA-5', 'aprobada'),
+    ('IA-12', 'IA-6', 'cursada'),
+    ('IA-12', 'IA-4', 'cursada'),
+    ('IA-13', 'UTN-AM1', 'cursada'),
+    ('IA-13', 'UTN-AGA', 'cursada'),
+    ('IA-14', 'IA-9', 'cursada'),
+    ('IA-14', 'IA-12', 'cursada'),
+    ('IA-14', 'IA-3', 'aprobada'),
+    ('IA-14', 'IA-6', 'aprobada'),
+    ('IA-15', 'IA-10', 'cursada'),
+    ('IA-15', 'IA-12', 'cursada'),
+    ('IA-15', 'IA-3', 'aprobada'),
+    ('IA-15', 'IA-6', 'aprobada'),
+    ('IA-16', 'IA-10', 'cursada'),
+    ('IA-16', 'IA-12', 'cursada'),
+    ('IA-16', 'UTN-ING1', 'aprobada'),
+    ('IA-16', 'IA-6', 'aprobada'),
+    ('IA-16', 'IA-4', 'aprobada'),
+    ('IA-17', 'IA-13', 'aprobada'),
+    ('UTN-ING2', 'UTN-ING1', 'cursada'),
+    ('IA-19', 'IA-10', 'cursada'),
+    ('IA-19', 'IA-13', 'cursada'),
+    ('IA-19', 'UTN-AM1', 'aprobada'),
+    ('IA-19', 'UTN-AGA', 'aprobada'),
+    ('IA-19', 'IA-6', 'aprobada'),
+    ('IA-20', 'IA-8', 'cursada'),
+    ('IA-20', 'IA-11', 'cursada'),
+    ('IA-21', 'IA-13', 'aprobada'),
+    ('IA-21', 'IA-14', 'aprobada'),
+    ('IA-22', 'UTN-AM1', 'aprobada'),
+    ('IA-22', 'UTN-AGA', 'aprobada'),
+    ('IA-22', 'IA-6', 'aprobada'),
+    ('IA-22', 'IA-10', 'aprobada'),
+    ('IA-23', 'IA-17', 'cursada'),
+    ('IA-23', 'IA-19', 'cursada'),
+    ('IA-26', 'IA-17', 'cursada'),
+    ('IA-26', 'IA-19', 'cursada'),
+    ('IA-26', 'IA-12', 'aprobada'),
+    ('IA-26', 'IA-15', 'aprobada'),
+    ('IA-26', 'IA-16', 'aprobada')
+  ) as x(materia_codigo, requisito_codigo, tipo)
+  join materias m on m.carrera_id = v_carrera_id and m.codigo = x.materia_codigo
+  join materias r on r.carrera_id = v_carrera_id and r.codigo = x.requisito_codigo
+  on conflict do nothing;
+
+end $$;
+
+-- ── utn-seginf-2026 ──
+do $$
+declare
+  v_carrera_id uuid;
+begin
+  select id into v_carrera_id from carreras where slug = 'utn-seginf-2026';
+
+  insert into materias (carrera_id, codigo, numero, nombre, nivel, carga_horaria, duracion, es_electiva, es_placeholder_electiva, horas_anuales_electiva, horas_anuales_requeridas, es_seminario, fuera_de_plan, solo_ingenieria) values
+    (v_carrera_id, 'UTN-AM1', '01', 'Análisis Matemático I', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-AGA', '02', 'Álgebra y Geometría Analítica', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-3', '03', 'Lógica y Estructuras Discretas', 1, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-4', '04', 'Sistemas de Procesos de Negocios', 1, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-5', '05', 'Arquitectura de Computadoras', 1, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-6', '06', 'Algoritmos y Estructuras de Datos', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-7', '07', 'Sistemas Operativos', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-8', '08', 'Sintaxis y Semántica de los Lenguajes', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-9', '09', 'Paradigmas de Programación', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-10', '10', 'Comunicación de Datos', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-ING1', '11', 'Inglés I', 2, '2 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-12', '12', 'Análisis de Sistemas de Información', 2, '6 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-13', '13', 'Diseño de Sistemas de Información', 3, '6 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-14', '14', 'Bases de Datos', 3, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-15', '15', 'Desarrollo de Software', 3, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-ING2', '16', 'Inglés II', 3, '2 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-17', '17', 'Seguridad en los Sistemas de Información', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-18', '18', 'Criptografía y Seguridad Criptográfica', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-19', '19', 'Ingeniería Social y Ética', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-20', '20', 'Redes de Datos', 4, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-21', '21', 'Gestión y Gobierno de la Seguridad Informática', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-22', '22', 'Seguridad en Infraestructura', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-23', '23', 'Análisis Forense y Pericial', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-24', '24', 'Electiva I', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-25', '25', 'Electiva II', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'SEG-26', '26', 'Proyecto Final Integrador', 4, '5 hs/sem', 'A', false, false, null, null, false, false, false)
+  on conflict (carrera_id, codigo) do nothing;
+
+  insert into correlatividades (materia_id, requisito_id, tipo)
+  select m.id, r.id, x.tipo::tipo_correlatividad
+  from (values
+    ('SEG-7', 'SEG-5', 'cursada'),
+    ('SEG-8', 'SEG-3', 'cursada'),
+    ('SEG-8', 'SEG-6', 'cursada'),
+    ('SEG-9', 'SEG-3', 'cursada'),
+    ('SEG-9', 'SEG-6', 'cursada'),
+    ('SEG-10', 'SEG-5', 'aprobada'),
+    ('SEG-12', 'SEG-6', 'cursada'),
+    ('SEG-12', 'SEG-4', 'cursada'),
+    ('SEG-13', 'SEG-9', 'cursada'),
+    ('SEG-13', 'SEG-12', 'cursada'),
+    ('SEG-13', 'SEG-6', 'aprobada'),
+    ('SEG-13', 'SEG-4', 'aprobada'),
+    ('SEG-13', 'UTN-ING1', 'aprobada'),
+    ('SEG-14', 'SEG-8', 'cursada'),
+    ('SEG-14', 'SEG-12', 'cursada'),
+    ('SEG-14', 'SEG-3', 'aprobada'),
+    ('SEG-14', 'SEG-6', 'aprobada'),
+    ('SEG-15', 'SEG-9', 'cursada'),
+    ('SEG-15', 'SEG-12', 'cursada'),
+    ('SEG-15', 'SEG-3', 'aprobada'),
+    ('SEG-15', 'SEG-6', 'aprobada'),
+    ('UTN-ING2', 'UTN-ING1', 'cursada'),
+    ('SEG-17', 'SEG-10', 'cursada'),
+    ('SEG-17', 'SEG-12', 'cursada'),
+    ('SEG-17', 'SEG-6', 'aprobada'),
+    ('SEG-17', 'SEG-4', 'aprobada'),
+    ('SEG-17', 'UTN-ING1', 'aprobada'),
+    ('SEG-18', 'SEG-8', 'cursada'),
+    ('SEG-18', 'SEG-9', 'cursada'),
+    ('SEG-18', 'UTN-AM1', 'aprobada'),
+    ('SEG-18', 'UTN-AGA', 'aprobada'),
+    ('SEG-19', 'SEG-12', 'cursada'),
+    ('SEG-19', 'SEG-4', 'aprobada'),
+    ('SEG-20', 'SEG-7', 'cursada'),
+    ('SEG-20', 'SEG-10', 'cursada'),
+    ('SEG-21', 'SEG-17', 'cursada'),
+    ('SEG-21', 'SEG-19', 'cursada'),
+    ('SEG-21', 'SEG-12', 'aprobada'),
+    ('SEG-22', 'SEG-14', 'cursada'),
+    ('SEG-22', 'SEG-15', 'cursada'),
+    ('SEG-22', 'UTN-ING2', 'cursada'),
+    ('SEG-22', 'SEG-10', 'aprobada'),
+    ('SEG-23', 'SEG-17', 'cursada'),
+    ('SEG-23', 'SEG-18', 'cursada'),
+    ('SEG-23', 'SEG-19', 'cursada'),
+    ('SEG-23', 'SEG-7', 'aprobada'),
+    ('SEG-23', 'SEG-10', 'aprobada'),
+    ('SEG-23', 'SEG-12', 'aprobada'),
+    ('SEG-26', 'UTN-ING2', 'cursada'),
+    ('SEG-26', 'SEG-18', 'cursada'),
+    ('SEG-26', 'SEG-12', 'aprobada'),
+    ('SEG-26', 'SEG-13', 'aprobada'),
+    ('SEG-26', 'SEG-15', 'aprobada'),
+    ('SEG-26', 'SEG-17', 'aprobada')
+  ) as x(materia_codigo, requisito_codigo, tipo)
+  join materias m on m.carrera_id = v_carrera_id and m.codigo = x.materia_codigo
+  join materias r on r.carrera_id = v_carrera_id and r.codigo = x.requisito_codigo
+  on conflict do nothing;
+
+end $$;
+
+-- ── utn-cienciadatos-2026 ──
+do $$
+declare
+  v_carrera_id uuid;
+begin
+  select id into v_carrera_id from carreras where slug = 'utn-cienciadatos-2026';
+
+  insert into materias (carrera_id, codigo, numero, nombre, nivel, carga_horaria, duracion, es_electiva, es_placeholder_electiva, horas_anuales_electiva, horas_anuales_requeridas, es_seminario, fuera_de_plan, solo_ingenieria) values
+    (v_carrera_id, 'UTN-AM1', '01', 'Análisis Matemático I', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-AGA', '02', 'Álgebra y Geometría Analítica', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-3', '03', 'Lógica y Estructuras Discretas', 1, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-4', '04', 'Algoritmos y Estructuras de Datos', 1, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-ING1', '05', 'Inglés', 1, '2 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-6', '06', 'Sistemas de Procesos de Negocios', 1, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-7', '07', 'Arquitectura de Computadoras', 1, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'UTN-AM2', '08', 'Análisis Matemático II', 2, '5 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-9', '09', 'Sintaxis y Semántica de los Lenguajes', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-10', '10', 'Paradigmas de Programación', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-11', '11', 'Probabilidad y Estadística', 2, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-12', '12', 'Análisis de Sistemas de Información', 2, '6 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-13', '13', 'Sistemas Operativos', 2, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-14', '14', 'Tecnología y Sociedad', 2, '2 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-15', '15', 'Estadística Avanzada para Ciencia de Datos', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-16', '16', 'Bases de Datos', 3, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-17', '17', 'Diseño de Sistemas de Información', 3, '6 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-18', '18', 'Ética y Gobernanza de Datos', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-19', '19', 'Inteligencia Artificial', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-20', '20', 'Aprendizaje Automático', 3, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-21', '21', 'Desarrollo de Software', 3, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-22', '22', 'Ciencia de Datos', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-23', '23', 'Seguridad en los Sistemas de Información', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-24', '24', 'Investigación Operativa', 4, '4 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-25', '25', 'Infraestructura para Ciencia de Datos', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-26', '26', 'Visualización y Comunicación de Datos', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-27', '27', 'Electiva I', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-28', '28', 'Electiva II', 4, '3 hs/sem', 'A', false, false, null, null, false, false, false),
+    (v_carrera_id, 'CD-29', '29', 'Trabajo Final Integrador', 4, '4 hs/sem', 'A', false, false, null, null, false, false, false)
+  on conflict (carrera_id, codigo) do nothing;
+
+  insert into correlatividades (materia_id, requisito_id, tipo)
+  select m.id, r.id, x.tipo::tipo_correlatividad
+  from (values
+    ('UTN-AM2', 'UTN-AM1', 'cursada'),
+    ('UTN-AM2', 'UTN-AGA', 'cursada'),
+    ('CD-9', 'CD-3', 'cursada'),
+    ('CD-9', 'CD-4', 'cursada'),
+    ('CD-10', 'CD-3', 'cursada'),
+    ('CD-10', 'CD-4', 'cursada'),
+    ('CD-11', 'UTN-AM1', 'cursada'),
+    ('CD-11', 'UTN-AGA', 'cursada'),
+    ('CD-12', 'CD-4', 'cursada'),
+    ('CD-12', 'CD-6', 'cursada'),
+    ('CD-13', 'CD-7', 'cursada'),
+    ('CD-15', 'UTN-AM2', 'cursada'),
+    ('CD-15', 'CD-11', 'cursada'),
+    ('CD-15', 'UTN-AM1', 'aprobada'),
+    ('CD-15', 'UTN-AGA', 'aprobada'),
+    ('CD-16', 'CD-9', 'cursada'),
+    ('CD-16', 'CD-12', 'cursada'),
+    ('CD-16', 'CD-3', 'aprobada'),
+    ('CD-16', 'CD-4', 'aprobada'),
+    ('CD-17', 'CD-10', 'cursada'),
+    ('CD-17', 'CD-12', 'cursada'),
+    ('CD-17', 'CD-4', 'aprobada'),
+    ('CD-17', 'UTN-ING1', 'aprobada'),
+    ('CD-17', 'CD-6', 'aprobada'),
+    ('CD-18', 'CD-14', 'cursada'),
+    ('CD-18', 'CD-12', 'aprobada'),
+    ('CD-19', 'CD-11', 'aprobada'),
+    ('CD-19', 'CD-12', 'aprobada'),
+    ('CD-20', 'CD-16', 'cursada'),
+    ('CD-20', 'CD-11', 'aprobada'),
+    ('CD-20', 'CD-12', 'aprobada'),
+    ('CD-21', 'CD-10', 'cursada'),
+    ('CD-21', 'CD-12', 'cursada'),
+    ('CD-21', 'CD-3', 'aprobada'),
+    ('CD-21', 'CD-4', 'aprobada'),
+    ('CD-21', 'CD-6', 'aprobada'),
+    ('CD-22', 'CD-15', 'cursada'),
+    ('CD-22', 'CD-11', 'aprobada'),
+    ('CD-22', 'CD-12', 'aprobada'),
+    ('CD-23', 'CD-16', 'cursada'),
+    ('CD-23', 'CD-12', 'aprobada'),
+    ('CD-23', 'CD-13', 'aprobada'),
+    ('CD-24', 'CD-11', 'cursada'),
+    ('CD-24', 'UTN-AM2', 'aprobada'),
+    ('CD-25', 'CD-16', 'cursada'),
+    ('CD-25', 'CD-13', 'aprobada'),
+    ('CD-26', 'CD-11', 'aprobada'),
+    ('CD-26', 'CD-16', 'aprobada'),
+    ('CD-29', 'CD-17', 'cursada'),
+    ('CD-29', 'CD-18', 'cursada'),
+    ('CD-29', 'CD-12', 'aprobada'),
+    ('CD-29', 'CD-15', 'aprobada'),
+    ('CD-29', 'CD-16', 'aprobada')
+  ) as x(materia_codigo, requisito_codigo, tipo)
+  join materias m on m.carrera_id = v_carrera_id and m.codigo = x.materia_codigo
+  join materias r on r.carrera_id = v_carrera_id and r.codigo = x.requisito_codigo
+  on conflict do nothing;
 
 end $$;
 

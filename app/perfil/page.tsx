@@ -27,6 +27,9 @@ const CARRERAS_POR_UNI: Record<string, { id: string, name: string }[]> = {
     { id: 'utn-mecanica-2023', name: 'Ingeniería Mecánica (Plan 2023)' },
     { id: 'utn-quimica-2008', name: 'Ingeniería Química (Plan 2008)' },
     { id: 'utn-electrica-2023', name: 'Ingeniería Eléctrica (Plan 2023)' },
+    { id: 'utn-ia-2026', name: 'Licenciatura en Inteligencia Artificial (Plan 2026)' },
+    { id: 'utn-seginf-2026', name: 'Licenciatura en Seguridad Informática (Plan 2026)' },
+    { id: 'utn-cienciadatos-2026', name: 'Licenciatura en Ciencia de Datos (Plan 2026)' },
   ],
   'unlp': [
     { id: 'unlp-apu-2021', name: 'Analista Programador Universitario (Plan 2021)' },

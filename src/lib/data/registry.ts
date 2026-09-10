@@ -8,6 +8,9 @@ import * as UtnIndustrial2008 from './utn/industrial-2008';
 import * as UtnMecanica2023 from './utn/mecanica-2023';
 import * as UtnQuimica2008 from './utn/quimica-2008';
 import * as UtnElectrica2023 from './utn/electrica-2023';
+import * as UtnIa2026 from './utn/inteligencia-artificial-2026';
+import * as UtnSegInf2026 from './utn/seguridad-informatica-2026';
+import * as UtnCienciaDatos2026 from './utn/ciencia-de-datos-2026';
 import * as UnlpApu2021 from './unlp/apu-2021';
 import * as UnlpSistemas2021 from './unlp/sistemas-2021';
 import * as UnlpInformatica2021 from './unlp/informatica-2021';
@@ -25,6 +28,9 @@ export const careersRegistry: Record<string, CareerData> = {
   'utn-mecanica-2023': UtnMecanica2023,
   'utn-quimica-2008': UtnQuimica2008,
   'utn-electrica-2023': UtnElectrica2023,
+  'utn-ia-2026': UtnIa2026,
+  'utn-seginf-2026': UtnSegInf2026,
+  'utn-cienciadatos-2026': UtnCienciaDatos2026,
   'unlp-apu-2021': UnlpApu2021,
   'unlp-sistemas-2021': UnlpSistemas2021,
   'unlp-informatica-2021': UnlpInformatica2021,
@@ -62,6 +68,9 @@ export const CAREER_MATERIA_PREFIX: Record<string, string | null> = {
   'utn-mecanica-2023': 'MEC-',
   'utn-quimica-2008': 'QUI-',
   'utn-electrica-2023': 'ELE-',
+  'utn-ia-2026': 'IA-',
+  'utn-seginf-2026': 'SEG-',
+  'utn-cienciadatos-2026': 'CD-',
   'unlp-sonido-2023': 'TU',
   'unlp-sistemas-2021': null,
   'unlp-informatica-2021': null,
@@ -82,6 +91,9 @@ export const NOMBRES_CARRERAS: Record<string, string> = {
   'utn-mecanica-2023': 'Ingeniería Mecánica',
   'utn-quimica-2008': 'Ingeniería Química',
   'utn-electrica-2023': 'Ingeniería Eléctrica',
+  'utn-ia-2026': 'Lic. en Inteligencia Artificial',
+  'utn-seginf-2026': 'Lic. en Seguridad Informática',
+  'utn-cienciadatos-2026': 'Lic. en Ciencia de Datos',
   'unlp-apu-2021': 'APU (UNLP)',
   'unlp-sistemas-2021': 'Lic. en Sistemas (UNLP)',
   'unlp-informatica-2021': 'Lic. en Informática (UNLP)',
