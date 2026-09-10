@@ -29,8 +29,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Tres carreras nuevas de UTN, Plan 2026: **Licenciatura en Inteligencia
   Artificial** (Ord. 2188/2189), **Licenciatura en Seguridad Informática**
   (Ord. 2190/2191) y **Licenciatura en Ciencia de Datos** (Ord. 2194/2195),
-  con su plan de estudios y su régimen de correlatividades completo. Todavía
-  sin comisiones: los planes son de Rectorado y no hay horarios de cátedra.
+  con su plan de estudios y su régimen de correlatividades completo. Las
+  materias que los Anexos II/III de esas ordenanzas declaran equivalentes u
+  homogéneas con Ingeniería en Sistemas comparten su id ('SIS-*', 'UTN-*'),
+  así que el progreso ya cargado en Sistemas aparece aprobado en las
+  licenciaturas. Todavía sin comisiones: los planes son de Rectorado y no hay
+  horarios de cátedra.
 - `src/lib/data/registry.test.ts`: chequeo de integridad del catálogo entero
   (ids únicos por carrera, correlativas que apuntan a materias existentes,
   nombre corto y prefijo presentes para toda carrera del registry).
@@ -48,6 +52,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   anterior después de las 21).
 - Guardar varias materias seguidas ya no pisa los cambios anteriores en
   pantalla.
+- Borrar una carrera ya no se lleva puesto el progreso de otra que comparte
+  esos ids: `borrarCarrera` saltea el borrado por prefijo si alguna carrera
+  que queda usa materias con ese prefijo. Antes de las licenciaturas 2026 no
+  pasaba, porque ninguna carrera compartía el prefijo de otra.
 
 ## [2.2.0] - 2026-09-04
 

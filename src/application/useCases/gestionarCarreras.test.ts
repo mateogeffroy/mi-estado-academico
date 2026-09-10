@@ -80,6 +80,26 @@ describe('borrarCarrera', () => {
     expect(deps.progresoRepository.borrarPorPrefijo).not.toHaveBeenCalledWith('u1', 'UTN-');
   });
 
+  it('con una licenciatura 2026 activa, NO borra por prefijo SIS- (comparte esos ids)', async () => {
+    const deps = depsFake();
+
+    await borrarCarrera('u1', 'utn-sistemas-2023', ['utn-sistemas-2023', 'utn-ia-2026'], deps);
+
+    expect(deps.progresoRepository.borrarPorPrefijo).not.toHaveBeenCalledWith('u1', 'SIS-');
+    expect(deps.eventosRepository.borrarPorPrefijo).not.toHaveBeenCalledWith('u1', 'SIS-');
+    expect(deps.carrerasRepository.borrarCarrera).toHaveBeenCalledWith('u1', 'utn-sistemas-2023');
+  });
+
+  it('borrar la licenciatura sí limpia su prefijo propio, y deja intacto lo de Sistemas', async () => {
+    const deps = depsFake();
+
+    await borrarCarrera('u1', 'utn-ia-2026', ['utn-sistemas-2023', 'utn-ia-2026'], deps);
+
+    expect(deps.progresoRepository.borrarPorPrefijo).toHaveBeenCalledWith('u1', 'IA-');
+    expect(deps.progresoRepository.borrarPorPrefijo).not.toHaveBeenCalledWith('u1', 'SIS-');
+    expect(deps.progresoRepository.borrarPorPrefijo).not.toHaveBeenCalledWith('u1', 'UTN-');
+  });
+
   it('carrera sin prefijo seguro no dispara borrado por prefijo, solo la relación', async () => {
     const deps = depsFake();
 

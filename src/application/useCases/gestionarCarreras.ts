@@ -1,4 +1,4 @@
-import { getCareerPrefix } from '../../lib/data/registry';
+import { algunaCarreraUsaPrefijo, getCareerPrefix } from '../../lib/data/registry';
 import { CarrerasRepository } from '../ports/CarrerasRepository';
 import { ProgresoRepository } from '../ports/ProgresoRepository';
 import { EventosRepository } from '../ports/EventosRepository';
@@ -33,9 +33,10 @@ export async function borrarCarrera(
   deps: DependenciasBorrado
 ): Promise<string[]> {
   const prefijo = getCareerPrefix(carreraAEliminar);
+  const carrerasRestantes = todasLasCarreras.filter((id) => id !== carreraAEliminar);
   const errores: string[] = [];
 
-  if (prefijo) {
+  if (prefijo && !algunaCarreraUsaPrefijo(prefijo, carrerasRestantes)) {
     const { error: errMaterias } = await deps.progresoRepository.borrarPorPrefijo(userId, prefijo);
     if (errMaterias) errores.push(`materias exclusivas: ${errMaterias}`);
 
@@ -44,7 +45,7 @@ export async function borrarCarrera(
   }
 
   const esUTN = carreraAEliminar.startsWith('utn-');
-  const otrasCarrerasUTN = todasLasCarreras.filter((id) => id !== carreraAEliminar && id.startsWith('utn-'));
+  const otrasCarrerasUTN = carrerasRestantes.filter((id) => id.startsWith('utn-'));
 
   if (esUTN && otrasCarrerasUTN.length === 0) {
     const { error: errMateriasUTN } = await deps.progresoRepository.borrarPorPrefijo(userId, 'UTN-');

@@ -82,6 +82,17 @@ export const CAREER_MATERIA_PREFIX: Record<string, string | null> = {
 export const getCareerPrefix = (careerId: string): string | null =>
   CAREER_MATERIA_PREFIX[careerId] ?? null;
 
+// ¿Alguna de estas carreras tiene materias cuyo id arranca con `prefijo`?
+// Desde que las licenciaturas 2026 reusan los ids 'SIS-' de Ingeniería en
+// Sistemas (las equivalencias de las Ord. 2189/2191/2195), borrar Sistemas por
+// prefijo se llevaría puesto progreso que esas carreras todavía muestran.
+// ponytail: preferimos no borrar de más y dejar filas huérfanas de las
+// materias 'SIS-' que NO son compartidas (Física, Economía...). El borrado
+// exacto pide un `borrarPorIds` en el puerto de progreso, o directamente el
+// cutover al catálogo relacional (ver ARCHITECTURE.md).
+export const algunaCarreraUsaPrefijo = (prefijo: string, careerIds: string[]): boolean =>
+  careerIds.some((id) => careersRegistry[id]?.ALL.some((m) => m.id.startsWith(prefijo)));
+
 // Nombre corto de cada carrera, para selectores y tarjetas. El nombre largo
 // (con el plan) vive en la pantalla de perfil.
 export const NOMBRES_CARRERAS: Record<string, string> = {
