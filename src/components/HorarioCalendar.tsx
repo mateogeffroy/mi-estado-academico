@@ -128,7 +128,6 @@ export default function HorarioCalendar({ horarios, isEmpty, title, action, deta
           border-radius: 16px;
           border: 1px solid var(--border);
           background: var(--panel);
-          box-shadow: 0 8px 30px rgba(0,0,0,0.15);
           overflow: hidden; 
         }
 
@@ -163,10 +162,10 @@ export default function HorarioCalendar({ horarios, isEmpty, title, action, deta
         
         .cm-day.ghost { opacity: 0.35; }
         .cm-day.selected { border-color: var(--cursando) !important; background: rgba(59, 130, 246, 0.1) !important; color: var(--cursando); opacity: 1; }
-        .cm-day.today { background: var(--cursando) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); border-color: transparent !important; opacity: 1; }
+        .cm-day.today { background: var(--cursando) !important; color: #fff !important; border-color: transparent !important; opacity: 1; }
         
         .cm-dots { display: flex; gap: 3px; margin-top: auto; padding-bottom: 6px; flex-wrap: wrap; justify-content: center; width: 80%; }
-        .cm-dot { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .cm-dot { width: 6px; height: 6px; border-radius: 50%; }
         .cm-events-list { padding: 10px 20px 20px 20px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 
         .legend-btn { 
@@ -203,7 +202,6 @@ export default function HorarioCalendar({ horarios, isEmpty, title, action, deta
           padding: 16px; 
           width: max-content; 
           max-width: none; 
-          box-shadow: 0 10px 40px rgba(0,0,0,0.6); 
           z-index: 100000; 
           animation: legendFix 0.2s ease forwards; 
           cursor: default; 
@@ -341,15 +339,15 @@ export default function HorarioCalendar({ horarios, isEmpty, title, action, deta
                         
                         <div style={{ fontWeight: 'bold', marginBottom: '10px', borderBottom: '1px solid var(--border)', paddingBottom: '4px', whiteSpace: 'nowrap' }}>Eventos (Puntos)</div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                          <div style={{ width: '8px', height: '8px', minWidth: '8px', borderRadius: '50%', background: 'var(--cursando)', flexShrink: 0, boxShadow: '0 1px 2px rgba(0,0,0,0.2)' }}/>
+                          <div style={{ width: '8px', height: '8px', minWidth: '8px', borderRadius: '50%', background: 'var(--cursando)', flexShrink: 0 }}/>
                           <span style={{ whiteSpace: 'nowrap' }}>Exámenes / Parciales</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                          <div style={{ width: '8px', height: '8px', minWidth: '8px', borderRadius: '50%', background: 'var(--danger)', flexShrink: 0, boxShadow: '0 1px 2px rgba(0,0,0,0.2)' }}/>
+                          <div style={{ width: '8px', height: '8px', minWidth: '8px', borderRadius: '50%', background: 'var(--danger)', flexShrink: 0 }}/>
                           <span style={{ whiteSpace: 'nowrap' }}>Trabajos Prácticos</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-                          <div style={{ width: '8px', height: '8px', minWidth: '8px', borderRadius: '50%', background: 'var(--aprobada)', flexShrink: 0, boxShadow: '0 1px 2px rgba(0,0,0,0.2)' }}/>
+                          <div style={{ width: '8px', height: '8px', minWidth: '8px', borderRadius: '50%', background: 'var(--aprobada)', flexShrink: 0 }}/>
                           <span style={{ whiteSpace: 'nowrap' }}>Exposiciones</span>
                         </div>
                         
