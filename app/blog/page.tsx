@@ -72,7 +72,7 @@ export default function BlogIndex() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
                 {NOVEDADES.map((post) => (
                   <Link key={post.id} href={post.href} style={{ textDecoration: 'none' }}>
-                    <article className="premium-card" style={{ padding: '24px', height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid var(--border)' }}>
+                    <article className="card" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                       <div style={{ opacity: 1, display: 'flex', flexDirection: 'column', flex: 1 }}>
                         <div style={{ color: post.tagColor, fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '1px' }}>
                           {post.tag}

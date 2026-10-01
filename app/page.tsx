@@ -64,10 +64,9 @@ export default function Dashboard() {
 
   const proximosEventos = obtenerProximosEventos();
 
-  // Lista corta por default (5) con el 6to transparentado detrás de
-  // "Mostrar más" en vez de siempre mostrar todo o siempre cortar en 5.
-  const eventosVisibles = mostrarTodosEventos ? proximosEventos : proximosEventos.slice(0, 5);
-  const eventoTeaser = !mostrarTodosEventos && proximosEventos.length > 5 ? proximosEventos[5] : null;
+  // Tres alcanzan para saber qué se viene; el resto, a un click.
+  const eventosVisibles = mostrarTodosEventos ? proximosEventos : proximosEventos.slice(0, 3);
+  const eventosOcultos = proximosEventos.length - eventosVisibles.length;
 
   const formatearFecha = (fechaISO: string) => {
     const partes = fechaISO.split('-');
@@ -147,16 +146,6 @@ export default function Dashboard() {
   const eventosDeClaseHoy = (materiaId: string) =>
     detalles?.[materiaId]?.eventos?.filter((ev: any) => ev.fecha === hoyStr) || [];
 
-  // Materias "cursando" que no tienen ninguna forma de horario cargado (ni
-  // comisión elegida, ni horario personalizado): no aparecen en el calendario
-  // y por eso ameritan un aviso propio en vez de perderse silenciosamente.
-  const materiasSinHorario = cursando.filter((m: any) => {
-    const tieneComisiones = m.comisiones && m.comisiones.length > 0;
-    if (tieneComisiones) return !detalles[m.id]?.comision;
-    const horariosCustom = detalles[m.id]?.horariosCustom;
-    return !horariosCustom || horariosCustom.length === 0;
-  });
-
   // Duración (1°/2°/Anual) de una materia cursando, para filtrarla en la
   // lista de abajo con el mismo criterio que ya usa el calendario: primero
   // la comisión elegida o el horario custom, y si no hay ninguno cargado
@@ -204,31 +193,25 @@ export default function Dashboard() {
 
         .hoy-list { display: flex; flex-direction: column; gap: 10px; }
 
-        /* Agenda: lo urgente/accionable (próximos parciales, materias sin
-           horario) primero y en una tira horizontal, antes del calendario.
-           Antes vivía en una columna lateral al lado del calendario, donde
-           en mobile quedaba después de todo. */
-        .agenda-strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; }
-        .agenda-card { flex-shrink: 0; width: 240px; padding: 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); text-decoration: none; display: flex; flex-direction: column; gap: 8px; }
-        .agenda-card-evento { border-left: 3px solid var(--evento-color, var(--cursando)); }
-        .agenda-card-alerta { border-left: 3px solid var(--danger); }
-        .agenda-card-title { font-size: 0.9rem; font-weight: 700; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .agenda-card-sub { font-size: 0.75rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .agenda-card-date { align-self: flex-start; background: var(--bg); padding: 4px 10px; border-radius: 8px; font-family: var(--font-mono); font-weight: bold; font-size: 0.8rem; color: var(--text-strong); }
-        .agenda-card-cta { font-size: 0.75rem; color: var(--danger); font-weight: bold; }
-
-        /* Próximos eventos: lista vertical (no tira horizontal), con el 6to
-           registro transparentado detrás de "Mostrar más" en vez de cortar
-           en seco o mostrar todo de una. */
-        .eventos-list { display: flex; flex-direction: column; gap: 10px; }
-        .evento-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--cursando); text-decoration: none; }
+        /* Próximos eventos: tres filas y un link al resto. */
+        .eventos-list { display: flex; flex-direction: column; gap: 8px; }
+        .evento-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--cursando); text-decoration: none; }
+        .evento-row:hover { border-color: var(--cursando); }
         .evento-row-text { flex: 1; min-width: 0; }
-        .evento-row-materia { display: block; font-weight: bold; color: var(--text-strong); font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .evento-row-tipo { display: block; font-size: 0.75rem; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .evento-row-date { flex-shrink: 0; background: var(--bg); padding: 6px 10px; border-radius: 8px; font-family: var(--font-mono); font-weight: bold; font-size: 0.85rem; color: var(--text-strong); }
-        .eventos-teaser-wrap { position: relative; margin-top: 10px; }
-        .eventos-teaser-row { opacity: 0.35; pointer-events: none; filter: blur(1px); }
-        .eventos-mostrar-mas { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(to bottom, transparent, var(--bg) 65%); border: none; border-radius: 12px; color: var(--cursando); font-weight: bold; font-size: 0.85rem; cursor: pointer; }
+        .evento-row-materia { display: block; font-weight: 600; color: var(--text-strong); font-size: 0.9rem; overflow-wrap: anywhere; }
+        .evento-row-tipo { display: block; font-size: 0.78rem; margin-top: 2px; overflow-wrap: anywhere; }
+        .evento-row-date { flex-shrink: 0; font-family: var(--font-mono); font-weight: bold; font-size: 0.85rem; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+
+        .ver-mas-link { display: block; margin-top: 10px; background: none; border: none; padding: 4px 0; color: var(--cursando); font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+
+        /* Materias: una fila por materia, con su estado a la derecha. */
+        .materia-list { display: flex; flex-direction: column; gap: 6px; }
+        .materia-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--panel); border: 1px solid var(--border); text-decoration: none; }
+        .materia-row:hover { border-color: var(--cursando); }
+        .materia-row-nombre { color: var(--text-strong); font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
+        .materia-row-estado { font-size: 0.78rem; font-weight: 600; flex-shrink: 0; }
+
+        .home-vacio { color: var(--muted); font-size: 0.88rem; margin: 0; }
 
         @media (max-width: 600px) {
           .career-selector { margin: 0 auto; }
@@ -300,24 +283,6 @@ export default function Dashboard() {
           />
         </div>
 
-        {/* --- Materias sin horario cargado: aviso corto, horizontal --- */}
-        {materiasSinHorario.length > 0 && (
-          <div>
-            <h3 className="home-section-title" style={{ color: 'var(--danger)' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              Sin horario asignado ({materiasSinHorario.length})
-            </h3>
-            <div className="agenda-strip">
-              {materiasSinHorario.map((m: any) => (
-                <Link href={`/materia/${m.id}`} key={m.id} className="agenda-card agenda-card-alerta">
-                  <span className="agenda-card-title">{m.name}</span>
-                  <span className="agenda-card-cta">Cargar horario &rarr;</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* --- Próximos eventos: lista, 5 por default + teaser del 6to --- */}
         {proximosEventos.length > 0 && (
           <div>
@@ -337,75 +302,49 @@ export default function Dashboard() {
               ))}
             </div>
 
-            {eventoTeaser && (
-              <div className="eventos-teaser-wrap">
-                <div className="evento-row eventos-teaser-row" style={{ borderLeftColor: getEventColor(eventoTeaser.tipo) }}>
-                  <div className="evento-row-text">
-                    <span className="evento-row-materia">{eventoTeaser.materia}</span>
-                    <span className="evento-row-tipo" style={{ color: getEventColor(eventoTeaser.tipo) }}>{eventoTeaser.tipo}: {eventoTeaser.nombre}</span>
-                  </div>
-                  <span className="evento-row-date">{formatearFecha(eventoTeaser.fecha)}</span>
-                </div>
-                <button className="eventos-mostrar-mas" onClick={() => setMostrarTodosEventos(true)}>
-                  Mostrar {proximosEventos.length - 5} más
-                </button>
-              </div>
+            {eventosOcultos > 0 && (
+              <button className="ver-mas-link" onClick={() => setMostrarTodosEventos(true)}>
+                Ver {eventosOcultos} {eventosOcultos === 1 ? 'evento más' : 'eventos más'}
+              </button>
             )}
           </div>
         )}
 
-        {/* Lista de materias filtrada por el mismo cuatrimestre del calendario:
-            queda como acceso directo a una materia aunque no se vea su bloque
-            en el calendario (otra semana, sin horario, etc). */}
+        {/* Acceso directo a cada materia que estás cursando. Lista y no
+            grilla de tarjetas: son links, no contenido. */}
         <div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '20px' }}>
-            <h3 style={{ color: 'var(--text-strong)', fontSize: '1.3rem', margin: 0, fontWeight: 'bold' }}>Materias</h3>
-            <span style={{ fontSize: '0.85rem', color: 'var(--muted)', fontWeight: 600 }}>({cursandoFiltrado.length})</span>
-          </div>
+          <h3 className="home-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+            Mis materias
+            <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: '0.9rem' }}>({cursandoFiltrado.length})</span>
+          </h3>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
-            {cursandoFiltrado.length === 0 ? (
-              <div style={{ gridColumn: '1 / -1', padding: '30px', textAlign: 'center', color: 'var(--muted)', background: 'var(--panel)', borderRadius: '12px', border: '1px dashed var(--border)' }}>
-                {cursando.length === 0
-                  ? 'No tenés materias marcadas como "Cursando" actualmente.'
-                  : `No tenés materias marcadas en el ${filtroCuatri}º Cuatrimestre.`}
-              </div>
-            ) : (
-              cursandoFiltrado.map((m: any) => {
-                const comisionSeleccionada = detalles[m.id]?.comision;
+          {cursandoFiltrado.length === 0 ? (
+            <p className="home-vacio">
+              {cursando.length === 0
+                ? <>No tenés materias en curso. Marcalas desde el <Link href="/plan" style={{ color: 'var(--cursando)' }}>plan de estudios</Link>.</>
+                : `No tenés materias del ${filtroCuatri}º cuatrimestre.`}
+            </p>
+          ) : (
+            <div className="materia-list">
+              {cursandoFiltrado.map((m: any) => {
+                const comision = detalles[m.id]?.comision;
                 const horariosCustom = detalles[m.id]?.horariosCustom;
+                const tieneComisiones = m.comisiones && m.comisiones.length > 0;
+
+                const estado = tieneComisiones
+                  ? (comision ? { texto: `Comisión ${comision}`, color: 'var(--muted)' } : { texto: 'Elegí comisión', color: 'var(--danger)' })
+                  : (horariosCustom?.length > 0 ? { texto: 'Horario propio', color: 'var(--muted)' } : { texto: 'Cargá el horario', color: 'var(--danger)' });
 
                 return (
-                  <Link href={`/materia/${m.id}`} key={m.id} style={{ textDecoration: 'none' }}>
-                    <div className="premium-card">
-                      <div style={{ fontSize: '0.7rem', color: 'var(--muted)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                        NIVEL {m.level}
-                      </div>
-                      <div style={{ fontWeight: 700, color: 'var(--text-strong)', marginTop: '8px', fontSize: '1.15rem' }}>
-                        {m.name}
-                      </div>
-
-                      <div style={{ marginTop: '16px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-                        {m.comisiones && m.comisiones.length > 0 ? (
-                          comisionSeleccionada ? (
-                            <span style={{ color: 'var(--cursando)' }}>Comisión: {comisionSeleccionada}</span>
-                          ) : (
-                            <span style={{ color: 'var(--danger)' }}>No hay comisión</span>
-                          )
-                        ) : (
-                          horariosCustom && horariosCustom.length > 0 ? (
-                            <span style={{ color: '#f59e0b' }}>Horario Personalizado</span>
-                          ) : (
-                            <span style={{ color: 'var(--danger)' }}>Sin horario asignado</span>
-                          )
-                        )}
-                      </div>
-                    </div>
+                  <Link href={`/materia/${m.id}`} key={m.id} className="materia-row">
+                    <span className="materia-row-nombre">{m.name}</span>
+                    <span className="materia-row-estado" style={{ color: estado.color }}>{estado.texto}</span>
                   </Link>
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )}
         </div>
 
       </main>
