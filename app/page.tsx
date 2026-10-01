@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePlan } from '../src/context/PlanContext';
-import SpotlightCard from '../src/components/SpotlightCard';
 import HorarioCalendar from '../src/components/HorarioCalendar';
 import DayAgenda, { buildDayData, diaDe, formatDateStr, getEventColor } from '../src/components/DayAgenda';
 import { getCuatrimestreActual, getInhabiles } from '../src/lib/data/calendario';
@@ -378,7 +377,7 @@ export default function Dashboard() {
 
                 return (
                   <Link href={`/materia/${m.id}`} key={m.id} style={{ textDecoration: 'none' }}>
-                    <SpotlightCard className="premium-card" spotlightColor="rgba(59, 130, 246, 0.1)">
+                    <div className="premium-card">
                       <div style={{ fontSize: '0.7rem', color: 'var(--muted)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '1px' }}>
                         NIVEL {m.level}
                       </div>
@@ -401,7 +400,7 @@ export default function Dashboard() {
                           )
                         )}
                       </div>
-                    </SpotlightCard>
+                    </div>
                   </Link>
                 );
               })

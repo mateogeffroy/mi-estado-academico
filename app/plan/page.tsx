@@ -320,7 +320,6 @@ export default function PlanDeEstudios() {
                   borderRadius: '20px', fontSize: '0.75rem', fontWeight: '800',
                   letterSpacing: '0.3px', pointerEvents: 'none',
                   border: isCardColored ? '1px solid rgba(255,255,255,0.1)' : 'none',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                   fontFamily: 'system-ui, -apple-system, sans-serif',
                   fontVariantNumeric: 'tabular-nums lining-nums',
                 }}>
@@ -338,7 +337,6 @@ export default function PlanDeEstudios() {
                 borderRadius: '20px', fontSize: '0.75rem', fontWeight: '800',
                 letterSpacing: '0.3px', pointerEvents: 'none',
                 border: isCardColored ? '1px solid rgba(255,255,255,0.1)' : 'none',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                 fontFamily: 'system-ui, -apple-system, sans-serif',
               }}>
                 APU
@@ -354,7 +352,6 @@ export default function PlanDeEstudios() {
                 borderRadius: '20px', fontSize: '0.75rem', fontWeight: '800',
                 letterSpacing: '0.3px', pointerEvents: 'none',
                 border: isCardColored ? '1px solid rgba(255,255,255,0.1)' : 'none',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                 fontFamily: 'system-ui, -apple-system, sans-serif',
               }}>
                 Profesorado
@@ -491,7 +488,7 @@ export default function PlanDeEstudios() {
         .year-tab.completo { border-color: var(--aprobada); color: var(--aprobada); background: color-mix(in srgb, var(--aprobada) 8%, var(--panel)); }
         .year-tab.todos-tab { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
         /* Selección: glow sutil en vez de otro color, para no pisar el color de estado */
-        .year-tab.active { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent), 0 0 14px color-mix(in srgb, currentColor 35%, transparent); }
+        .year-tab.active { box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent); }
 
         .year-panel { animation: fadeIn 0.2s ease-out; }
         .year-panel-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
