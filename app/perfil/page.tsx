@@ -8,7 +8,6 @@ import { authPort } from '../../src/infrastructure/repositorios';
 import GradeModal from '../../src/components/GradeModal';
 import ConfirmModal from '../../src/components/ConfirmModal';
 import Card from '../../src/components/Card';
-import PerfilBuscableCard from '../../src/components/PerfilBuscableCard';
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 
@@ -237,8 +236,6 @@ export default function PerfilPage() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
-
-            <PerfilBuscableCard careerId={careerId} />
 
             <Card style={{ width: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '20px' }}>

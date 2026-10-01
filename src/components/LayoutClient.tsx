@@ -9,15 +9,12 @@ import UpdateModal, { UPDATE_VERSION_KEY } from './UpdateModal';
 import Modal from './Modal';
 import Avatar from './Avatar';
 import { supabase } from '../lib/supabase';
-import { amistadesRepository, feedbackPort } from '../infrastructure/repositorios';
-import { EVENTO_SOLICITUDES_VISTAS, solicitudesVistasAt } from '../lib/solicitudesVistas';
+import { feedbackPort } from '../infrastructure/repositorios';
 
 export default function LayoutClient({ children }: { children: React.ReactNode }) {
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
   const [hasSession, setHasSession] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [solicitudesPendientes, setSolicitudesPendientes] = useState(0);
 
   // Estado para el modal de Feedback
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
@@ -96,7 +93,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
         if (!isMounted) return;
 
         setHasSession(!!session);
-        setUserId(session?.user?.id ?? null);
         const isPublicRoute = checkIfPublicRoute(pathname);
 
         if (!session) {
@@ -124,7 +120,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== 'INITIAL_SESSION' && isMounted) {
         setHasSession(!!session);
-        setUserId(session?.user?.id ?? null);
         const isPublicRoute = checkIfPublicRoute(pathname);
 
         if (!session && !isPublicRoute) {
@@ -144,44 +139,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
       subscription.unsubscribe();
     };
   }, [pathname, router]);
-
-  // Badge de solicitudes sin responder. Cuenta sólo lo que llegó después de
-  // la última vez que el usuario miró la pestaña, así mirarla lo apaga.
-  // Se refresca por realtime (una solicitud nueva llega sola), al volver a la
-  // pestaña del navegador, y cuando el usuario marca que las vio.
-  useEffect(() => {
-    if (!userId) {
-      setSolicitudesPendientes(0);
-      return;
-    }
-
-    const recontar = () => {
-      amistadesRepository
-        .contarSolicitudesPendientes(userId, solicitudesVistasAt())
-        .then(setSolicitudesPendientes)
-        .catch(() => setSolicitudesPendientes(0));
-    };
-
-    recontar();
-
-    const canal = supabase
-      .channel(`amistades-badge-${userId}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'amistades', filter: `destinatario_id=eq.${userId}` },
-        recontar
-      )
-      .subscribe();
-
-    window.addEventListener(EVENTO_SOLICITUDES_VISTAS, recontar);
-    window.addEventListener('focus', recontar);
-
-    return () => {
-      supabase.removeChannel(canal);
-      window.removeEventListener(EVENTO_SOLICITUDES_VISTAS, recontar);
-      window.removeEventListener('focus', recontar);
-    };
-  }, [userId]);
 
   if (isChecking) {
     return (
@@ -288,16 +245,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
             box-sizing: content-box;
           }
         }
-        /* Badge de solicitudes sin responder. En el nav de escritorio va al
-           lado del texto; en la tab bar, pegado al ícono. */
-        .nav-badge {
-          display: inline-flex; align-items: center; justify-content: center;
-          min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-          background: var(--danger); color: #fff;
-          font-size: 0.7rem; font-weight: 700; line-height: 1;
-        }
-        .bottom-tab-icon { position: relative; display: flex; }
-        .nav-badge-dot { position: absolute; top: -6px; right: -10px; }
 
         .bottom-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); text-decoration: none; font-size: 0.65rem; font-weight: 700; transition: color 0.2s; }
         .bottom-tab:active { background: var(--glass-hover); }
@@ -372,15 +319,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
                   Plan de estudios
                 </Link>
 
-                <Link href="/buscar" className={`nav-link-btn${pathname === '/buscar' ? ' active' : ''}`}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                  Buscar
-                  {solicitudesPendientes > 0 && (
-                    <span className="nav-badge" title={`${solicitudesPendientes} solicitud(es) de amistad sin responder`}>
-                      {solicitudesPendientes}
-                    </span>
-                  )}
-                </Link>
 
                 {/*
                 <Link href="/blog" style={{ textDecoration: 'none' }}>
@@ -459,13 +397,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
             Blog
           </Link>
           */}
-          <Link href="/buscar" className={`bottom-tab ${pathname === '/buscar' ? 'active' : ''}`}>
-            <span className="bottom-tab-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              {solicitudesPendientes > 0 && <span className="nav-badge nav-badge-dot">{solicitudesPendientes}</span>}
-            </span>
-            Buscar
-          </Link>
           <Link href="/perfil" className={`bottom-tab ${pathname === '/perfil' ? 'active' : ''}`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             Perfil

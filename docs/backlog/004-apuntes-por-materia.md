@@ -1,8 +1,17 @@
 # 004 — Apuntes por materia
 
-- **Estado**: Implementado, a probar
+- **Estado**: DADA DE BAJA (2026-09-30)
 - **Depende de**: [001](001-red-social.md) — la visibilidad "sólo amigos" usa
   la tabla `amistades`.
+
+> **Dada de baja el 2026-09-30.** La feature no tuvo el uso esperado y sumaba
+> complejidad a una app que se quiere simple. El código se borró en la rama
+> `rediseno/01-sacar-social`; el historial queda acá por si alguna vez se
+> retoma, y las decisiones de abajo siguen siendo válidas como punto de
+> partida. Los datos en Supabase se borran con
+> `supabase/migrations/20260930120000_baja_de_la_capa_social.sql`, que es
+> destructivo y hay que correr a mano.
+
 
 ## Contexto
 
