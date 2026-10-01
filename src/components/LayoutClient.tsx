@@ -30,7 +30,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   const pathname = usePathname();
   const router = useRouter(); 
 
-  //const isBlogActive = pathname?.startsWith('/blog');
 
   useEffect(() => {
     setIsProfileMenuOpen(false);
@@ -186,27 +185,11 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
     }
   };
 
-  const navBtnBase = {
-    padding: '8px 18px',
-    fontSize: '0.95rem',
-    fontWeight: 'bold',
-    borderRadius: '10px',
-    cursor: 'pointer',
-    transition: 'all 0.4s ease',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    border: '1px solid transparent',
-    whiteSpace: 'nowrap' as const
-  };
-
   return (
     <>
       <style>{`
         .nav-full-menu { display: flex; }
         .sidebar-action-btn-custom { padding: 12px 14px !important; transition: all 0.4s ease !important; }
-        .theme-toggle-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: all 0.4s ease; padding: 0; }
-        .theme-toggle-btn:hover { color: var(--text-strong); background: var(--glass-hover); }
         .nav-link-btn {
           padding: 8px 18px; font-size: 0.95rem; font-weight: bold; border-radius: 10px;
           cursor: pointer; transition: all 0.4s ease; display: flex; align-items: center; gap: 8px;
@@ -276,39 +259,11 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
               </div>
             </Link>
 
-            <div className="nav-full-menu" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginLeft: '20px' }}>
-              {hasSession && pathname === '/' && (
-                <>
-                  <div style={{ width: '1px', height: '24px', background: 'var(--border)', margin: '0 5px' }}></div>
-
-                  <Link href="https://cafecito.app/mateogeffroy" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
-                    <button style={{ ...navBtnBase, padding: '6px 12px', background: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4-4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
-                      Cafecito
-                    </button>
-                  </Link>
-                </>
-              )}
-            </div>
           </div>
 
           <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px' }}>
             {hasSession && (
               <div className="nav-full-menu" style={{ gap: '10px', alignItems: 'center' }}>
-                <button className="theme-toggle-btn" title="Alternar tema" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-                  {mounted && theme === 'dark' ? (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, width: '24px', height: '24px' }}>
-                      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, width: '24px', height: '24px' }}>
-                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-                    </svg>
-                  )}
-                </button>
-
-                <div style={{ width: '1px', height: '24px', background: 'var(--border)', margin: '0 5px' }}></div>
-
                 <Link href="/" className={`nav-link-btn${pathname === '/' ? ' active' : ''}`}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                   Inicio
@@ -320,14 +275,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
                 </Link>
 
 
-                {/*
-                <Link href="/blog" style={{ textDecoration: 'none' }}>
-                  <button style={{ ...navBtnBase, background: isBlogActive ? 'var(--cursando)' : 'var(--glass-bg)', color: isBlogActive ? 'black' : 'var(--text-strong)', border: isBlogActive ? 'none' : '1px solid var(--border)' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
-                    Blog
-                  </button>
-                </Link>
-                */}
 
                 <div style={{ width: '1px', height: '24px', background: 'var(--border)', margin: '0 5px' }}></div>
               </div>
@@ -348,6 +295,23 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
                 {isProfileMenuOpen && (
                   <div className="profile-dropdown-menu">
+                    <button
+                      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                      className="profile-dropdown-item"
+                    >
+                      {mounted && theme === 'dark' ? (
+                        <>
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                          Tema claro
+                        </>
+                      ) : (
+                        <>
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                          Tema oscuro
+                        </>
+                      )}
+                    </button>
+                    <div style={{ height: '1px', background: 'var(--border)', margin: '2px 0' }}></div>
                     <Link href="/perfil" className="profile-dropdown-item">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                       Mi Perfil
@@ -362,19 +326,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
               </div>
             ) : (
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                {/*
-                <Link href="/blog" style={{ textDecoration: 'none' }}>
-                  <button style={{ ...navBtnBase, background: isBlogActive ? 'var(--cursando)' : 'var(--glass-bg)', color: isBlogActive ? 'black' : 'var(--text-strong)', border: isBlogActive ? 'none' : '1px solid var(--border)' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
-                    Blog y Novedades
-                  </button>
-                </Link>
-                <Link href="/login" style={{ textDecoration: 'none' }}>
-                  <button style={{ ...navBtnBase, background: 'var(--cursando)', color: 'black', border: 'none' }}>
-                    Iniciar Sesión / Registrarse
-                  </button>
-                </Link>
-                */}
               </div>
             )}
           </div>
@@ -391,12 +342,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
             Plan
           </Link>
-          {/*
-          <Link href="/blog" className={`bottom-tab ${isBlogActive ? 'active' : ''}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
-            Blog
-          </Link>
-          */}
           <Link href="/perfil" className={`bottom-tab ${pathname === '/perfil' ? 'active' : ''}`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             Perfil
@@ -428,6 +373,10 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
             <span style={{ opacity: 0.5 }}>|</span>
             <Link href="/privacidad" style={{ color: 'inherit', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-strong)'} onMouseOut={(e) => e.currentTarget.style.color = 'var(--muted)'}>
               Políticas de Privacidad
+            </Link>
+            <span style={{ opacity: 0.5 }}>|</span>
+            <Link href="https://cafecito.app/mateogeffroy" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }} onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-strong)'} onMouseOut={(e) => e.currentTarget.style.color = 'var(--muted)'}>
+              Invitame un cafecito
             </Link>
             <span style={{ opacity: 0.5 }}>|</span>
             <button 
