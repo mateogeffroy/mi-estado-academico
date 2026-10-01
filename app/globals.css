@@ -505,32 +505,6 @@ button {
 .mark-all-btn:hover { opacity: 1; color: var(--text); }
 
 /* ============================================================
-   CARDS MODERNAS (DASHBOARD)
-   ============================================================ */
-.mark-all-btn {
-  background: transparent; color: var(--muted); border: none;
-  font-family: var(--font-mono); font-size: 0.55rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.1em; padding: 3px 10px;
-  border-radius: 12px; cursor: pointer; opacity: 0.8; transition: all 0.2s ease; white-space: nowrap;
-}
-.mark-all-btn:hover { opacity: 1; color: var(--text); }
-
-/* ============================================================
-   CARDS MODERNAS (DASHBOARD)
-   ============================================================ */
-/* Sin degradé, sin blur y sin sombra: una tarjeta es un rectángulo con
-   borde. El hover sólo marca el borde, que alcanza para decir "esto se
-   puede tocar" sin que la página se mueva. */
-.premium-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  transition: border-color 0.15s ease;
-}
-.premium-card:hover { border-color: var(--cursando); }
-
-/* ============================================================
    PRIMITIVOS (Card / Avatar / Badge / Tabs)
    ============================================================ */
 .card {
@@ -744,7 +718,6 @@ div > div:nth-child(7n) .calendar-tooltip-card::after { left: auto; right: 15px;
     padding-right: 12px !important;
   }
 
-  .premium-card { padding: 18px !important; }
 
   .stats-bar {
     flex-wrap: nowrap !important;
@@ -763,7 +736,6 @@ div > div:nth-child(7n) .calendar-tooltip-card::after { left: auto; right: 15px;
    RESPONSIVE — MOBILE (≤ 480px)
    ============================================================ */
 @media (max-width: 480px) {
-  .premium-card { padding: 14px !important; }
   .list-row { padding: 10px 12px; gap: 10px; }
 }
 
