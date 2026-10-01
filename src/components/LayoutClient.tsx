@@ -190,6 +190,8 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
       <style>{`
         .nav-full-menu { display: flex; }
         .sidebar-action-btn-custom { padding: 12px 14px !important; transition: all 0.4s ease !important; }
+        .theme-toggle-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: color 0.15s ease, background 0.15s ease; padding: 0; }
+        .theme-toggle-btn:hover { color: var(--text-strong); background: var(--glass-hover); }
         .nav-link-btn {
           padding: 8px 18px; font-size: 0.95rem; font-weight: bold; border-radius: 10px;
           cursor: pointer; transition: all 0.4s ease; display: flex; align-items: center; gap: 8px;
@@ -264,6 +266,22 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
           <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px' }}>
             {hasSession && (
               <div className="nav-full-menu" style={{ gap: '10px', alignItems: 'center' }}>
+                <button
+                  className="theme-toggle-btn"
+                  title={mounted && theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                >
+                  {mounted && theme === 'dark' ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, width: '22px', height: '22px' }}>
+                      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, width: '22px', height: '22px' }}>
+                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                  )}
+                </button>
+
                 <Link href="/" className={`nav-link-btn${pathname === '/' ? ' active' : ''}`}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                   Inicio
@@ -295,23 +313,6 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
                 {isProfileMenuOpen && (
                   <div className="profile-dropdown-menu">
-                    <button
-                      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                      className="profile-dropdown-item"
-                    >
-                      {mounted && theme === 'dark' ? (
-                        <>
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-                          Tema claro
-                        </>
-                      ) : (
-                        <>
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                          Tema oscuro
-                        </>
-                      )}
-                    </button>
-                    <div style={{ height: '1px', background: 'var(--border)', margin: '2px 0' }}></div>
                     <Link href="/perfil" className="profile-dropdown-item">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                       Mi Perfil
