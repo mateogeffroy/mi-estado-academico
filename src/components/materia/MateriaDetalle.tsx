@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePlan } from '../../context/PlanContext';
 import { dificultadRepository, eventosRepository } from '../../infrastructure/repositorios';
-import { actualizarEvento, agregarEvento, borrarEvento } from '../../application/useCases/gestionarEventos';
-import { EstadoMateria, EventoAcademico, HorarioCustom, TipoEvento } from '../../domain/entities/Progreso';
+import { actualizarEvento, borrarEvento } from '../../application/useCases/gestionarEventos';
+import { EstadoMateria, EventoAcademico, HorarioCustom } from '../../domain/entities/Progreso';
 import { ETIQUETA_TIPO, esExamen } from '../../domain/services/eventos';
 import { DIAS, fechaISO, nombreLimpio } from '../../domain/services/agenda';
 import { diasHasta } from '../../domain/services/examenes';
 import Select from '../ui/Select';
-import DateField, { formatearFechaCorta } from '../ui/DateField';
+import { formatearFechaCorta } from '../ui/DateField';
+import FormEvento from '../examenes/FormEvento';
 import TimeField from '../ui/TimeField';
 import GradePicker from '../ui/GradePicker';
 import ConfirmModal from '../ConfirmModal';
@@ -19,7 +20,6 @@ const ETIQUETA_ESTADO: Record<EstadoMateria, string> = {
   aprobada: 'Aprobada', cursada: 'Cursada', cursando: 'Cursando', available: 'Disponible', disabled: 'Bloqueada',
 };
 const ETIQUETA_DURACION: Record<string, string> = { '1': '1º cuatrimestre', '2': '2º cuatrimestre', A: 'Anual' };
-const TIPOS = (Object.keys(ETIQUETA_TIPO) as TipoEvento[]).map(t => ({ value: t, label: ETIQUETA_TIPO[t] }));
 
 interface MateriaDetalleProps {
   id: string;
@@ -29,7 +29,6 @@ interface MateriaDetalleProps {
 export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
   const { detalles, materias, actualizarDetalleMateria, careerData, user } = usePlan();
   const materia = careerData.getSubjectById(id);
-  const hoy = fechaISO(new Date());
   const detalle = detalles[id];
   const eventos = [...(detalle?.eventos ?? [])].sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora ?? '').localeCompare(b.hora ?? ''));
   const horariosCustom = detalle?.horariosCustom ?? [];
@@ -39,8 +38,6 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
   const opcionesDuracion = materia?.duration === 'C' ? ['1º Cuatrimestre', '2º Cuatrimestre'] : ['Anual', '1º Cuatrimestre', '2º Cuatrimestre'];
 
   const [formEvento, setFormEvento] = useState(false);
-  const [evento, setEvento] = useState<{ nombre: string; tipo: TipoEvento; fecha: string; hora: string }>({ nombre: '', tipo: 'parcial', fecha: hoy, hora: '' });
-  const [errorEvento, setErrorEvento] = useState<string | null>(null);
   const [formHorario, setFormHorario] = useState(false);
   const [horario, setHorario] = useState({ dia: 'Lunes', inicio: '18:00', fin: '22:00', duracion: duracionInicial });
   const [errorHorario, setErrorHorario] = useState<string | null>(null);
@@ -59,18 +56,6 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
   }
 
   const guardarEventos = (lista: EventoAcademico[]) => actualizarDetalleMateria(id, { ...detalle, eventos: lista });
-
-  const agregarElEvento = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-    if (!evento.nombre.trim()) return setErrorEvento('Ponele un nombre, por ejemplo "1er parcial".');
-    if (!evento.fecha) return setErrorEvento('Elegí la fecha.');
-    const creado = await agregarEvento(user.id, { materiaId: id, nombre: evento.nombre.trim(), tipo: evento.tipo, fecha: evento.fecha, hora: evento.hora || null, nota: null }, eventosRepository);
-    guardarEventos([...(detalle?.eventos ?? []), creado]);
-    setEvento({ nombre: '', tipo: 'parcial', fecha: hoy, hora: '' });
-    setErrorEvento(null);
-    setFormEvento(false);
-  };
 
   const cargarNota = async (ev: EventoAcademico, nota: number) => {
     if (!user) return;
@@ -125,23 +110,15 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
 
         <AnimatePresence initial={false}>
           {formEvento && (
-            <motion.form
-              onSubmit={agregarElEvento}
-              className="md-form"
+            <motion.div
+              className="md-form-wrap"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <input className="ui-field" placeholder="Nombre, ej: 1er parcial" value={evento.nombre} onChange={e => setEvento({ ...evento, nombre: e.target.value })} aria-label="Nombre del evento" />
-              <div className="md-form-fila">
-                <Select ariaLabel="Tipo" value={evento.tipo} options={TIPOS} onChange={tipo => setEvento({ ...evento, tipo })} />
-                <DateField ariaLabel="Fecha" value={evento.fecha} onChange={fecha => setEvento({ ...evento, fecha })} />
-                <TimeField ariaLabel="Hora (opcional)" value={evento.hora} onChange={hora => setEvento({ ...evento, hora })} placeholder="Hora" />
-              </div>
-              {errorEvento && <p role="alert" className="ui-error">{errorEvento}</p>}
-              <button type="submit" className="boton">Guardar</button>
-            </motion.form>
+              <FormEvento materiaId={id} onListo={() => setFormEvento(false)} />
+            </motion.div>
           )}
         </AnimatePresence>
 
