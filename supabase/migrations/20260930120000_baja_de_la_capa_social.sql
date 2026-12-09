@@ -21,8 +21,15 @@ drop view if exists comisiones_publicas;
 drop policy if exists "apuntes: subir a la carpeta propia" on storage.objects;
 drop policy if exists "apuntes: leer el archivo de un apunte visible" on storage.objects;
 drop policy if exists "apuntes: borrar el archivo propio" on storage.objects;
-delete from storage.objects where bucket_id = 'apuntes';
-delete from storage.buckets where id = 'apuntes';
+-- Storage nuevo prohíbe borrar sus tablas por SQL. En producción esto ya
+-- corrió; en una base local nueva el bucket está vacío y puede quedar.
+do $$
+begin
+  delete from storage.objects where bucket_id = 'apuntes';
+  delete from storage.buckets where id = 'apuntes';
+exception when insufficient_privilege then
+  raise notice 'bucket apuntes no borrado (Storage no permite borrarlo por SQL)';
+end $$;
 drop table if exists apuntes;
 
 -- Relaciones entre usuarios

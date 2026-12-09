@@ -18,6 +18,34 @@ npx supabase stop     # apaga el stack local
 regenera `supabase/seed.sql`. La URL/keys del stack local las imprime
 `supabase start` (no son las de producción).
 
+### Correr la app contra la base local
+
+`.env` apunta a producción. Para no tocarla, creá `.env.local` (Next lo
+prioriza; está en `.gitignore`) y reiniciá `npm run dev`:
+
+```bash
+eval "$(npx supabase status -o env)"
+printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s\nRESEND_API_KEY=re_dummy\n' "$API_URL" "$ANON_KEY" > .env.local
+```
+
+Usuario de prueba y datos de ejemplo (fechas relativas a hoy). El login con
+Google no está configurado en local: entrá con email y contraseña.
+
+```bash
+eval "$(npx supabase status -o env)"
+curl -s -X POST "$API_URL/auth/v1/admin/users" -H "apikey: $SERVICE_ROLE_KEY" \
+  -H "Authorization: Bearer $SERVICE_ROLE_KEY" -H "Content-Type: application/json" \
+  -d '{"email":"prueba@local.test","password":"prueba1234","email_confirm":true,"user_metadata":{"full_name":"Alumno Prueba"}}'
+docker exec -i supabase_db_mi-estado-academico psql -U postgres < supabase/demo-local.sql
+```
+
+`db reset` borra el usuario: repetí los dos pasos.
+
+Las tablas `usuario_materias`, `usuario_carreras` y `usuario_eventos` se
+crearon a mano en producción antes de versionar el esquema;
+`20260801000000_tablas_de_progreso_existentes.sql` las reconstruye desde el
+código para la base local (ver el comentario de esa migración).
+
 ## Regenerar el seed del catálogo
 
 Mientras el catálogo de carreras/materias siga existiendo también como
