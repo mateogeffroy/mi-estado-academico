@@ -43,6 +43,7 @@ function depsFake(config: {
     obtenerEventosDeUsuario: vi.fn(async () => config.eventos ?? []),
     crearEvento: vi.fn(),
     borrarEvento: vi.fn(),
+    actualizarEvento: vi.fn(),
     borrarTodo: vi.fn(),
     borrarPorPrefijo: vi.fn(),
   };
@@ -85,7 +86,7 @@ describe('cargarEstadoAcademico', () => {
   });
 
   it('mergea los eventos del usuario dentro del detalle de cada materia', async () => {
-    const evento: EventoAcademico = { id: 'ev1', materiaId: 'A', nombre: '1er parcial', tipo: 'Parcial', fecha: '2026-09-01' };
+    const evento: EventoAcademico = { id: 'ev1', materiaId: 'A', nombre: '1er parcial', tipo: 'parcial', fecha: '2026-09-01', hora: null, nota: null };
     const deps = depsFake({
       carreras: ['utn-sistemas-2023'],
       detalles: { A: detalleVacio() },

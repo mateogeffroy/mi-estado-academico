@@ -7,8 +7,8 @@ const horarios = {
 };
 
 const detalles = {
-  '1': { eventos: [{ fecha: '2026-09-07', tipo: 'Parcial', nombre: '1er parcial' }] },
-  '2': { eventos: [{ fecha: '2026-09-07', tipo: 'TP', nombre: 'Entrega' }] },
+  '1': { eventos: [{ fecha: '2026-09-07', tipo: 'parcial', nombre: '1er parcial' }] },
+  '2': { eventos: [{ fecha: '2026-09-07', tipo: 'entrega', nombre: 'Entrega' }] },
 };
 
 const materiasData = [{ id: '1', name: 'Análisis (Anual)' }, { id: '2', name: 'Física II (2º Cuatr.)' }];

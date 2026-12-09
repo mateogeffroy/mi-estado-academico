@@ -24,6 +24,7 @@ function depsFake(overrides: {
     obtenerEventosDeUsuario: vi.fn(async () => []),
     crearEvento: vi.fn(),
     borrarEvento: vi.fn(),
+    actualizarEvento: vi.fn(),
     borrarTodo: vi.fn(),
     borrarPorPrefijo: vi.fn(async () => ({ error: null })),
     ...overrides.eventos,

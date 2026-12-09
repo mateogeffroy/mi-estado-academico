@@ -7,6 +7,8 @@ import HorarioCalendar from '../src/components/HorarioCalendar';
 import DayAgenda, { buildDayData, diaDe, formatDateStr, getEventColor } from '../src/components/DayAgenda';
 import { getCuatrimestreActual, getInhabiles } from '../src/lib/data/calendario';
 import { NOMBRES_CARRERAS } from '../src/lib/data/registry';
+import { ETIQUETA_TIPO } from '../src/domain/services/eventos';
+import { TipoEvento } from '../src/domain/entities/Progreso';
 
 export default function Dashboard() {
   const { careerData, materias, detalles, todasLasCarreras, careerId, setCarreraActiva } = usePlan();
@@ -295,7 +297,7 @@ export default function Dashboard() {
                 <Link href={`/materia/${evento.materiaId}`} key={evento.id} className="evento-row" style={{ borderLeftColor: getEventColor(evento.tipo) }}>
                   <div className="evento-row-text">
                     <span className="evento-row-materia">{evento.materia}</span>
-                    <span className="evento-row-tipo" style={{ color: getEventColor(evento.tipo) }}>{evento.tipo}: {evento.nombre}</span>
+                    <span className="evento-row-tipo" style={{ color: getEventColor(evento.tipo) }}>{ETIQUETA_TIPO[evento.tipo as TipoEvento]}: {evento.nombre}</span>
                   </div>
                   <span className="evento-row-date">{formatearFecha(evento.fecha)}</span>
                 </Link>

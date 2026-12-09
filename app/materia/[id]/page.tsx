@@ -5,7 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { usePlan } from '../../../src/context/PlanContext';
 import { dificultadRepository, eventosRepository } from '../../../src/infrastructure/repositorios';
 import { agregarEvento, borrarEvento } from '../../../src/application/useCases/gestionarEventos';
-import { EventoAcademico, HorarioCustom } from '../../../src/domain/entities/Progreso';
+import { EventoAcademico, HorarioCustom, TipoEvento } from '../../../src/domain/entities/Progreso';
+import { ETIQUETA_TIPO, normalizarTipoEvento } from '../../../src/domain/services/eventos';
 import CustomSelect from '../../../src/components/CustomSelect';
 import ConfirmModal from '../../../src/components/ConfirmModal';
 import Card from '../../../src/components/Card';
@@ -25,9 +26,9 @@ export default function MateriaPage() {
   const comisionGuardada = detalles[id as string]?.comision || '';
   const horariosCustomGuardados = detalles[id as string]?.horariosCustom || [];
 
-  const [nuevoEvento, setNuevoEvento] = useState({
+  const [nuevoEvento, setNuevoEvento] = useState<{ nombre: string; tipo: TipoEvento; fecha: string }>({
     nombre: '',
-    tipo: 'Parcial',
+    tipo: 'parcial',
     fecha: hoy
   });
 
@@ -89,11 +90,11 @@ export default function MateriaPage() {
     e.preventDefault();
     if (!nuevoEvento.nombre || !nuevoEvento.fecha || !user) return;
 
-    const eventoCreado = await agregarEvento(user.id, { materiaId: id, ...nuevoEvento }, eventosRepository);
+    const eventoCreado = await agregarEvento(user.id, { materiaId: id, ...nuevoEvento, hora: null, nota: null }, eventosRepository);
 
     const nuevosEventos = [...eventosGuardados, eventoCreado];
     actualizarDetalleMateria(id, { ...detalles[id], eventos: nuevosEventos });
-    setNuevoEvento({ nombre: '', tipo: 'Parcial', fecha: hoy });
+    setNuevoEvento({ nombre: '', tipo: 'parcial', fecha: hoy });
     setShowEventoForm(false);
   };
 
@@ -380,7 +381,7 @@ export default function MateriaPage() {
                 <form onSubmit={handleAgregarEvento} className="event-form" style={{ marginTop: '16px', background: 'var(--glass-bg)', padding: '18px', borderRadius: '12px', border: '1px dashed var(--border)' }}>
                   <input type="text" placeholder="Ej: 1er Parcial..." value={nuevoEvento.nombre} onChange={(e) => setNuevoEvento({...nuevoEvento, nombre: e.target.value})} className="event-input-name" required />
                   <div className="event-input-type">
-                    <CustomSelect value={nuevoEvento.tipo} options={['Parcial', 'Trabajo Práctico', 'Exposición']} onChange={(val) => setNuevoEvento({...nuevoEvento, tipo: val})} />
+                    <CustomSelect value={ETIQUETA_TIPO[nuevoEvento.tipo]} options={Object.values(ETIQUETA_TIPO)} onChange={(val) => setNuevoEvento({...nuevoEvento, tipo: normalizarTipoEvento(val)})} />
                   </div>
                   <input type="date" value={nuevoEvento.fecha} onChange={(e) => setNuevoEvento({...nuevoEvento, fecha: e.target.value})} className="event-input-date" required />
                   <button type="submit" className="btn-primary event-btn">Guardar</button>
@@ -398,7 +399,7 @@ export default function MateriaPage() {
                       <div key={ev.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--glass-bg)', border: '1px solid var(--border)', padding: '16px', borderRadius: '12px' }}>
                         <div>
                           <div style={{ fontWeight: 'bold', color: 'var(--text-strong)', fontSize: '0.95rem' }}>{ev.nombre}</div>
-                          <div style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: '4px' }}>{ev.tipo}</div>
+                          <div style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: '4px' }}>{ETIQUETA_TIPO[ev.tipo]}</div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                           <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--cursando)', background: 'rgba(59, 130, 246, 0.1)', padding: '5px 10px', borderRadius: '6px', fontSize: '0.82rem' }}>{formatearFecha(ev.fecha)}</span>

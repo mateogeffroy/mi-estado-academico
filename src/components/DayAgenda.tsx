@@ -1,26 +1,23 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { TipoEvento } from '../domain/entities/Progreso';
 
 // Colores de evento y de día no hábil. Viven acá porque los comparten el
 // calendario, la home y cualquier vista que liste clases/eventos.
-export const getEventColor = (tipo: string) => {
-  const t = tipo.toLowerCase();
-  if (t.includes('parcial')) return 'var(--cursando)';
-  if (t.includes('trabajo') || t.includes('tp') || t.includes('práctico')) return 'var(--danger)';
-  if (t.includes('exposi')) return 'var(--aprobada)';
-  return 'var(--cursando)';
+const COLOR_EVENTO: Record<TipoEvento, string> = {
+  parcial: 'var(--urgent)',
+  final: 'var(--urgent)',
+  recuperatorio: 'var(--urgent)',
+  entrega: 'var(--accent)',
+  otro: 'var(--muted)',
 };
 
-// Versión de fondo tenue de getEventColor, para chips/badges (no concatena
-// alpha sobre un color hex porque el fallback es una custom property, no un hex).
-export const getEventColorSoft = (tipo: string) => {
-  const t = tipo.toLowerCase();
-  if (t.includes('parcial')) return 'rgba(59, 130, 246, 0.15)';
-  if (t.includes('trabajo') || t.includes('tp') || t.includes('práctico')) return 'rgba(239, 68, 68, 0.15)';
-  if (t.includes('exposi')) return 'rgba(34, 197, 94, 0.15)';
-  return 'rgba(59, 130, 246, 0.15)';
-};
+export const getEventColor = (tipo: TipoEvento) => COLOR_EVENTO[tipo] ?? 'var(--muted)';
+
+// Versión de fondo tenue de getEventColor, para chips/badges.
+export const getEventColorSoft = (tipo: TipoEvento) =>
+  `color-mix(in srgb, ${getEventColor(tipo)} 15%, transparent)`;
 
 // Color del borde de la card según cuándo se cursa: verde 1º cuatrimestre,
 // rojo 2º, azul anual.
