@@ -1,0 +1,22 @@
+// Cloudflare Workers vía OpenNext, desplegado por Workers Builds (Git
+// integration del dashboard, sin GitHub Actions):
+//   - main     -> producción (`npx wrangler deploy`)
+//   - develop  -> versión de preview del mismo Worker (`npx wrangler versions upload`)
+//                 en develop-mi-estado-academico.<subdominio>.workers.dev
+// Todas las versiones comparten variables, secrets y la base de Supabase.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mi-estado-academico",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true
+  // Cuando el DNS de miestadoacademico.com.ar esté en Cloudflare, agregar:
+  // "routes": [
+  //   { "pattern": "miestadoacademico.com.ar", "custom_domain": true },
+  //   { "pattern": "www.miestadoacademico.com.ar", "custom_domain": true }
+  // ]
+}
