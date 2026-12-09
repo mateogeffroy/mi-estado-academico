@@ -26,14 +26,24 @@ create table if not exists usuario_materias (
   primary key (user_id, materia_id)
 );
 
+-- `tipo` es un enum en producción (verificado el 9 dic 2026 con
+-- enum_range(null::evento_tipo) e information_schema.columns).
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'evento_tipo') then
+    create type evento_tipo as enum ('Parcial', 'Trabajo Práctico', 'Exposición', 'Final', 'Otro');
+  end if;
+end $$;
+
 -- Sin default en id: la app lo genera en el cliente, como en producción.
 create table if not exists usuario_eventos (
   id uuid primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   materia_id text not null,
   nombre text not null,
-  tipo text not null,
-  fecha date not null
+  tipo evento_tipo not null,
+  fecha date not null,
+  created_at timestamptz not null default now()
 );
 
 alter table usuario_carreras enable row level security;

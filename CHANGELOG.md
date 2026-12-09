@@ -22,7 +22,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - **Proyección de egreso** en el perfil.
 - **Pro (próximamente)**: recordatorios, Google Calendar, planificador
   avanzado y sin anuncios, con candado y pantalla de aviso.
-- Eventos con hora y nota, y tipo cerrado. Migración
+- Eventos con hora y nota, y tipo cerrado (en la base se guarda con los
+  nombres del enum `evento_tipo`; se suma `Recuperatorio`). Migración
   `20261209120000_eventos_hora_nota_tipo.sql`, solo aditiva, que se aplica a
   mano **antes** de desplegar la app.
 

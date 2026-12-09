@@ -25,11 +25,11 @@ begin
       'id', gen_random_uuid(), 'dia', (array['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'])[extract(dow from current_date)::int + 1], 'inicio', '18:00', 'fin', '21:00')));
 
   insert into usuario_eventos (id, user_id, materia_id, nombre, tipo, fecha, hora, nota) values
-    (gen_random_uuid(), u, 'UTN-AGA', '1er parcial',        'parcial', current_date - 20, '08:00', 7),
-    (gen_random_uuid(), u, 'UTN-AM1', '1er parcial',        'parcial', current_date - 15, '08:00', 5),
-    (gen_random_uuid(), u, 'UTN-AM1', 'Recuperatorio',      'recuperatorio', current_date, '19:00', null),
-    (gen_random_uuid(), u, 'SIS-6',   'TP integrador',      'entrega', current_date + 2, null, null),
-    (gen_random_uuid(), u, 'UTN-AGA', '2do parcial',        'parcial', current_date + 5, '08:00', null),
-    (gen_random_uuid(), u, 'SIS-6',   'Exposición del TP',  'otro',    current_date + 9, null, null),
-    (gen_random_uuid(), u, 'SIS-8',   'Final',              'final',   current_date + 24, '14:00', null);
+    (gen_random_uuid(), u, 'UTN-AGA', '1er parcial',        'Parcial', current_date - 20, '08:00', 7),
+    (gen_random_uuid(), u, 'UTN-AM1', '1er parcial',        'Parcial', current_date - 15, '08:00', 5),
+    (gen_random_uuid(), u, 'UTN-AM1', 'Recuperatorio',      'Recuperatorio', current_date, '19:00', null),
+    (gen_random_uuid(), u, 'SIS-6',   'TP integrador',      'Trabajo Práctico', current_date + 2, null, null),
+    (gen_random_uuid(), u, 'UTN-AGA', '2do parcial',        'Parcial', current_date + 5, '08:00', null),
+    (gen_random_uuid(), u, 'SIS-6',   'Exposición del TP',  'Otro',    current_date + 9, null, null),
+    (gen_random_uuid(), u, 'SIS-8',   'Final',              'Final',   current_date + 24, '14:00', null);
 end $$;

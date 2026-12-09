@@ -1,6 +1,6 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import { EventosRepository } from '../../application/ports/EventosRepository';
-import { EventoAcademico } from '../../domain/entities/Progreso';
+import { EventoAcademico, TipoEvento } from '../../domain/entities/Progreso';
 import { normalizarTipoEvento } from '../../domain/services/eventos';
 
 interface FilaUsuarioEvento {
@@ -13,13 +13,27 @@ interface FilaUsuarioEvento {
   nota: number | string | null;
 }
 
+// La columna `tipo` es el enum de Postgres `evento_tipo`, con los nombres que
+// usaba la app original ('Parcial', 'Trabajo Práctico', ...). Se escribe con
+// esos nombres para que main siga leyendo sus eventos igual; al leer,
+// normalizarTipoEvento los traduce al tipo cerrado de la app.
+const TIPO_EN_BASE: Record<TipoEvento, string> = {
+  parcial: 'Parcial',
+  final: 'Final',
+  recuperatorio: 'Recuperatorio',
+  entrega: 'Trabajo Práctico',
+  otro: 'Otro',
+};
+
+export function tipoEnBase(tipo: TipoEvento): string {
+  return TIPO_EN_BASE[tipo];
+}
+
 function aEventoAcademico(fila: FilaUsuarioEvento): EventoAcademico {
   return {
     id: fila.id,
     materiaId: fila.materia_id,
     nombre: fila.nombre,
-    // Red de seguridad: si la migración del tipo cerrado no corrió, la
-    // columna todavía trae texto libre.
     tipo: normalizarTipoEvento(fila.tipo),
     fecha: fila.fecha,
     // Postgres devuelve `time` como HH:MM:SS y `numeric` como string.
@@ -49,7 +63,7 @@ export class SupabaseEventosRepository implements EventosRepository {
       user_id: userId,
       materia_id: evento.materiaId,
       nombre: evento.nombre,
-      tipo: evento.tipo,
+      tipo: tipoEnBase(evento.tipo),
       fecha: evento.fecha,
       hora: evento.hora,
       nota: evento.nota,
@@ -66,7 +80,7 @@ export class SupabaseEventosRepository implements EventosRepository {
   async actualizarEvento(userId: string, eventoId: string, cambios: Partial<Omit<EventoAcademico, 'id' | 'materiaId'>>): Promise<void> {
     const { error } = await this.client
       .from('usuario_eventos')
-      .update(cambios)
+      .update(cambios.tipo ? { ...cambios, tipo: tipoEnBase(cambios.tipo) } : cambios)
       .eq('id', eventoId)
       .eq('user_id', userId);
     if (error) throw new Error(`No se pudo actualizar el evento: ${error.message}`);

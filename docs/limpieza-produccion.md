@@ -53,8 +53,9 @@ where not exists (
 (La consulta depende de cómo se vincule el catálogo relacional con los ids
 de texto; revisarla contra el esquema antes de correrla.)
 
-## 3. Constraint de `tipo` en `usuario_eventos`
+## 3. Tipos de evento
 
-Cuando ya no queden clientes con la app vieja, crear la migración con el
-CHECK de `tipo` (texto en el encabezado de la migración del 9 dic) y correr
-antes el mismo `update` de normalización.
+`usuario_eventos.tipo` es el enum `evento_tipo`. La migración del 9 dic suma
+`'Recuperatorio'` sin tocar datos. `'Exposición'` queda en el enum (la app
+nueva la lee como "otro" y ya no la escribe); quitarla exigiría recrear el
+tipo, y no hace falta.

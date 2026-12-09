@@ -30,8 +30,11 @@ datos. Por eso son las más fáciles de testear (`*.test.ts` al lado de cada una
   reutiliza `evaluarCorrelatividades` en vez de reimplementar la lógica de
   dependencias hacia adelante.
 - `eventos.ts`: tipo cerrado de evento (`parcial`, `final`, `recuperatorio`,
-  `entrega`, `otro`), `normalizarTipoEvento` para los textos libres viejos y
-  `esExamen`.
+  `entrega`, `otro`), `normalizarTipoEvento` y `esExamen`. En la base,
+  `usuario_eventos.tipo` es el enum `evento_tipo` con los nombres originales
+  (`Parcial`, `Trabajo Práctico`, `Exposición`, `Final`, `Otro`,
+  `Recuperatorio`): `SupabaseEventosRepository.tipoEnBase` traduce al
+  escribir y `normalizarTipoEvento` al leer.
 - `agenda.ts`: `construirHorarioSemanal` (comisión elegida u horarios
   cargados a mano, filtrados por cuatrimestre), `agendaDelDia` (clases y
   eventos de una fecha con estado pasado/ahora/próximo) y las fechas locales
