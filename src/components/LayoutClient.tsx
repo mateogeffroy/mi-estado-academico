@@ -10,6 +10,8 @@ import Modal from './Modal';
 import Avatar from './Avatar';
 import { supabase } from '../lib/supabase';
 import { feedbackPort } from '../infrastructure/repositorios';
+import Sidebar from './shell/Sidebar';
+import BottomTabs from './shell/BottomTabs';
 
 export default function LayoutClient({ children }: { children: React.ReactNode }) {
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -185,171 +187,44 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
     }
   };
 
+  const tema = mounted ? (theme as 'dark' | 'light') : undefined;
+  const alternarTema = () => setTheme(theme === 'dark' ? 'light' : 'dark');
+  const abrirOpinion = () => setIsFeedbackModalOpen(true);
+
+  const cuenta = (
+    <div className="shell-cuenta" ref={profileMenuRef}>
+      <button
+        type="button"
+        onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+        className="shell-cuenta-btn"
+        aria-expanded={isProfileMenuOpen}
+        aria-label="Tu cuenta"
+      >
+        <Avatar name={userProfile.name || 'Usuario'} src={userProfile.avatarUrl} size="sm" />
+        <span className="shell-cuenta-nombre">{userProfile.name || 'Tu cuenta'}</span>
+      </button>
+      {isProfileMenuOpen && (
+        <div className="ui-popover shell-cuenta-menu">
+          <Link href="/perfil" className="shell-nav-item">Mi perfil</Link>
+          <button type="button" onClick={handleLogout} className="shell-nav-item peligro">Cerrar sesión</button>
+        </div>
+      )}
+    </div>
+  );
+
+  const pie = (
+    <footer className="shell-footer">
+      <span>© {new Date().getFullYear()} Mateo Geffroy · Mi Estado Académico</span>
+      <nav aria-label="Legales">
+        <Link href="/terminos">Términos</Link>
+        <Link href="/privacidad">Privacidad</Link>
+        <Link href="https://cafecito.app/mateogeffroy" target="_blank" rel="noopener noreferrer">Invitame un cafecito</Link>
+      </nav>
+    </footer>
+  );
+
   return (
     <>
-      <style>{`
-        .nav-full-menu { display: flex; }
-        .sidebar-action-btn-custom { padding: 12px 14px !important; transition: all 0.4s ease !important; }
-        .theme-toggle-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: color 0.15s ease, background 0.15s ease; padding: 0; }
-        .theme-toggle-btn:hover { color: var(--text-strong); background: var(--glass-hover); }
-        .nav-link-btn {
-          padding: 8px 18px; font-size: 0.95rem; font-weight: bold; border-radius: 10px;
-          cursor: pointer; transition: all 0.4s ease; display: flex; align-items: center; gap: 8px;
-          white-space: nowrap; text-decoration: none;
-          background: var(--glass-bg); color: var(--text-strong); border: 1px solid var(--border);
-        }
-        .nav-link-btn.active { background: var(--cursando); color: black; border-color: transparent; }
-        .sidebar-btn-hover:hover { color: var(--text-strong) !important; background: var(--glass-hover) !important; }
-        .avatar-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--glass-bg); color: var(--text-strong); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; cursor: pointer; border: 2px solid transparent; transition: all 0.4s ease; overflow: hidden; flex-shrink: 0; padding: 0; }
-        .avatar-btn:hover { transform: scale(1.05); background: var(--glass-hover); }
-        .avatar-btn.active-profile { border-color: var(--cursando); }
-        .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
-        .profile-dropdown-menu { position: absolute; top: calc(100% + 10px); right: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 8px; min-width: 180px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 4px; animation: fadeIn 0.2s ease-out; z-index: 1500; }
-        .profile-dropdown-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; color: var(--text-strong); cursor: pointer; text-decoration: none; transition: background 0.2s ease; background: transparent; border: none; width: 100%; text-align: left; }
-        .profile-dropdown-item:hover { background: var(--glass-hover); }
-        .profile-dropdown-item.danger { color: var(--danger); }
-        .profile-dropdown-item.danger:hover { background: var(--danger-soft); }
-        @media (max-width: 1150px) { .nav-full-menu { display: none !important; } }
-
-        /* Navegación inferior mobile: reemplaza al menú hamburguesa por tabs
-           siempre visibles y alcanzables con el pulgar, como en una app nativa. */
-        .bottom-tab-bar { display: none; }
-        @media (max-width: 1150px) {
-          .bottom-tab-bar {
-            display: flex;
-            position: fixed;
-            bottom: 0; left: 0; right: 0;
-            height: var(--tabbar-height);
-            z-index: 1500;
-            background: var(--panel);
-            border-top: 1px solid var(--border);
-            /* Ver --tabbar-floor en globals.css: piso fijo además del
-               safe-area para que los botones nativos del celular no queden
-               pegados a los tabs. */
-            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-floor));
-            box-sizing: content-box;
-          }
-        }
-
-        .bottom-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); text-decoration: none; font-size: 0.65rem; font-weight: 700; transition: color 0.2s; }
-        .bottom-tab:active { background: var(--glass-hover); }
-        .bottom-tab.active { color: var(--cursando); }
-        .bottom-tab svg { flex-shrink: 0; }
-        @media (max-width: 1150px) {
-          .app-footer { padding-bottom: calc(30px + var(--tabbar-total)) !important; }
-        }
-
-        /* Modal de Feedback */
-        .feedback-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--overlay-bg); backdrop-filter: blur(5px); z-index: 2000; display: flex; align-items: center; justify-content: center; opacity: 0; animation: fadeIn 0.2s forwards; padding: 20px; }
-        .feedback-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 500px; padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 20px; position: relative; }
-        .feedback-input, .feedback-textarea { width: 100%; background: var(--glass-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; color: var(--text-strong); font-family: inherit; font-size: 0.95rem; }
-        .feedback-textarea { resize: vertical; min-height: 120px; }
-        .feedback-input:focus, .feedback-textarea:focus { outline: none; border-color: var(--cursando); }
-      `}</style>
-
-      <header>
-        <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px', position: 'relative', zIndex: 1000 }}>
-          
-          <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-            <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <img src="/icon.png" alt="Logo Mi Estado Académico" style={{ width: '42px', height: '42px', objectFit: 'contain', flexShrink: 0 }} />
-              <div className="header-titles">
-                <div className="logo" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-                  <div style={{ color: 'var(--text-strong)', whiteSpace: 'nowrap' }}>Mi Estado</div>
-                  <div style={{ color: 'var(--cursando)', whiteSpace: 'nowrap' }}>Académico</div>
-                </div>
-              </div>
-            </Link>
-
-          </div>
-
-          <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px' }}>
-            {hasSession && (
-              <div className="nav-full-menu" style={{ gap: '10px', alignItems: 'center' }}>
-                <button
-                  className="theme-toggle-btn"
-                  aria-label={mounted && theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                >
-                  {mounted && theme === 'dark' ? (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, width: '22px', height: '22px' }}>
-                      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, width: '22px', height: '22px' }}>
-                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-                    </svg>
-                  )}
-                </button>
-
-                <Link href="/" className={`nav-link-btn${pathname === '/' ? ' active' : ''}`}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                  Inicio
-                </Link>
-
-                <Link href="/plan" className={`nav-link-btn${pathname === '/plan' ? ' active' : ''}`}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-                  Plan de estudios
-                </Link>
-
-
-
-                <div style={{ width: '1px', height: '24px', background: 'var(--border)', margin: '0 5px' }}></div>
-              </div>
-            )}
-
-            {/* Avatar (con sesión) o Blog/Login (sin sesión): a diferencia del
-                resto del nav-full-menu, esto queda visible también en mobile
-                porque no tiene equivalente en la barra de tabs de abajo. */}
-            {hasSession ? (
-              <div style={{ position: 'relative' }} ref={profileMenuRef}>
-                <button
-                  onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                  className={`avatar-btn ${pathname === '/perfil' ? 'active-profile' : ''}`}
-                  aria-label="Mi Perfil"
-                >
-                  <Avatar name={userProfile.name || 'Usuario'} src={userProfile.avatarUrl} />
-                </button>
-
-                {isProfileMenuOpen && (
-                  <div className="profile-dropdown-menu">
-                    <Link href="/perfil" className="profile-dropdown-item">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                      Mi Perfil
-                    </Link>
-                    <div style={{ height: '1px', background: 'var(--border)', margin: '2px 0' }}></div>
-                    <button onClick={handleLogout} className="profile-dropdown-item danger">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                      Cerrar Sesión
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {hasSession && (
-        <nav className="bottom-tab-bar">
-          <Link href="/" className={`bottom-tab ${pathname === '/' ? 'active' : ''}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            Inicio
-          </Link>
-          <Link href="/plan" className={`bottom-tab ${pathname === '/plan' ? 'active' : ''}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-            Plan
-          </Link>
-          <Link href="/perfil" className={`bottom-tab ${pathname === '/perfil' ? 'active' : ''}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Perfil
-          </Link>
-        </nav>
-      )}
-
       <UpdateModal
         isOpen={isUpdateModalOpen}
         onClose={() => {
@@ -358,40 +233,21 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
         }}
       />
 
-      {/* Contenido principal de las páginas */}
-      <div>{children}</div>
-
-      {/* FOOTER ACTUALIZADO CON BOTÓN DE SUGERENCIAS */}
-      <footer className="app-footer" style={{ background: 'var(--panel)', borderTop: '1px solid var(--border)', padding: '30px 20px', marginTop: 'auto' }}>
-        <div style={{ width: '100%', maxWidth: '1200px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '20px' }}>
-          <div style={{ color: 'var(--muted)', fontSize: '0.8rem', textAlign: 'center', flex: '1 1 auto' }}>
-            © {new Date().getFullYear()} Mateo Geffroy - <strong>Mi Estado Académico</strong>
+      {hasSession ? (
+        <div className="app-shell">
+          <Sidebar cuenta={cuenta} tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} />
+          <div className="workspace">
+            {children}
+            {pie}
           </div>
-          <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', alignItems: 'center', flex: '1 1 auto', fontSize: '0.8rem', color: 'var(--muted)', flexWrap: 'wrap' }}>
-            <Link href="/terminos" style={{ color: 'inherit', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-strong)'} onMouseOut={(e) => e.currentTarget.style.color = 'var(--muted)'}>
-              Términos y Condiciones
-            </Link>
-            <span style={{ opacity: 0.5 }}>|</span>
-            <Link href="/privacidad" style={{ color: 'inherit', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-strong)'} onMouseOut={(e) => e.currentTarget.style.color = 'var(--muted)'}>
-              Políticas de Privacidad
-            </Link>
-            <span style={{ opacity: 0.5 }}>|</span>
-            <Link href="https://cafecito.app/mateogeffroy" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }} onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-strong)'} onMouseOut={(e) => e.currentTarget.style.color = 'var(--muted)'}>
-              Invitame un cafecito
-            </Link>
-            <span style={{ opacity: 0.5 }}>|</span>
-            <button 
-              onClick={() => setIsFeedbackModalOpen(true)}
-              style={{ background: 'transparent', border: 'none', color: 'inherit', padding: 0, fontSize: 'inherit', cursor: 'pointer', fontFamily: 'inherit', transition: 'color 0.2s', display: 'flex', alignItems: 'center', gap: '6px' }} 
-              onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-strong)'} 
-              onMouseOut={(e) => e.currentTarget.style.color = 'var(--muted)'}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              Dejanos tu opinión
-            </button>
-          </div>
+          <BottomTabs tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onSalir={handleLogout} />
         </div>
-      </footer>
+      ) : (
+        <div className="workspace sin-sesion">
+          {children}
+          {pie}
+        </div>
+      )}
 
       <Modal
         isOpen={isFeedbackModalOpen}
