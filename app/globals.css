@@ -1,77 +1,68 @@
 /* ============================================================
-   TIPOGRAFÍA — un solo lugar
-   El @import de abajo trae las familias candidatas de una sola vez. El
-   navegador descarga sólo las que se usan de verdad, así que tener varias
-   listadas no pesa: lo único que define la fuente de toda la app son las
-   variables --font-sans y --font-mono de :root.
-
-   Para probar otra combinación: cambiá esas dos líneas y listo. No hace
-   falta tocar el @import ni recompilar nada.
-
-   Elegidas: Inter (texto) + Roboto Mono (números) + Syne (logo).
-
-   Para probar otra hay que sumarla al @import y ponerla en la variable.
-   Las que se descartaron, por si hay que volver: Manrope + JetBrains Mono,
-   Instrument Sans + IBM Plex Mono, Space Grotesk + Space Mono.
+   TOKENS — rediseño "Copiloto de la cursada"
+   Claro "Libreta" (papel y tinta) / oscuro "Nocturno".
+   Instrument Sans para la interfaz, IBM Plex Mono para todo número
+   (horas, días, notas): el foco visual lo ponen los datos, no los
+   títulos. Syne queda solo para el logo.
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
 
 :root {
-  /* ==========================================================
-     LIGHT MODE (Tema por Defecto)
-     ========================================================== */
-  --bg: #f8fafc;
-  --panel: #ffffff;
-  --border: #e2e8f0;
-  --text: #334155;
-  --text-strong: #0f172a;
-  --muted: #64748b;
-  --accent: #3b82f6;
+  /* Libreta */
+  --bg: #f6f3ee;
+  --sidebar: #efeae2;
+  --panel: #fbf9f5;
+  --panel-2: #f1ece4;
+  --border: #e4ddd2;
+  --ink: #1f2a44;
+  --on-ink: #f6f3ee;
+  --text: #3d3a35;
+  --text-strong: #1f2a44;
+  --muted: #7a7368;
+  --label: #a39a8c;
+  --accent: #1f2a44;
+  --urgent: #c2410c;
+  --nav-active: #1f2a44;
+  --nav-active-text: #f6f3ee;
 
-  /* Estados Materias - COLORES SÓLIDOS CORREGIDOS */
-  --disabled: #f1f5f9;
-  --disabled-border: #cbd5e1;
-  --disabled-text: #64748b; /* Oscurecido para mejor lectura */
+  --estado-aprobada: #4d7c5a;
+  --estado-cursada: #d6a33a;
+  --estado-cursando: #1f2a44;
+  --estado-pendiente: #e4ddd2;
 
-  --available: #ffffff;
-  --available-border: #94a3b8;
-  --available-text: #0f172a;
-
-  --cursada: #fbbf24; /* Amarillo sólido */
-  --cursada-border: #d97706;
+  /* Alias de los tokens viejos (se podan en la Task 13) */
+  --disabled: var(--panel-2);
+  --disabled-border: var(--border);
+  --disabled-text: var(--muted);
+  --available: var(--panel);
+  --available-border: #b9b0a2;
+  --available-text: var(--text-strong);
+  --cursada: var(--estado-cursada);
+  --cursada-border: #b3862a;
   --cursada-text: #1a1000;
+  --cursando: var(--estado-cursando);
+  --aprobada: var(--estado-aprobada);
+  --aprobada-border: #3d6448;
+  --aprobada-text: #ffffff;
 
-  --cursando: #3b82f6; /* Azul sólido */
+  --danger: #b91c1c;
+  --danger-border: rgba(185, 28, 28, 0.3);
+  --danger-soft: rgba(185, 28, 28, 0.08);
+  --danger-soft-hover: rgba(185, 28, 28, 0.14);
+  --success: #4d7c5a;
+  --success-border: rgba(77, 124, 90, 0.3);
+  --success-soft: rgba(77, 124, 90, 0.1);
+  --warning: #c2410c;
+  --warning-soft: rgba(194, 65, 12, 0.1);
 
-  --aprobada: #22c55e; /* Verde sólido */
-  --aprobada-border: #16a34a;
-  --aprobada-text: #001a08;
+  --header-bg: rgba(246, 243, 238, 0.95);
+  --glass-bg: rgba(31, 42, 68, 0.03);
+  --glass-border: rgba(31, 42, 68, 0.08);
+  --glass-hover: rgba(31, 42, 68, 0.06);
+  --overlay-bg: rgba(31, 42, 68, 0.35);
+  --premium-grad-start: rgba(31, 42, 68, 0.03);
+  --premium-grad-end: rgba(31, 42, 68, 0.01);
 
-  /* Peligro / borrado — antes repetido como #ef4444 / rgba(239,68,68,...) suelto en ~14 archivos */
-  --danger: #ef4444;
-  --danger-border: rgba(239, 68, 68, 0.3);
-  --danger-soft: rgba(239, 68, 68, 0.1);
-  --danger-soft-hover: rgba(239, 68, 68, 0.15);
-
-  --success: #10b981;
-  --success-border: rgba(16, 185, 129, 0.3);
-  --success-soft: rgba(16, 185, 129, 0.1);
-
-  /* Ámbar de "atención": eventos sin clase agendada, horario personalizado */
-  --warning: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.15);
-
-  /* Transparencias (Efecto Glass) */
-  --header-bg: rgba(255, 255, 255, 0.95);
-  --glass-bg: rgba(0, 0, 0, 0.03);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-hover: rgba(0, 0, 0, 0.06);
-  --overlay-bg: rgba(255, 255, 255, 0.7);
-  
-  --premium-grad-start: rgba(0, 0, 0, 0.03);
-  --premium-grad-end: rgba(0, 0, 0, 0.01);
-
-  /* Variables fijas */
   --n1: #6366f1;
   --n2: #8b5cf6;
   --n3: #ec4899;
@@ -79,17 +70,12 @@
   --n5: #14b8a6;
   --ne: #64748b;
   --header-height: 70px;
+  --sidebar-width: 220px;
 
-  /* Bottom tab bar mobile. El piso fijo va además del safe-area porque en
-     Android la barra de gestos no siempre lo reporta y los botones nativos
-     terminan tapando los tabs. Todo lo que tiene que esquivar la barra usa
-     --tabbar-total. */
   --tabbar-height: 60px;
   --tabbar-floor: 24px;
   --tabbar-total: calc(var(--tabbar-height) + var(--tabbar-floor) + env(safe-area-inset-bottom, 0px));
 
-  /* Escala de spacing/radios para componentes nuevos (Card/Avatar/Badge/Tabs).
-     No migra retroactivamente los valores sueltos ya existentes en cada vista. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -98,56 +84,89 @@
   --space-6: 32px;
   --space-7: 48px;
 
+  --radius: 12px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 999px;
-  --font-sans: 'Inter', sans-serif;
-  --font-mono: 'Roboto Mono', monospace;
 
-  --font-display: 'Syne', sans-serif; /* logo / marca */
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-logo: 'Syne', sans-serif;
+  --font-display: var(--font-logo);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .dark {
-  /* ==========================================================
-     DARK MODE (Tu diseño original)
-     ========================================================== */
-  --bg: #0d0f14;
-  --panel: #13161e;
-  --border: #1e2330;
-  --text: #c8d0e0;
-  --text-strong: #ffffff;
-  --muted: #5a6278;
-  --accent: #3b82f6;
+  /* Nocturno */
+  --bg: #0e1116;
+  --sidebar: #12161d;
+  --panel: #151a22;
+  --panel-2: #1a1f29;
+  --border: #1f2530;
+  --ink: #60a5fa;
+  --on-ink: #0e1116;
+  --text: #a8b0bd;
+  --text-strong: #f1f4f8;
+  --muted: #6b7484;
+  --label: #566072;
+  --accent: #60a5fa;
+  --urgent: #fb923c;
+  --nav-active: #1b2130;
+  --nav-active-text: #e8ecf2;
 
-  /* Estados Materias */
-  --disabled: #1a1e28;
-  --disabled-border: #252a38;
-  --disabled-text: #3a4055;
+  --estado-aprobada: #22c55e;
+  --estado-cursada: #fbbf24;
+  --estado-cursando: #3b82f6;
+  --estado-pendiente: #262d3a;
 
   --available: #e8ecf4;
   --available-border: #8090b0;
   --available-text: #1a1e28;
-
-  --cursada: #fbbf24;
   --cursada-border: #d97706;
-  --cursada-text: #1a1000;
-
-  --cursando: #3b82f6;
-
-  --aprobada: #22c55e;
   --aprobada-border: #16a34a;
   --aprobada-text: #001a08;
 
-  /* Transparencias (Efecto Glass) */
-  --header-bg: rgba(13, 15, 20, 0.95);
+  --danger: #ef4444;
+  --danger-border: rgba(239, 68, 68, 0.3);
+  --danger-soft: rgba(239, 68, 68, 0.1);
+  --danger-soft-hover: rgba(239, 68, 68, 0.15);
+  --success: #22c55e;
+  --success-border: rgba(34, 197, 94, 0.3);
+  --success-soft: rgba(34, 197, 94, 0.1);
+  --warning: #fb923c;
+  --warning-soft: rgba(251, 146, 60, 0.15);
+
+  --header-bg: rgba(14, 17, 22, 0.95);
   --glass-bg: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-hover: rgba(255, 255, 255, 0.06);
-  --overlay-bg: rgba(0, 0, 0, 0.7);
-
+  --overlay-bg: rgba(0, 0, 0, 0.6);
   --premium-grad-start: rgba(255, 255, 255, 0.05);
   --premium-grad-end: rgba(255, 255, 255, 0.01);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.etiqueta {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 600;
+  color: var(--label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ============================================================
@@ -169,13 +188,22 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans);
+  font: 400 13px/1.55 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow-x: clip;
   width: 100%;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-strong);
+  line-height: 1.2;
 }
 
 /* ============================================================
