@@ -55,20 +55,20 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
     return <div className="vacio md-vacio"><p>No encontramos esa materia en tu carrera.</p></div>;
   }
 
-  const guardarEventos = (lista: EventoAcademico[]) => actualizarDetalleMateria(id, { ...detalle, eventos: lista });
+  const guardarEventos = (f: (lista: EventoAcademico[]) => EventoAcademico[]) => actualizarDetalleMateria(id, d => ({ ...d, eventos: f(d.eventos ?? []) }));
 
   const cargarNota = async (ev: EventoAcademico, nota: number) => {
     if (!user) return;
     await actualizarEvento(user.id, ev.id, { nota }, eventosRepository);
-    guardarEventos((detalle?.eventos ?? []).map(x => (x.id === ev.id ? { ...x, nota } : x)));
+    guardarEventos(l => l.map(x => (x.id === ev.id ? { ...x, nota } : x)));
     setNotaPara(null);
   };
 
   const agregarHorario = (e: React.FormEvent) => {
     e.preventDefault();
     if (horario.fin <= horario.inicio) return setErrorHorario('La hora de fin tiene que ser posterior a la de inicio.');
-    const nuevos: HorarioCustom[] = [...horariosCustom, { id: crypto.randomUUID(), ...horario }];
-    actualizarDetalleMateria(id, { ...detalle, horariosCustom: nuevos });
+    const nuevo: HorarioCustom = { id: crypto.randomUUID(), ...horario };
+    actualizarDetalleMateria(id, d => ({ ...d, horariosCustom: [...(d.horariosCustom ?? []), nuevo] }));
     setErrorHorario(null);
     setFormHorario(false);
   };
@@ -80,9 +80,9 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
     if (tipo === 'evento') {
       if (!user) return;
       await borrarEvento(user.id, idABorrar, eventosRepository);
-      guardarEventos((detalle?.eventos ?? []).filter(x => x.id !== idABorrar));
+      guardarEventos(l => l.filter(x => x.id !== idABorrar));
     } else {
-      actualizarDetalleMateria(id, { ...detalle, horariosCustom: horariosCustom.filter(h => h.id !== idABorrar) });
+      actualizarDetalleMateria(id, d => ({ ...d, horariosCustom: (d.horariosCustom ?? []).filter(h => h.id !== idABorrar) }));
     }
   };
 
@@ -172,7 +172,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
                   role="radio"
                   aria-checked={elegida}
                   className={`md-comision${elegida ? ' elegida' : ''}`}
-                  onClick={() => actualizarDetalleMateria(id, { ...detalle, comision: c.id })}
+                  onClick={() => actualizarDetalleMateria(id, d => ({ ...d, comision: c.id }))}
                 >
                   <span className="md-comision-cab">
                     <strong>Comisión {c.id}</strong>

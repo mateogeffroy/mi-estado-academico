@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import { getCareerData, CareerData } from '../lib/data/registry';
 import { UsuarioAutenticado } from '../application/ports/AuthPort';
-import { DetalleMateria, DetallesMaterias, EstadisticasCarrera, MateriasEstado } from '../domain/entities/Progreso';
+import { DetalleMateria, DetallesMaterias, EstadisticasCarrera, MateriasEstado, detalleVacio } from '../domain/entities/Progreso';
 import { calcularEstadisticas } from '../domain/services/calcularEstadisticas';
 import { cargarEstadoAcademico, reevaluarParaCarrera } from '../application/useCases/cargarEstadoAcademico';
 import { AccionMateria, actualizarDetalleMateria as actualizarDetalleMateriaUseCase, cambiarEstadoMateria as cambiarEstadoMateriaUseCase, marcarMultiplesAprobadas as marcarMultiplesAprobadasUseCase, reiniciarProgreso as reiniciarProgresoUseCase } from '../application/useCases/actualizarProgreso';
@@ -31,7 +31,9 @@ interface PlanContextType {
   agregarCarrera: (id: string) => Promise<void>;
   borrarCarrera: (id: string) => Promise<void>;
   cambiarEstadoMateria: (id: string, accion: AccionMateria) => Promise<void>;
-  actualizarDetalleMateria: (id: string, info: DetalleMateria) => Promise<void>;
+  // Pasá una función para cambiar parte del detalle: se aplica sobre el
+  // último estado, no sobre el del render (evita pisar guardados en vuelo).
+  actualizarDetalleMateria: (id: string, cambio: DetalleMateria | ((actual: DetalleMateria) => DetalleMateria)) => Promise<void>;
   reiniciarProgreso: () => Promise<void>;
   marcarMultiplesAprobadas: (ids: string[]) => Promise<void>;
   limpiarError: () => void;
@@ -177,7 +179,11 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const actualizarDetalleMateria = async (id: string, info: DetalleMateria) => {
+  const actualizarDetalleMateria = async (id: string, cambio: DetalleMateria | ((actual: DetalleMateria) => DetalleMateria)) => {
+    const info = typeof cambio === 'function' ? cambio(detallesRef.current[id] ?? detalleVacio()) : cambio;
+    // Optimista en el ref: un segundo guardado que arranque antes de que este
+    // termine ya parte de este cambio.
+    detallesRef.current = { ...detallesRef.current, [id]: info };
     try {
       await Sentry.startSpan({ name: 'usecase.actualizarDetalleMateria', op: 'usecase', attributes: { materiaId: id } }, async () => {
         const { detalles: nuevosDetalles, stats: nuevasStats } = await actualizarDetalleMateriaUseCase(

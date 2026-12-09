@@ -70,8 +70,7 @@ export default function Examenes() {
   const cargarNota = async (ev: EventoAcademico, nota: number) => {
     if (!user) return;
     await actualizarEvento(user.id, ev.id, { nota }, eventosRepository);
-    const d = detalles[ev.materiaId];
-    await actualizarDetalleMateria(ev.materiaId, { ...d, eventos: (d?.eventos ?? []).map(x => (x.id === ev.id ? { ...x, nota } : x)) });
+    await actualizarDetalleMateria(ev.materiaId, d => ({ ...d, eventos: (d.eventos ?? []).map(x => (x.id === ev.id ? { ...x, nota } : x)) }));
     setNotaPara(null);
   };
 

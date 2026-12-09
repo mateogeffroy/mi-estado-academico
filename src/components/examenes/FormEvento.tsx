@@ -22,7 +22,7 @@ interface FormEventoProps {
 
 // Alta de examen/entrega. Lo usan el detalle de materia y la pantalla Exámenes.
 export default function FormEvento({ materiaId, materias = [], tipoInicial = 'parcial', onListo }: FormEventoProps) {
-  const { detalles, actualizarDetalleMateria, user } = usePlan();
+  const { actualizarDetalleMateria, user } = usePlan();
   const [materia, setMateria] = useState<string | null>(materiaId ?? null);
   const [nombre, setNombre] = useState('');
   const [tipo, setTipo] = useState<TipoEvento>(tipoInicial);
@@ -40,8 +40,7 @@ export default function FormEvento({ materiaId, materias = [], tipoInicial = 'pa
     setGuardando(true);
     try {
       const creado = await agregarEvento(user.id, { materiaId: materia, nombre: nombre.trim(), tipo, fecha, hora: hora || null, nota: null }, eventosRepository);
-      const detalle = detalles[materia];
-      await actualizarDetalleMateria(materia, { ...detalle, eventos: [...(detalle?.eventos ?? []), creado] });
+      await actualizarDetalleMateria(materia, d => ({ ...d, eventos: [...(d.eventos ?? []), creado] }));
       onListo();
     } catch {
       setError('No pudimos guardarlo. Probá de nuevo en un momento.');
