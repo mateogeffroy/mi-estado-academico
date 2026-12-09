@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { esActiva, ICONOS, SECCIONES, useBadges } from './navegacion';
 import { useDismiss } from '../ui/useDismiss';
@@ -24,7 +24,6 @@ export default function BottomTabs({ tema, onTema, onOpinion, onSalir, onBuscar 
   const hoja = useRef<HTMLDivElement>(null);
   const cerrar = useCallback(() => setMas(false), []);
   useDismiss(hoja, cerrar, mas);
-  useEffect(() => setMas(false), [pathname]);
 
   const secundarias = SECCIONES.filter(s => !PRINCIPALES.includes(s.clave));
   const masActiva = secundarias.some(s => esActiva(s.href, pathname));
@@ -68,7 +67,7 @@ export default function BottomTabs({ tema, onTema, onOpinion, onSalir, onBuscar 
                 <button type="button" className="shell-nav-item" onClick={() => { setMas(false); onBuscar(); }}>{ICONOS.buscar}<span>Buscar</span></button>
               )}
               {secundarias.map(s => (
-                <Link key={s.href} href={s.href} className={`shell-nav-item${esActiva(s.href, pathname) ? ' activa' : ''}`}>{s.icono}<span>{s.label}</span></Link>
+                <Link key={s.href} href={s.href} onClick={cerrar} className={`shell-nav-item${esActiva(s.href, pathname) ? ' activa' : ''}`}>{s.icono}<span>{s.label}</span></Link>
               ))}
               <button type="button" className="shell-nav-item" onClick={onTema}>{tema === 'dark' ? ICONOS.sol : ICONOS.luna}<span>{tema === 'dark' ? 'Tema claro' : 'Tema oscuro'}</span></button>
               <button type="button" className="shell-nav-item" onClick={() => { setMas(false); onOpinion(); }}>{ICONOS.opinion}<span>Dejanos tu opinión</span></button>

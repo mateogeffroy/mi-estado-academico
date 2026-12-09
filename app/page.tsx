@@ -52,7 +52,7 @@ export default function Inicio() {
 
   const vacioDia = cursando.length === 0 ? (
     <>
-      <p>Todavía no marcaste materias como "cursando".</p>
+      <p>Todavía no marcaste materias como “cursando”.</p>
       <Link href="/cuatrimestre" className="ui-link">Armá tu cuatrimestre</Link>
     </>
   ) : dia === hoyISO ? (

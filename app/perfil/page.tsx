@@ -181,7 +181,7 @@ export default function PerfilPage() {
         <div style={{ background: 'var(--panel)', border: '1px solid var(--border)', padding: '12px', borderRadius: '12px', boxShadow: '0 10px 20px rgba(0,0,0,0.15)' }}>
           <p style={{ color: 'var(--text-strong)', fontWeight: 'bold', margin: '0 0 8px 0', fontSize: '0.9rem' }}>{payload[0].payload.nombreCompleto}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ color: '#3b82f6', fontSize: '0.85rem', fontWeight: 'bold' }}>Promedio acumulado: {payload[0].value}</span>
+            <span style={{ color: 'var(--estado-cursando)', fontSize: '0.85rem', fontWeight: 'bold' }}>Promedio acumulado: {payload[0].value}</span>
             <span style={{ color: 'var(--success)', fontSize: '0.85rem' }}>Nota de la materia: {payload[1].value}</span>
           </div>
         </div>
@@ -391,7 +391,7 @@ export default function PerfilPage() {
                         <XAxis dataKey="nombreCompleto" stroke="var(--muted)" tick={false} tickLine={false} axisLine={false} tickMargin={10} />
                         <YAxis domain={[1, 10]} ticks={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} stroke="var(--muted)" fontSize={11} tickLine={false} axisLine={false} />
                         <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
-                        <Line type="monotone" dataKey="promedio" name="Promedio Histórico" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: 'var(--panel)' }} activeDot={{ r: 6, strokeWidth: 0 }} />
+                        <Line type="monotone" dataKey="promedio" name="Promedio Histórico" stroke="var(--estado-cursando)" strokeWidth={3} dot={{ r: 4, fill: 'var(--estado-cursando)', strokeWidth: 2, stroke: 'var(--panel)' }} activeDot={{ r: 6, strokeWidth: 0 }} />
                         <Line type="monotone" dataKey="nota" name="Nota de la Materia" stroke="var(--success)" strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3, fill: 'var(--success)', strokeWidth: 0 }} activeDot={{ r: 5, fill: 'var(--success)', strokeWidth: 0 }} />
                       </LineChart>
                     ) : (

@@ -295,7 +295,7 @@ export default function PlanDeEstudios() {
           <div style={{ marginTop: '6px', marginBottom: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {duracionesUnicas.sort().map(dur => {
               let label = 'Anual';
-              let pillBg = 'rgba(59, 130, 246, 0.85)';
+              let pillBg = 'color-mix(in srgb, var(--cursando) 85%, transparent)';
               let pillColor = '#ffffff';
 
               const usaCuatrimestres = careerData.careerInfo.id.includes('psicologia') || careerData.careerInfo.id.includes('sonido');
@@ -496,7 +496,7 @@ export default function PlanDeEstudios() {
         .year-panel-title { font-size: 1.2rem; font-weight: 800; margin: 0; }
         .year-chip { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
         .year-chip.complete { background: rgba(34, 197, 94, 0.12); color: var(--aprobada); }
-        .year-chip.active { background: rgba(59, 130, 246, 0.12); color: var(--cursando); }
+        .year-chip.active { background: color-mix(in srgb, var(--cursando) 12%, transparent); color: var(--cursando); }
         .year-chip.locked { background: var(--disabled); color: var(--disabled-text); }
         .year-lock-note { display: flex; align-items: flex-start; gap: 6px; font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
         .year-lock-note svg { flex-shrink: 0; margin-top: 1px; }
@@ -578,7 +578,7 @@ export default function PlanDeEstudios() {
         }
       `}</style>
 
-      <main id="main-content" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <main id="main-content" className="pantalla">
 
         <div style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '0 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
@@ -589,8 +589,8 @@ export default function PlanDeEstudios() {
               <button
                 onClick={() => setIsSimuladorOpen(true)}
                 style={{
-                  background: 'rgba(59, 130, 246, 0.1)',
-                  border: '1px solid rgba(59, 130, 246, 0.3)',
+                  background: 'color-mix(in srgb, var(--cursando) 10%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--cursando) 30%, transparent)',
                   color: 'var(--cursando)',
                   padding: '8px 12px',
                   borderRadius: '8px',
@@ -604,7 +604,7 @@ export default function PlanDeEstudios() {
                   whiteSpace: 'nowrap'
                 }}
                 onMouseOver={(e) => { e.currentTarget.style.background = 'var(--cursando)'; e.currentTarget.style.color = '#fff'; }}
-                onMouseOut={(e) => { e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'; e.currentTarget.style.color = 'var(--cursando)'; }}
+                onMouseOut={(e) => { e.currentTarget.style.background = 'color-mix(in srgb, var(--cursando) 10%, transparent)'; e.currentTarget.style.color = 'var(--cursando)'; }}
                 aria-label="Proyectá qué materias destrabás"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg>
@@ -617,17 +617,6 @@ export default function PlanDeEstudios() {
             {todasLasCarreras?.length > 1 && (
               <Select ariaLabel="Cambiar carrera actual" className="career-selector" value={careerId} onChange={setCarreraActiva} options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))} />
             )}
-
-              <Link href="/" style={{ textDecoration: 'none', flexShrink: 0 }}>
-                <button className="btn-secondary" style={{ whiteSpace: 'nowrap', padding: '8px 12px' }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m12 19-7-7 7-7"/>
-                    <path d="M19 12H5"/>
-                  </svg>
-                  <span className="desktop-only" style={{ display: 'inline' }}>Volver al inicio</span>
-                  <span className="mobile-only" style={{ display: 'inline' }}>Volver</span>
-                </button>
-              </Link>
             </div>
 
           </div>

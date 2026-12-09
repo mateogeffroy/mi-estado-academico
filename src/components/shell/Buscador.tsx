@@ -46,18 +46,22 @@ export default function Buscador({ abierto, onCerrar }: { abierto: boolean; onCe
 
   const resultados = q.trim() ? buscar(q, todos) : todos.filter(i => i.tipo === 'seccion');
 
-  useEffect(() => {
-    if (abierto) { setQ(''); setActivo(0); }
-  }, [abierto]);
+  // Se limpia al cerrar (y no al abrir con un efecto) para que la próxima
+  // vez arranque vacío.
+  const cerrar = () => {
+    setQ('');
+    setActivo(0);
+    onCerrar();
+  };
 
   const ir = (item: ItemBusqueda | undefined) => {
     if (!item) return;
-    onCerrar();
+    cerrar();
     router.push(item.href);
   };
 
   return (
-    <Modal isOpen={abierto} onClose={onCerrar} overlayClassName="buscador-fondo" className="buscador" ariaLabel="Buscar">
+    <Modal isOpen={abierto} onClose={cerrar} overlayClassName="buscador-fondo" className="buscador" ariaLabel="Buscar">
       <div className="buscador-campo">
         {ICONOS.buscar}
         <input
@@ -79,7 +83,7 @@ export default function Buscador({ abierto, onCerrar }: { abierto: boolean; onCe
         <kbd className="num">Esc</kbd>
       </div>
       <ul id="buscador-resultados" role="listbox" className="buscador-lista">
-        {resultados.length === 0 && <li className="buscador-vacio">Nada con "{q}".</li>}
+        {resultados.length === 0 && <li className="buscador-vacio">Nada con “{q}”.</li>}
         {resultados.map((r, i) => (
           <li
             key={`${r.tipo}-${r.id}`}

@@ -29,6 +29,7 @@
   --estado-cursada: #d6a33a;
   --estado-cursando: #1f2a44;
   --estado-pendiente: #e4ddd2;
+  --on-cursando: #f6f3ee;
 
   /* Alias de los tokens viejos (se podan en la Task 13) */
   --disabled: var(--panel-2);
@@ -53,22 +54,12 @@
   --success-border: rgba(77, 124, 90, 0.3);
   --success-soft: rgba(77, 124, 90, 0.1);
   --warning: #c2410c;
-  --warning-soft: rgba(194, 65, 12, 0.1);
 
-  --header-bg: rgba(246, 243, 238, 0.95);
   --glass-bg: rgba(31, 42, 68, 0.03);
   --glass-border: rgba(31, 42, 68, 0.08);
   --glass-hover: rgba(31, 42, 68, 0.06);
   --overlay-bg: rgba(31, 42, 68, 0.35);
-  --premium-grad-start: rgba(31, 42, 68, 0.03);
-  --premium-grad-end: rgba(31, 42, 68, 0.01);
 
-  --n1: #6366f1;
-  --n2: #8b5cf6;
-  --n3: #ec4899;
-  --n4: #f97316;
-  --n5: #14b8a6;
-  --ne: #64748b;
   --header-height: 0px; /* ya no hay barra superior: la navegación es la sidebar */
   --sidebar-width: 220px;
 
@@ -120,6 +111,7 @@
   --estado-cursada: #fbbf24;
   --estado-cursando: #3b82f6;
   --estado-pendiente: #262d3a;
+  --on-cursando: #111111;
 
   --available: #e8ecf4;
   --available-border: #8090b0;
@@ -136,15 +128,11 @@
   --success-border: rgba(34, 197, 94, 0.3);
   --success-soft: rgba(34, 197, 94, 0.1);
   --warning: #fb923c;
-  --warning-soft: rgba(251, 146, 60, 0.15);
 
-  --header-bg: rgba(14, 17, 22, 0.95);
   --glass-bg: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-hover: rgba(255, 255, 255, 0.06);
   --overlay-bg: rgba(0, 0, 0, 0.6);
-  --premium-grad-start: rgba(255, 255, 255, 0.05);
-  --premium-grad-end: rgba(255, 255, 255, 0.01);
 }
 
 .num {
@@ -336,8 +324,8 @@ main {
 
 .subject-card {
   position: relative;
-  border-radius: 8px;
-  border: 1.5px solid var(--disabled-border);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--disabled-border);
   background: var(--disabled);
   color: var(--disabled-text);
   padding: 10px 14px;
@@ -373,13 +361,13 @@ main {
 }
 .subject-card.aprobada:hover { filter: brightness(1.08); }
 .subject-card.cursando {
-  background-color: var(--cursando); border-color: var(--cursando); color: #111;
+  background-color: var(--cursando); border-color: var(--cursando); color: var(--on-cursando);
 }
 
 .subject-card.cursando .subject-num,
 .subject-card.cursando .subject-name,
 .subject-card.cursando .subject-hours {
-  color: #111;
+  color: var(--on-cursando);
   opacity: 1;
 }
 
@@ -451,21 +439,21 @@ button {
   border: none;
 }
 
-.btn-primary { background: var(--accent); color: white; }
-.btn-primary:hover { background: #2563eb; }
+.btn-primary { background: var(--ink); color: var(--on-ink); border-radius: var(--radius-sm); }
+.btn-primary:hover { filter: brightness(1.08); }
 
 .btn-secondary {
-  background: var(--border);
+  background: transparent;
   color: var(--text-strong);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 }
 .btn-secondary:hover {
-  background: transparent;
-  color: var(--text);
+  background: var(--panel-2);
 }
 
 .btn-danger {
@@ -1299,3 +1287,7 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .pro-beneficios strong { color: var(--text-strong); }
 .pro-beneficios span { color: var(--muted); font-size: 12.5px; }
 .pro-boton { align-self: flex-start; }
+
+/* El reset global de <button> (padding 10px 16px) es de la UI vieja; los
+   componentes nuevos que no fijan su padding lo anulan acá. */
+.ui-icon-btn, .ui-nota, .md-nota, .shell-tab, .ui-cal-dia, .barra-seg { padding: 0; }

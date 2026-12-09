@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePlan } from '../../src/context/PlanContext';
 import { useAhora, useCursada } from '../../src/context/useCursada';
@@ -46,12 +46,10 @@ export default function Examenes() {
   const { cursando, eventos, nombreDe } = useCursada();
   const [pestania, setPestania] = useState<Pestania>('proximos');
   const [agregando, setAgregando] = useState(false);
-  const [reglas, setReglas] = useState<Record<string, ReglaPromocion>>({});
+  const [reglas, setReglas] = useState<Record<string, ReglaPromocion>>(() => leerReglas());
   const [editandoRegla, setEditandoRegla] = useState<string | null>(null);
   const [borrador, setBorrador] = useState<ReglaPromocion>({ promedio: 7, minimoParcial: 6 });
   const [notaPara, setNotaPara] = useState<string | null>(null);
-
-  useEffect(() => setReglas(leerReglas()), []);
 
   const examenes = proximosExamenes(eventos, nombreDe, ahora);
   const universidad = careerData.careerInfo?.universidad ?? '';

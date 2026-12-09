@@ -175,7 +175,7 @@ export default function OnboardingPage() {
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     transition: 'all 0.2s ease',
-                    boxShadow: isDropdownOpen ? '0 0 0 3px rgba(59, 130, 246, 0.15)' : 'none'
+                    boxShadow: isDropdownOpen ? '0 0 0 3px color-mix(in srgb, var(--cursando) 15%, transparent)' : 'none'
                   }}
                 >
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

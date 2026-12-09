@@ -7,7 +7,7 @@ import { dificultadRepository, eventosRepository } from '../../infrastructure/re
 import { actualizarEvento, borrarEvento } from '../../application/useCases/gestionarEventos';
 import { EstadoMateria, EventoAcademico, HorarioCustom } from '../../domain/entities/Progreso';
 import { ETIQUETA_TIPO, esExamen } from '../../domain/services/eventos';
-import { DIAS, fechaISO, nombreLimpio } from '../../domain/services/agenda';
+import { DIAS, nombreLimpio } from '../../domain/services/agenda';
 import { diasHasta } from '../../domain/services/examenes';
 import Select from '../ui/Select';
 import { formatearFechaCorta } from '../ui/DateField';

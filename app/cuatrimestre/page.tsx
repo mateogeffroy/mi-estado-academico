@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePlan } from '../../src/context/PlanContext';
 import { useAhora } from '../../src/context/useCursada';
@@ -22,8 +22,12 @@ const compatible = (duration: string | undefined, cuatri: Cuatri) => !duration |
 export default function Cuatrimestre() {
   const { careerData, materias, detalles, cambiarEstadoMateria, actualizarDetalleMateria } = usePlan();
   const ahora = useAhora();
-  const [borrador, setBorrador] = useState<Borrador>({ cuatri: getCuatrimestreActual(), elecciones: {} });
-  const [cargado, setCargado] = useState(false);
+  // null = el alumno todavía no tocó nada: el borrador se deriva de lo que ya
+  // cursa. Lo guardado en el navegador (si hay) gana.
+  const [guardado, setGuardado] = useState<Borrador | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; }
+  });
   const [confirmando, setConfirmando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [listo, setListo] = useState(false);
@@ -32,21 +36,15 @@ export default function Cuatrimestre() {
     m => !m.isElectivePlaceholder && (materias[m.id] === 'available' || materias[m.id] === 'cursando')
   );
 
-  // El borrador arranca de lo que ya cursás; si había uno guardado, gana ese.
-  useEffect(() => {
-    if (cargado || !Object.keys(materias).length) return;
-    const guardado = localStorage.getItem(KEY);
-    if (guardado) {
-      try { setBorrador(JSON.parse(guardado)); setCargado(true); return; } catch { /* borrador roto: se rearma */ }
-    }
-    const elecciones: Borrador['elecciones'] = {};
-    for (const m of careerData.ALL) if (materias[m.id] === 'cursando' && !m.isElectivePlaceholder) elecciones[m.id] = detalles[m.id]?.comision ?? null;
-    setBorrador(b => ({ ...b, elecciones }));
-    setCargado(true);
-  }, [materias, detalles, careerData.ALL, cargado]);
+  const borrador: Borrador = guardado ?? {
+    cuatri: getCuatrimestreActual(),
+    elecciones: Object.fromEntries(
+      careerData.ALL.filter(m => materias[m.id] === 'cursando' && !m.isElectivePlaceholder).map(m => [m.id, detalles[m.id]?.comision ?? null])
+    ),
+  };
 
   const actualizar = (b: Borrador) => {
-    setBorrador(b);
+    setGuardado(b);
     setListo(false);
     localStorage.setItem(KEY, JSON.stringify(b));
   };
@@ -79,6 +77,7 @@ export default function Cuatrimestre() {
       if (comision && comision !== detalles[m.id]?.comision) await actualizarDetalleMateria(m.id, { ...detallesSimulados[m.id], comision });
     }
     localStorage.removeItem(KEY);
+    setGuardado(null);
     setGuardando(false);
     setListo(true);
   };

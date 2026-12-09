@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useAhora, useCursada } from '../../src/context/useCursada';
 import { getCuatrimestreActual } from '../../src/lib/data/calendario';
@@ -12,14 +12,14 @@ type Cuatri = '1' | '2';
 
 export default function Horario() {
   const ahora = useAhora();
-  const [cuatri, setCuatri] = useState<Cuatri>(() => getCuatrimestreActual());
+  // LayoutClient no renderiza las páginas en el servidor (espera la sesión),
+  // así que leer localStorage al inicializar no rompe la hidratación.
+  const [cuatri, setCuatri] = useState<Cuatri>(() => {
+    const guardado = typeof window !== 'undefined' ? localStorage.getItem('filtroCuatrimestre') : null;
+    return guardado === '1' || guardado === '2' ? guardado : getCuatrimestreActual();
+  });
   const [semana, setSemana] = useState(0); // 0 = esta semana
   const { cursando, horario, eventos } = useCursada(cuatri);
-
-  useEffect(() => {
-    const guardado = localStorage.getItem('filtroCuatrimestre');
-    if (guardado === '1' || guardado === '2') setCuatri(guardado);
-  }, []);
 
   const elegirCuatri = (c: Cuatri) => {
     setCuatri(c);

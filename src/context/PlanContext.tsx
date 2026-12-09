@@ -54,8 +54,8 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   // con el que se renderizó, o la última pisa a las demás.
   const materiasRef = useRef(materias);
   const detallesRef = useRef(detalles);
-  materiasRef.current = materias;
-  detallesRef.current = detalles;
+  useEffect(() => { materiasRef.current = materias; }, [materias]);
+  useEffect(() => { detallesRef.current = detalles; }, [detalles]);
   const [user, setUser] = useState<UsuarioAutenticado | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
