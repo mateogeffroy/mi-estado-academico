@@ -1267,3 +1267,20 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .buscador-detalle { color: var(--muted); font-size: 12px; flex: 1; }
 .buscador-tipo { margin-left: auto; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--label); }
 .buscador-vacio { padding: 14px 10px; color: var(--muted); }
+
+/* Cuatrimestre */
+.cuatri-grilla { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 16px; align-items: start; }
+.cuatri-lista ul { list-style: none; display: flex; flex-direction: column; }
+.cuatri-materia { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+.cuatri-materia + .cuatri-materia { border-top: 1px solid var(--border); }
+.cuatri-check { display: flex; align-items: center; gap: 10px; border: none; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.cuatri-caja { width: 18px; height: 18px; flex-shrink: 0; border-radius: 5px; border: 1.5px solid var(--label); display: grid; place-items: center; font-size: 12px; color: var(--on-ink); transition: background 0.12s var(--ease); }
+.cuatri-materia.incluida .cuatri-caja { background: var(--ink); border-color: var(--ink); }
+.cuatri-nombre { flex: 1; font-weight: 500; }
+.cuatri-materia.incluida .cuatri-nombre { color: var(--text-strong); font-weight: 600; }
+.cuatri-cargar { margin-left: 28px; font-size: 12.5px; }
+.cuatri-vista { display: flex; flex-direction: column; gap: 12px; }
+.cuatri-vista .horario-panel { padding: 0; }
+.cuatri-conflictos { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--urgent); }
+.cuatri-acciones { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) { .cuatri-grilla { grid-template-columns: 1fr; } }

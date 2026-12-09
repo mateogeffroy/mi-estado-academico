@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import { getCareerData, CareerData } from '../lib/data/registry';
@@ -48,6 +48,14 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
 
   const [materias, setMaterias] = useState<MateriasEstado>({});
   const [detalles, setDetalles] = useState<DetallesMaterias>({});
+  // Último estado conocido, más fresco que el del render: si una pantalla
+  // guarda varias materias seguidas (confirmar el cuatrimestre), cada
+  // llamada tiene que partir del resultado de la anterior y no del estado
+  // con el que se renderizó, o la última pisa a las demás.
+  const materiasRef = useRef(materias);
+  const detallesRef = useRef(detalles);
+  materiasRef.current = materias;
+  detallesRef.current = detalles;
   const [user, setUser] = useState<UsuarioAutenticado | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
@@ -157,8 +165,9 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     try {
       await Sentry.startSpan({ name: 'usecase.cambiarEstadoMateria', op: 'usecase', attributes: { materiaId: id, accion } }, async () => {
         const { materias: nuevasMaterias, stats: nuevasStats } = await cambiarEstadoMateriaUseCase(
-          user!.id, id, accion, materias, detalles, careerData, progresoRepository
+          user!.id, id, accion, materiasRef.current, detallesRef.current, careerData, progresoRepository
         );
+        materiasRef.current = nuevasMaterias;
         setMaterias(nuevasMaterias);
         setStats(nuevasStats);
       });
@@ -172,8 +181,9 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     try {
       await Sentry.startSpan({ name: 'usecase.actualizarDetalleMateria', op: 'usecase', attributes: { materiaId: id } }, async () => {
         const { detalles: nuevosDetalles, stats: nuevasStats } = await actualizarDetalleMateriaUseCase(
-          user!.id, id, info, materias, detalles, careerData, progresoRepository
+          user!.id, id, info, materiasRef.current, detallesRef.current, careerData, progresoRepository
         );
+        detallesRef.current = nuevosDetalles;
         setDetalles(nuevosDetalles);
         setStats(nuevasStats);
       });
@@ -188,8 +198,9 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     try {
       await Sentry.startSpan({ name: 'usecase.marcarMultiplesAprobadas', op: 'usecase', attributes: { cantidad: ids.length } }, async () => {
         const { materias: nuevasMaterias, stats: nuevasStats } = await marcarMultiplesAprobadasUseCase(
-          user.id, ids, materias, detalles, careerData, progresoRepository
+          user.id, ids, materiasRef.current, detallesRef.current, careerData, progresoRepository
         );
+        materiasRef.current = nuevasMaterias;
         setMaterias(nuevasMaterias);
         setStats(nuevasStats);
       });
