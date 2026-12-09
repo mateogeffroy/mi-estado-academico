@@ -38,8 +38,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  panel,
 }: {
   children: React.ReactNode;
+  panel: React.ReactNode;
 }) {
   return (
     <html lang="es" suppressHydrationWarning>
@@ -55,6 +57,7 @@ export default function RootLayout({
           <PlanProvider>
             <LayoutClient>
               {children}
+              {panel}
             </LayoutClient>
           </PlanProvider>
         </ThemeProvider>

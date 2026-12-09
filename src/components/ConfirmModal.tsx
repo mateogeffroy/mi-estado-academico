@@ -35,6 +35,7 @@ export default function ConfirmModal({
   return (
     <div
       role="presentation"
+      className="confirm-overlay"
       onClick={onCancel}
       style={{
         position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,

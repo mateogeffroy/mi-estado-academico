@@ -1,0 +1,47 @@
+'use client';
+
+import { useCallback, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+
+// Panel que se abre encima de la vista actual (ruta interceptada). Cerrar
+// = volver atrás, así la vista de fondo queda exactamente donde estaba.
+export default function PanelLateral({ children, ariaLabel }: { children: React.ReactNode; ariaLabel: string }) {
+  const router = useRouter();
+  const panel = useRef<HTMLDivElement>(null);
+  const cerrar = useCallback(() => router.back(), [router]);
+
+  useEffect(() => {
+    panel.current?.focus();
+    const alTecla = (e: KeyboardEvent) => {
+      // Si hay un popover o modal abierto adentro, Escape lo cierra a él primero.
+      if (e.key === 'Escape' && !document.querySelector('.ui-popover, .modal-overlay, .confirm-overlay')) cerrar();
+    };
+    document.addEventListener('keydown', alTecla);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', alTecla);
+      document.body.style.overflow = overflow;
+    };
+  }, [cerrar]);
+
+  return (
+    <motion.div className="panel-lateral-fondo" onMouseDown={e => e.target === e.currentTarget && cerrar()} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+      <motion.div
+        ref={panel}
+        className="panel-lateral"
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
+        tabIndex={-1}
+        initial={{ x: 40, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
+      >
+        <button type="button" className="ui-icon-btn panel-lateral-cerrar" aria-label="Cerrar" onClick={cerrar}>✕</button>
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+}
