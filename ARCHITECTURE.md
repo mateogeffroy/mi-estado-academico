@@ -29,6 +29,21 @@ datos. Por eso son las más fáciles de testear (`*.test.ts` al lado de cada una
 - `calcularDesbloqueos.ts` — para el hint "qué destrabo" del Plan de Estudios:
   reutiliza `evaluarCorrelatividades` en vez de reimplementar la lógica de
   dependencias hacia adelante.
+- `eventos.ts`: tipo cerrado de evento (`parcial`, `final`, `recuperatorio`,
+  `entrega`, `otro`), `normalizarTipoEvento` para los textos libres viejos y
+  `esExamen`.
+- `agenda.ts`: `construirHorarioSemanal` (comisión elegida u horarios
+  cargados a mano, filtrados por cuatrimestre), `agendaDelDia` (clases y
+  eventos de una fecha con estado pasado/ahora/próximo) y las fechas locales
+  (`parseFechaLocal`, `fechaISO`). Nunca uses `new Date('YYYY-MM-DD')`: es UTC
+  y en Argentina cae el día anterior.
+- `examenes.ts`: `diasHasta` y `proximosExamenes`, para la cuenta regresiva.
+- `promocion.ts`: `notaNecesaria` según la regla que carga el alumno (no
+  hay condiciones de promoción en el catálogo).
+- `cuatrimestre.ts`: `seSuperponen`/`conflictos` para el armado del
+  cuatrimestre.
+- `proyeccion.ts`: `proyectarEgreso` ("si mantenés este ritmo…").
+- `buscador.ts`: búsqueda del Ctrl+K, sin acentos y por palabras.
 
 ### `src/application/`
 
@@ -55,6 +70,45 @@ mapea sus resultados a `useState`, y es donde vive la instrumentación de
 observabilidad (ver más abajo) porque es infraestructura de UI, no lógica de
 negocio — no tiene sentido que el dominio o los casos de uso sepan que existe
 Sentry.
+
+Las funciones que guardan (`cambiarEstadoMateria`, `actualizarDetalleMateria`,
+`marcarMultiplesAprobadas`) parten de `materiasRef`/`detallesRef`, no del
+estado del render: si una pantalla guarda varias materias seguidas, cada
+llamada ve el resultado de la anterior.
+
+`src/context/useCursada.ts` arma lo que comparten inicio, Horario, Exámenes,
+la sidebar y el buscador: materias en curso, horario del cuatrimestre y todos
+los eventos. `useAhora()` es la hora actual refrescada cada minuto.
+
+## Navegación
+
+- Shell: `src/components/LayoutClient.tsx` monta la sidebar
+  (`src/components/shell/Sidebar.tsx`) en escritorio y las pestañas inferiores
+  (`BottomTabs.tsx`) bajo 768 px. Las secciones están en
+  `shell/navegacion.tsx`. `app/template.tsx` anima la entrada del contenido
+  en cada navegación; la sidebar queda fuera y no se vuelve a montar.
+- Materia en panel lateral: `app/@panel/(.)materia/[id]` intercepta la
+  navegación a `/materia/[id]` desde dentro de la app y la muestra encima de
+  la vista actual. Cerrar es `router.back()`. Si se entra directo (recarga o
+  link compartido), se ve la página completa `app/materia/[id]`. Las dos usan
+  `src/components/materia/MateriaDetalle.tsx`.
+- Ctrl/Cmd+K abre `shell/Buscador.tsx`.
+
+## Sin controles del navegador
+
+Regla del proyecto: nada de `<select>`, `<input type="date|time|number">`,
+`alert()`, `confirm()`, `prompt()` ni tooltips con `title=`. Usá los
+componentes de `src/components/ui/` (`Select`, `DateField`, `TimeField`,
+`GradePicker`, `useDismiss`) y `ConfirmModal`. `src/sinControlesNativos.test.ts`
+falla si aparece alguno. Como no hay validación nativa (`required`, `min`),
+cada formulario valida a mano y muestra el error en línea (`.ui-error`).
+
+## Pro (simulado)
+
+`/pro` y `src/components/pro/ProLock.tsx` muestran las funciones pagas como
+"próximamente". No hay cobro, tabla de suscripciones ni control de acceso.
+La regla de promoción (`src/lib/reglasPromocion.ts`) y el borrador del
+cuatrimestre viven en `localStorage`.
 
 ## Catálogo de materias: dos representaciones, una activa
 
@@ -134,12 +188,19 @@ no reemplaza, a Sentry).
 
 ## Diseño
 
-Tokens de color/tipografía en `app/globals.css` (`--cursando`, `--cursada`,
-`--aprobada`, `--bg`, `--panel`, `--border`, `--text*`, `--muted`, fuentes
-Syne/Space Mono). Un principio que se aplicó de forma consistente en los
-rediseños de Home/Plan/Materia: **el color de un dato nunca se reutiliza
-para dos dimensiones distintas** — por ejemplo, el cuatrimestre de una clase
-se muestra como texto plano, no como color, porque el color ya está
-reservado para el tipo de evento (parcial/TP/exposición) y para el estado
-de progreso (cursando/cursada/aprobada). Mezclar ambos generaba colisiones
-visuales reales, no solo estéticas.
+Tokens en `app/globals.css`. Modo claro "Libreta" (papel `#f6f3ee`, tinta
+`#1f2a44`) y oscuro "Nocturno" (`#0e1116`, acento `#60a5fa`). Usá los tokens
+nuevos (`--bg`, `--sidebar`, `--panel`, `--panel-2`, `--border`, `--ink`,
+`--on-ink`, `--text`, `--text-strong`, `--muted`, `--label`, `--accent`,
+`--urgent`, `--estado-aprobada|cursada|cursando|pendiente`). Los viejos
+(`--cursando`, `--aprobada`, `--available`…) siguen como alias.
+
+Tipografía: Instrument Sans para la interfaz, **IBM Plex Mono (`.num`) para
+todo número** (horas, días, notas, contadores) y Syne solo para el logo. El
+foco visual lo ponen los datos, no los títulos.
+
+Un principio que se mantiene: **el color de un dato nunca se reutiliza
+para dos dimensiones distintas**. Por ejemplo, el cuatrimestre de una clase
+se muestra como texto plano, porque el color ya está reservado para la
+urgencia de un examen y para el estado de progreso
+(cursando/cursada/aprobada).
