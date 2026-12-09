@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import * as Sentry from '@sentry/nextjs';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(request: Request) {
   try {
+    // Se crea por request: en Workers la clave llega en runtime (secret del
+    // Worker) y así el build no la necesita.
+    const resend = new Resend(process.env.RESEND_API_KEY);
     const { titulo, descripcion, userName, userEmail } = await request.json();
 
     const data = await resend.emails.send({
