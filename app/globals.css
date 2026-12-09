@@ -1291,3 +1291,14 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 /* El reset global de <button> (padding 10px 16px) es de la UI vieja; los
    componentes nuevos que no fijan su padding lo anulan acá. */
 .ui-icon-btn, .ui-nota, .md-nota, .shell-tab, .ui-cal-dia, .barra-seg { padding: 0; }
+
+/* Fecha de final de materias cursadas */
+.af { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--text); }
+.af strong { color: var(--text-strong); }
+.af-form .ui-select { min-width: 220px; }
+.af-form .ui-error { flex-basis: 100%; }
+.af-lista { list-style: none; display: flex; flex-direction: column; }
+.af-lista li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; border-top: 1px solid var(--border); }
+.af-lista li:first-child { border-top: 0; }
+.af-materia { color: var(--text-strong); font-weight: 500; text-decoration: none; }
+.af-materia:hover { text-decoration: underline; }

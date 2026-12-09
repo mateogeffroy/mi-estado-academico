@@ -12,6 +12,7 @@ import { diasHasta } from '../../domain/services/examenes';
 import Select from '../ui/Select';
 import { formatearFechaCorta } from '../ui/DateField';
 import FormEvento from '../examenes/FormEvento';
+import AsignarFinal from '../examenes/AsignarFinal';
 import TimeField from '../ui/TimeField';
 import GradePicker from '../ui/GradePicker';
 import ConfirmModal from '../ConfirmModal';
@@ -101,6 +102,13 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
           )}
         </p>
       </header>
+
+      {estado === 'cursada' && (
+        <section className="md-seccion" aria-labelledby={`md-final-${id}`}>
+          <h2 id={`md-final-${id}`} className="etiqueta panel-titulo">Rendir el final</h2>
+          <AsignarFinal materiaId={id} />
+        </section>
+      )}
 
       <section className="md-seccion" aria-labelledby={`md-eventos-${id}`}>
         <div className="panel-cabecera">
