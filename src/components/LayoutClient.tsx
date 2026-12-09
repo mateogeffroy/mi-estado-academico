@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import * as Sentry from '@sentry/nextjs';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase';
 import { feedbackPort } from '../infrastructure/repositorios';
 import Sidebar from './shell/Sidebar';
 import BottomTabs from './shell/BottomTabs';
+import Buscador, { useAtajoBuscar } from './shell/Buscador';
 
 export default function LayoutClient({ children }: { children: React.ReactNode }) {
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -31,6 +32,9 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
   const pathname = usePathname();
   const router = useRouter(); 
+  const [buscadorAbierto, setBuscadorAbierto] = useState(false);
+  const abrirBuscador = useCallback(() => setBuscadorAbierto(true), []);
+  useAtajoBuscar(abrirBuscador);
 
 
   useEffect(() => {
@@ -235,12 +239,13 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
       {hasSession ? (
         <div className="app-shell">
-          <Sidebar cuenta={cuenta} tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} />
+          <Sidebar cuenta={cuenta} tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onBuscar={abrirBuscador} />
           <div className="workspace">
             {children}
             {pie}
           </div>
-          <BottomTabs tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onSalir={handleLogout} />
+          <BottomTabs tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onSalir={handleLogout} onBuscar={abrirBuscador} />
+          <Buscador abierto={buscadorAbierto} onCerrar={() => setBuscadorAbierto(false)} />
         </div>
       ) : (
         <div className="workspace sin-sesion">
