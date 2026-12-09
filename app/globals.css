@@ -1284,3 +1284,18 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-conflictos { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--urgent); }
 .cuatri-acciones { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 900px) { .cuatri-grilla { grid-template-columns: 1fr; } }
+
+/* Perfil y Pro */
+.perfil-resumen { display: flex; flex-direction: column; gap: 14px; }
+.perfil-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.perfil-stats > div { display: flex; flex-direction: column; gap: 2px; }
+.perfil-stat-val { font-size: 24px; font-weight: 600; color: var(--text-strong); line-height: 1.1; }
+.perfil-proyeccion { color: var(--text); }
+.perfil-proyeccion strong { color: var(--text-strong); }
+@media (max-width: 600px) { .perfil-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pro-titulo { font-size: 28px; margin-top: 10px; }
+.pro-beneficios { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.pro-beneficios li { display: flex; flex-direction: column; gap: 4px; }
+.pro-beneficios strong { color: var(--text-strong); }
+.pro-beneficios span { color: var(--muted); font-size: 12.5px; }
+.pro-boton { align-self: flex-start; }

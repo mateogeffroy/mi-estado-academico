@@ -11,6 +11,8 @@ import Card from '../../src/components/Card';
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import Select from '../../src/components/ui/Select';
+import ProLock from '../../src/components/pro/ProLock';
+import { proyectarEgreso } from '../../src/domain/services/proyeccion';
 
 const UNIVERSIDADES = [
   { id: 'utn', name: 'UTN (FRLP)' },
@@ -50,6 +52,8 @@ export default function PerfilPage() {
   // Traemos las nuevas funciones del Contexto Multi-Carrera
   const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera } = usePlan();
   const { ALL } = careerData;
+  const restantes = Math.max(stats.totalMaterias - stats.aprobadas, 0);
+  const egreso = restantes > 0 ? proyectarEgreso(restantes, stats.cursando, new Date()) : null;
 
   const [isMounted, setIsMounted] = useState(false);
   const [chartWidth, setChartWidth] = useState(0);
@@ -207,9 +211,9 @@ export default function PerfilPage() {
         .historial-tab.active { border-color: var(--cursando); color: var(--cursando); background: color-mix(in srgb, var(--cursando) 10%, transparent); }
       `}</style>
 
-      <main style={{ paddingBottom: '80px', display: 'flex', flexDirection: 'column', gap: '40px', minHeight: '100vh', paddingTop: '40px' }}>
+      <main className="pantalla">
         
-        <div style={{ position: 'relative', width: '100%', maxWidth: '1000px', margin: '0 auto', padding: '0 20px', display: 'flex', flexDirection: 'column', gap: '30px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {errorPerfil && <p role="alert" className="ui-error">{errorPerfil}</p>}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px' }}>
@@ -231,14 +235,24 @@ export default function PerfilPage() {
                 </h1>
               )}
             </div>
-
-            <Link href="/" style={{ textDecoration: 'none' }}>
-              <button className="btn-secondary">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                Volver al Inicio
-              </button>
-            </Link>
           </div>
+
+          <section className="panel perfil-resumen" aria-label="Resumen de tu carrera">
+            <div className="perfil-stats">
+              <div><span className="perfil-stat-val num">{stats.aprobadas}</span><span className="etiqueta">Aprobadas</span></div>
+              <div><span className="perfil-stat-val num">{stats.cursadas}</span><span className="etiqueta">Cursadas</span></div>
+              <div><span className="perfil-stat-val num">{stats.cursando}</span><span className="etiqueta">Cursando</span></div>
+              <div><span className="perfil-stat-val num">{stats.porcentaje}%</span><span className="etiqueta">Avance</span></div>
+              <div><span className="perfil-stat-val num">{stats.promedio || '—'}</span><span className="etiqueta">Promedio</span></div>
+            </div>
+            <p className="perfil-proyeccion">
+              {egreso
+                ? <>Si mantenés este ritmo (<span className="num">{stats.cursando}</span> por cuatrimestre), te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</>
+                : restantes === 0 ? '¡Ya aprobaste todas las materias del plan!' : <>Elegí qué cursar en <Link href="/cuatrimestre" className="ui-link">Cuatrimestre</Link> para ver cuándo te recibís.</>}
+            </p>
+          </section>
+
+          <ProLock titulo="Estadísticas avanzadas" descripcion="Tu evolución por cuatrimestre, comparada con el plan." />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
 
