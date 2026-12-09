@@ -8,6 +8,7 @@ import DayAgenda, { buildDayData, diaDe, formatDateStr, getEventColor } from '..
 import { getCuatrimestreActual, getInhabiles } from '../src/lib/data/calendario';
 import { NOMBRES_CARRERAS } from '../src/lib/data/registry';
 import { ETIQUETA_TIPO } from '../src/domain/services/eventos';
+import { construirHorarioSemanal } from '../src/domain/services/agenda';
 import { TipoEvento } from '../src/domain/entities/Progreso';
 
 export default function Dashboard() {
@@ -76,57 +77,15 @@ export default function Dashboard() {
     return fechaISO;
   };
 
-  const horariosSemanales: Record<string, any[]> = { 'Lunes': [], 'Martes': [], 'Miércoles': [], 'Jueves': [], 'Viernes': [], 'Sábado': [], 'Domingo': [] };
-  
-  cursando.forEach((m: any) => {
-    const tieneComisiones = m.comisiones && m.comisiones.length > 0;
-    const nombreMateriaLimpio = m.name.replace(/\s*\([^)]*\)/g, '').trim();
-
-    if (tieneComisiones) {
-      const comisionId = detalles[m.id]?.comision;
-      if (comisionId) {
-        const comisionData = m.comisiones.find((c: any) => c.id === comisionId);
-        if (comisionData && comisionData.dias) {
-          const duracion = comisionData.duration || 'A';
-          if (filtroCuatri === '1' && duracion === '2') return; 
-          if (filtroCuatri === '2' && duracion === '1') return; 
-
-          let cuatrimestre = 'Anual';
-          if (duracion === '1') cuatrimestre = '1° Cuatr.';
-          else if (duracion === '2') cuatrimestre = '2° Cuatr.';
-
-          comisionData.dias.forEach((dia: any) => {
-            let nombreDiaLimpio = dia.nombre.split(' ')[0];
-            if (horariosSemanales[nombreDiaLimpio]) {
-              horariosSemanales[nombreDiaLimpio].push({ id: `${m.id}-${dia.nombre}`, materiaId: m.id, materiaLimpia: nombreMateriaLimpio, cuatrimestre, duracion, inicio: dia.inicio, fin: dia.fin, comision: comisionId });
-            }
-          });
-        }
-      }
-    } else {
-      const horariosCustom = detalles[m.id]?.horariosCustom;
-      if (horariosCustom && horariosCustom.length > 0) {
-        horariosCustom.forEach((horario: any) => {
-          const hDur = horario.duracion || 'Anual';
-          let dCode = 'A';
-          if (hDur.includes('1º')) dCode = '1';
-          if (hDur.includes('2º')) dCode = '2';
-
-          if (filtroCuatri === '1' && dCode === '2') return; 
-          if (filtroCuatri === '2' && dCode === '1') return; 
-
-          let cuatrimestre = 'Anual';
-          if (dCode === '1') cuatrimestre = '1º Cuatr.';
-          else if (dCode === '2') cuatrimestre = '2º Cuatr.';
-
-          let nombreDiaLimpio = horario.dia.split(' ')[0];
-          if (horariosSemanales[nombreDiaLimpio]) {
-            horariosSemanales[nombreDiaLimpio].push({ id: `${m.id}-${horario.id}`, materiaId: m.id, materiaLimpia: nombreMateriaLimpio, cuatrimestre, duracion: dCode, inicio: horario.inicio, fin: horario.fin, comision: 'Pers.' });
-          }
-        });
-      }
-    }
-  });
+  // Forma vieja que todavía esperan HorarioCalendar/DayAgenda; se va con el
+  // rediseño del inicio (Task 6) y de la pantalla Horario (Task 7).
+  const etiquetaCuatri = { '1': '1° Cuatr.', '2': '2° Cuatr.', A: 'Anual' } as const;
+  const horariosSemanales: Record<string, any[]> = Object.fromEntries(
+    Object.entries(construirHorarioSemanal(cursando, detalles, filtroCuatri as '1' | '2')).map(([dia, bloques]) => [
+      dia,
+      bloques.map(b => ({ id: b.id, materiaId: b.materiaId, materiaLimpia: b.materia, cuatrimestre: etiquetaCuatri[b.cuatrimestre], duracion: b.cuatrimestre, inicio: b.inicio, fin: b.fin, comision: b.comision ?? 'Pers.' })),
+    ])
+  );
 
   const ordenDias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const diasMostrar = ordenDias.filter(dia => horariosSemanales[dia].length > 0);
