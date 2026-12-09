@@ -160,7 +160,7 @@ export default function DayAgenda({
             {eventosHoy.length > 0 && (
               <div className="agenda-chips">
                 {eventosHoy.map((ev: any, i: number) => (
-                  <span key={i} className="agenda-event-chip" style={{ background: getEventColorSoft(ev.tipo), color: getEventColor(ev.tipo) }} title={ev.nombre}>
+                  <span key={i} className="agenda-event-chip" style={{ background: getEventColorSoft(ev.tipo), color: getEventColor(ev.tipo) }} aria-label={ev.nombre}>
                     {ev.tipo}
                   </span>
                 ))}

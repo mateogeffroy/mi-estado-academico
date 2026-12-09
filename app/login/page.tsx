@@ -343,7 +343,7 @@ export default function AuthPage() {
         
         <button
           className="floating-theme-btn" 
-          title="Alternar tema"
+          aria-label="Alternar tema"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
           {mounted && theme === 'dark' ? (

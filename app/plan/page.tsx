@@ -10,6 +10,7 @@ import ConfirmModal from '../../src/components/ConfirmModal';
 import SimuladorModal from '../../src/components/SimuladorModal';
 import MateriaDetailModal from '../../src/components/MateriaDetailModal';
 import GradeModal from '../../src/components/GradeModal';
+import Select from '../../src/components/ui/Select';
 
 const NOMBRES_CARRERAS: Record<string, string> = {
   'utn-sistemas-2023': 'Ingeniería en Sistemas',
@@ -604,7 +605,7 @@ export default function PlanDeEstudios() {
                 }}
                 onMouseOver={(e) => { e.currentTarget.style.background = 'var(--cursando)'; e.currentTarget.style.color = '#fff'; }}
                 onMouseOut={(e) => { e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'; e.currentTarget.style.color = 'var(--cursando)'; }}
-                title="Proyectá qué materias destrabás"
+                aria-label="Proyectá qué materias destrabás"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg>
                 ¿Qué destrabo?
@@ -614,16 +615,7 @@ export default function PlanDeEstudios() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
             {todasLasCarreras?.length > 1 && (
-              <select
-                value={careerId}
-                onChange={(e) => setCarreraActiva(e.target.value)}
-                className="career-selector"
-                title="Cambiar carrera actual"
-              >
-                {todasLasCarreras.map(id => (
-                  <option key={id} value={id}>{NOMBRES_CARRERAS[id] || id}</option>
-                ))}
-              </select>
+              <Select ariaLabel="Cambiar carrera actual" className="career-selector" value={careerId} onChange={setCarreraActiva} options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))} />
             )}
 
               <Link href="/" style={{ textDecoration: 'none', flexShrink: 0 }}>

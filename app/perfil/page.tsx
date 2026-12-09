@@ -10,6 +10,7 @@ import ConfirmModal from '../../src/components/ConfirmModal';
 import Card from '../../src/components/Card';
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import Select from '../../src/components/ui/Select';
 
 const UNIVERSIDADES = [
   { id: 'utn', name: 'UTN (FRLP)' },
@@ -109,6 +110,8 @@ export default function PerfilPage() {
     return () => resizeObserver.disconnect();
   }, [isMounted, historialTab]);
 
+  const [errorPerfil, setErrorPerfil] = useState<string | null>(null);
+
   const handleSaveName = async () => {
     if (!tempNombre.trim()) return;
     await authPort.actualizarNombre(tempNombre);
@@ -118,10 +121,11 @@ export default function PerfilPage() {
 
   // Lógica: Inscribirse a una carrera (sin borrar nada)
   const handleInscribirse = async () => {
-    if (todasLasCarreras.includes(nuevaCarreraId)) {
-      alert("Ya estás inscripto en esta carrera.");
+    if (!nuevaCarreraId || todasLasCarreras.includes(nuevaCarreraId)) {
+      setErrorPerfil('Ya estás inscripto en esta carrera.');
       return;
     }
+    setErrorPerfil(null);
     await agregarCarrera(nuevaCarreraId);
     setIsAddingMode(false);
   };
@@ -137,7 +141,7 @@ export default function PerfilPage() {
       await borrarCarrera(idToBorrar);
     } catch (error) {
       console.error('Error en el borrado de la carrera:', error);
-      alert('No pudimos completar el borrado de la carrera. Probá de nuevo en un momento.');
+      setErrorPerfil('No pudimos completar el borrado de la carrera. Probá de nuevo en un momento.');
     }
   };
 
@@ -206,7 +210,8 @@ export default function PerfilPage() {
       <main style={{ paddingBottom: '80px', display: 'flex', flexDirection: 'column', gap: '40px', minHeight: '100vh', paddingTop: '40px' }}>
         
         <div style={{ position: 'relative', width: '100%', maxWidth: '1000px', margin: '0 auto', padding: '0 20px', display: 'flex', flexDirection: 'column', gap: '30px' }}>
-          
+          {errorPerfil && <p role="alert" className="ui-error">{errorPerfil}</p>}
+
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px' }}>
             <div>
               <div style={{ color: 'var(--muted)', fontSize: '0.85rem', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>Mi Perfil</div>
@@ -273,7 +278,6 @@ export default function PerfilPage() {
                         <button
                           onClick={() => setCarreraABorrar(id)}
                           style={{ background: 'var(--danger-soft)', border: '1px solid var(--danger-border)', color: 'var(--danger)', padding: '6px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                          title="Desanotarse"
                           aria-label={`Desanotarse de ${getNombreCarrera(id)}`}
                           onMouseOver={e => { e.currentTarget.style.background = 'var(--danger)'; e.currentTarget.style.color = '#fff'; }}
                           onMouseOut={e => { e.currentTarget.style.background = 'var(--danger-soft)'; e.currentTarget.style.color = 'var(--danger)'; }}
@@ -289,12 +293,8 @@ export default function PerfilPage() {
                   <div style={{ marginTop: '10px', padding: '16px', background: 'var(--glass-bg)', border: '1px dashed var(--border)', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '15px', animation: 'fadeIn 0.3s ease' }}>
                     <div style={{ fontWeight: 'bold', color: 'var(--text-strong)' }}>Inscribirse a un nuevo plan</div>
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                      <select value={universidad} onChange={(e) => setUniversidad(e.target.value)} style={{ flex: 1, minWidth: '150px', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-strong)', outline: 'none' }}>
-                        {UNIVERSIDADES.map(uni => <option key={uni.id} value={uni.id}>{uni.name}</option>)}
-                      </select>
-                      <select value={nuevaCarreraId} onChange={(e) => setNuevaCarreraId(e.target.value)} style={{ flex: 2, minWidth: '250px', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-strong)', outline: 'none' }}>
-                        {CARRERAS_POR_UNI[universidad]?.map(c => <option key={c.id} value={c.id} disabled={todasLasCarreras.includes(c.id)}>{c.name} {todasLasCarreras.includes(c.id) ? '(Ya inscripto)' : ''}</option>)}
-                      </select>
+                      <Select ariaLabel="Universidad" className="perfil-uni" value={universidad} onChange={setUniversidad} options={UNIVERSIDADES.map(uni => ({ value: uni.id, label: uni.name }))} />
+                      <Select ariaLabel="Carrera" className="perfil-carrera" value={nuevaCarreraId || null} onChange={setNuevaCarreraId} placeholder="Elegí una carrera" options={(CARRERAS_POR_UNI[universidad] ?? []).map(c => ({ value: c.id, label: todasLasCarreras.includes(c.id) ? `${c.name} (ya inscripto)` : c.name, disabled: todasLasCarreras.includes(c.id) }))} />
                     </div>
                     <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                       <button onClick={() => setIsAddingMode(false)} style={{ background: 'transparent', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontWeight: 'bold' }}>Cancelar</button>

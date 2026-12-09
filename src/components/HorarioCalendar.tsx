@@ -299,7 +299,7 @@ export default function HorarioCalendar({ horarios, isEmpty, title, action, deta
                     setSelectedDayStr(dateStr);
                     if (!diaObj.isCurrentMonth) setModalDate(new Date(diaObj.year, diaObj.month, 1));
                   }}
-                  title={inhabilInfo ? inhabilInfo.motivo : ''}
+                  aria-label={inhabilInfo ? inhabilInfo.motivo : ''}
                   style={inhabilStyle && !isToday && !isSelected ? { 
                     backgroundColor: inhabilStyle.bg, 
                     borderColor: inhabilStyle.border, 
@@ -407,10 +407,10 @@ export default function HorarioCalendar({ horarios, isEmpty, title, action, deta
         <div className="hc-header-wrapper">
           <div className="hc-title-box">{title}</div>
           <div className="hc-nav-box">
-            <button className="calendar-btn" onClick={() => desplazar(-7)} title="Semana anterior">
+            <button className="calendar-btn" onClick={() => desplazar(-7)} aria-label="Semana anterior">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="11 18 5 12 11 6"></polyline><polyline points="18 18 12 12 18 6"></polyline></svg>
             </button>
-            <button className="calendar-btn" onClick={() => desplazar(-1)} title="Día anterior">
+            <button className="calendar-btn" onClick={() => desplazar(-1)} aria-label="Día anterior">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </button>
 
@@ -421,15 +421,15 @@ export default function HorarioCalendar({ horarios, isEmpty, title, action, deta
               <button onClick={handleCurrentWeek} style={{ background: 'none', border: 'none', color: 'var(--cursando)', fontSize: '0.75rem', cursor: 'pointer', padding: '2px 5px', fontWeight: '700', transition: 'opacity 0.2s' }} onMouseOver={e => e.currentTarget.style.opacity='0.7'} onMouseOut={e => e.currentTarget.style.opacity='1'}>Ir a hoy</button>
             </div>
 
-            <button className="calendar-btn" onClick={() => desplazar(1)} title="Día siguiente">
+            <button className="calendar-btn" onClick={() => desplazar(1)} aria-label="Día siguiente">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
-            <button className="calendar-btn" onClick={() => desplazar(7)} title="Semana siguiente">
+            <button className="calendar-btn" onClick={() => desplazar(7)} aria-label="Semana siguiente">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="13 18 19 12 13 6"></polyline><polyline points="6 18 12 12 6 6"></polyline></svg>
             </button>
 
             <div style={{ height: '24px', width: '1px', background: 'var(--border)', margin: '0 5px' }}></div>
-            <button className="calendar-btn" onClick={() => setIsModalOpen(true)} title="Ver mes completo">
+            <button className="calendar-btn" onClick={() => setIsModalOpen(true)} aria-label="Ver mes completo">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </button>
 

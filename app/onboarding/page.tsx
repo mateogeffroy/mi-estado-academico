@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../src/lib/supabase';
 import Alert from '../../src/components/Alert';
+import Select from '../../src/components/ui/Select';
 
 const UNIVERSIDADES = [
   { id: 'utn', name: 'UTN (FRLP)' },
@@ -150,17 +151,7 @@ export default function OnboardingPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <label style={{ color: 'var(--muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>¿En qué universidad estudiás?</label>
-              <select 
-                value={universidad}
-                onChange={(e) => setUniversidad(e.target.value)}
-                style={{ padding: '15px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--glass-bg)', color: 'var(--text-strong)', fontSize: '1rem', cursor: 'pointer', outline: 'none' }}
-              >
-                {UNIVERSIDADES.map(uni => (
-                  <option key={uni.id} value={uni.id} style={{ background: 'var(--panel)', color: 'var(--text-strong)' }}>
-                    {uni.name}
-                  </option>
-                ))}
-              </select>
+              <Select ariaLabel="Universidad" value={universidad} onChange={setUniversidad} options={UNIVERSIDADES.map(uni => ({ value: uni.id, label: uni.name }))} />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

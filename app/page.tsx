@@ -10,6 +10,7 @@ import { NOMBRES_CARRERAS } from '../src/lib/data/registry';
 import { ETIQUETA_TIPO } from '../src/domain/services/eventos';
 import { construirHorarioSemanal } from '../src/domain/services/agenda';
 import { TipoEvento } from '../src/domain/entities/Progreso';
+import Select from '../src/components/ui/Select';
 
 export default function Dashboard() {
   const { careerData, materias, detalles, todasLasCarreras, careerId, setCarreraActiva } = usePlan();
@@ -217,16 +218,7 @@ export default function Dashboard() {
             action={
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 {todasLasCarreras?.length > 1 && (
-                  <select
-                    value={careerId}
-                    onChange={(e) => setCarreraActiva(e.target.value)}
-                    className="career-selector"
-                    title="Cambiar carrera actual"
-                  >
-                    {todasLasCarreras.map(id => (
-                      <option key={id} value={id}>{NOMBRES_CARRERAS[id] || id}</option>
-                    ))}
-                  </select>
+                  <Select ariaLabel="Cambiar carrera actual" className="career-selector" value={careerId} onChange={setCarreraActiva} options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))} />
                 )}
                 <div className="schedule-toggle" style={{ display: 'flex', background: 'var(--bg)', padding: '4px', borderRadius: '12px', border: '1px solid var(--border)' }}>
                   {['1', '2'].map((opcion) => (

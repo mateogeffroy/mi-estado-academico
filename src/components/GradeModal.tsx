@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Modal from './Modal';
+import GradePicker from './ui/GradePicker';
 
 interface GradeModalProps {
   isOpen: boolean;
@@ -13,14 +14,16 @@ interface GradeModalProps {
 }
 
 export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, initialNota, initialDificultad }: GradeModalProps) {
-  const [nota, setNota] = useState('');
+  const [nota, setNota] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [dificultad, setDificultad] = useState<number | null>(null);
   const [hoveredStar, setHoveredStar] = useState<number | null>(null);
 
   // Cargamos los datos previos si existen, o limpiamos si es una materia nueva
   useEffect(() => {
     if (isOpen) {
-      setNota(initialNota ? initialNota.toString() : '');
+      setNota(initialNota ?? null);
+      setError(null);
       setDificultad(initialDificultad || null);
       setHoveredStar(null);
     }
@@ -28,13 +31,12 @@ export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, ini
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const notaNum = parseInt(nota);
-    if (!isNaN(notaNum) && notaNum >= 1 && notaNum <= 10) {
-      onSubmit(notaNum, dificultad);
-      onClose();
-    } else {
-      alert("Por favor, ingresá una nota válida entre 1 y 10.");
+    if (nota === null) {
+      setError('Elegí la nota final.');
+      return;
     }
+    onSubmit(nota, dificultad);
+    onClose();
   };
 
   const textosDificultad = ['Sencilla', 'Fácil', 'Intermedia', 'Difícil', 'Compleja'];
@@ -42,28 +44,6 @@ export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, ini
 
   return (
     <>
-      {/* Oculta las flechas nativas del input number (Chrome/Safari y Firefox usan reglas distintas). */}
-      <style>{`
-        .no-spinners::-webkit-outer-spin-button,
-        .no-spinners::-webkit-inner-spin-button {
-          -webkit-appearance: none;
-          margin: 0;
-        }
-        .no-spinners {
-          -moz-appearance: textfield;
-        }
-        .grade-modal-overlay {
-          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-          background-color: var(--overlay-bg); backdrop-filter: blur(5px);
-          display: flex; align-items: center; justify-content: center;
-          z-index: 10000; padding: 20px; animation: fadeIn 0.2s ease-out;
-        }
-        .grade-modal {
-          background: var(--panel); border: 1px solid var(--border); border-radius: 24px;
-          padding: 30px; max-width: 400px; width: 100%;
-          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); position: relative;
-        }
-      `}</style>
 
       <Modal isOpen={isOpen} onClose={onClose} overlayClassName="grade-modal-overlay" className="grade-modal" ariaLabel={`Cargar nota - ${materiaName}`}>
         <button
@@ -92,28 +72,9 @@ export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, ini
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ color: 'var(--muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>Nota Final (1-10)</label>
-            <input 
-              type="number" 
-              min="1" 
-              max="10" 
-              placeholder="Ej: 8"
-              value={nota}
-              onChange={(e) => setNota(e.target.value)}
-              className="no-spinners"
-              style={{ 
-                padding: '15px', 
-                borderRadius: '12px', 
-                border: '1px solid var(--border)', 
-                background: 'var(--glass-bg)', 
-                color: 'var(--text-strong)', 
-                fontSize: '1.2rem',
-                textAlign: 'center',
-                outline: 'none' 
-              }}
-              autoFocus
-              required
-            />
+            <label style={{ color: 'var(--muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>Nota final</label>
+            <GradePicker value={nota} onChange={n => { setNota(n); setError(null); }} ariaLabel="Nota final" />
+            {error && <p role="alert" className="ui-error">{error}</p>}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center', background: 'var(--glass-bg)', padding: '15px', borderRadius: '12px', border: '1px solid var(--border)' }}>

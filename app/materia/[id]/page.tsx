@@ -6,9 +6,12 @@ import { usePlan } from '../../../src/context/PlanContext';
 import { dificultadRepository, eventosRepository } from '../../../src/infrastructure/repositorios';
 import { agregarEvento, borrarEvento } from '../../../src/application/useCases/gestionarEventos';
 import { EventoAcademico, HorarioCustom, TipoEvento } from '../../../src/domain/entities/Progreso';
-import { ETIQUETA_TIPO, normalizarTipoEvento } from '../../../src/domain/services/eventos';
-import CustomSelect from '../../../src/components/CustomSelect';
+import { ETIQUETA_TIPO } from '../../../src/domain/services/eventos';
+import { DIAS } from '../../../src/domain/services/agenda';
+import Select from '../../../src/components/ui/Select';
 import ConfirmModal from '../../../src/components/ConfirmModal';
+import TimeField from '../../../src/components/ui/TimeField';
+import DateField from '../../../src/components/ui/DateField';
 import Card from '../../../src/components/Card';
 
 export default function MateriaPage() {
@@ -46,6 +49,7 @@ export default function MateriaPage() {
     return ['Anual', '1º Cuatrimestre', '2º Cuatrimestre'];
   };
 
+  const [errorHorario, setErrorHorario] = useState<string | null>(null);
   const [nuevoHorario, setNuevoHorario] = useState({
     dia: 'Lunes', inicio: '18:00', fin: '22:00', duracion: getInitialDuracion()
   });
@@ -108,7 +112,14 @@ export default function MateriaPage() {
 
   const handleAgregarHorarioCustom = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nuevoHorario.inicio || !nuevoHorario.fin) return;
+    if (!nuevoHorario.inicio || !nuevoHorario.fin) {
+      setErrorHorario('Elegí la hora de inicio y la de fin.');
+      return;
+    }
+    if (nuevoHorario.fin <= nuevoHorario.inicio) {
+      setErrorHorario('La hora de fin tiene que ser posterior a la de inicio.');
+      return;
+    }
     const nuevosHorarios: HorarioCustom[] = [...horariosCustomGuardados, { id: crypto.randomUUID(), ...nuevoHorario }];
     actualizarDetalleMateria(id, { ...detalles[id], horariosCustom: nuevosHorarios });
     setShowHorarioForm(false);
@@ -202,7 +213,7 @@ export default function MateriaPage() {
                   <span style={{ color: 'var(--muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>({statsDificultad.total})</span>
                   
                   <div style={{ position: 'relative' }} ref={tooltipRef}>
-                    <button onClick={() => setShowDificultadInfo(!showDificultadInfo)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', color: 'var(--muted)', width: '18px', height: '18px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', cursor: 'pointer', padding: 0, fontWeight: 'bold' }} title="¿Qué es esto?">?</button>
+                    <button onClick={() => setShowDificultadInfo(!showDificultadInfo)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', color: 'var(--muted)', width: '18px', height: '18px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', cursor: 'pointer', padding: 0, fontWeight: 'bold' }} aria-label="¿Qué es esto?">?</button>
                     {showDificultadInfo && (
                       <div style={{ position: 'absolute', top: 'calc(100% + 10px)', left: '0', background: 'var(--panel)', border: '1px solid var(--border)', padding: '14px', borderRadius: '12px', width: '240px', minWidth: '240px', maxWidth: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.3)', zIndex: 100, textAlign: 'left', animation: 'fadeIn 0.2s ease-out' }}>
                         <div style={{ position: 'absolute', top: '-6px', left: '6px', width: '10px', height: '10px', background: 'var(--panel)', borderLeft: '1px solid var(--border)', borderTop: '1px solid var(--border)', transform: 'rotate(45deg)' }}></div>
@@ -304,7 +315,6 @@ export default function MateriaPage() {
                             style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '26px', height: '26px', borderRadius: '6px', transition: 'background 0.2s' }}
                             onMouseOver={e => e.currentTarget.style.background = 'var(--danger-soft-hover)'}
                             onMouseOut={e => e.currentTarget.style.background = 'transparent'}
-                            title="Eliminar horario"
                             aria-label={`Eliminar horario ${h.dia} ${h.inicio} a ${h.fin}`}
                           >
                             ×
@@ -325,9 +335,10 @@ export default function MateriaPage() {
                         {!isDuracionFija && (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
                             <label style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '0.5px' }}>Duración del cursado</label>
-                            <CustomSelect
+                            <Select
+                              ariaLabel="Duración del cursado"
                               value={nuevoHorario.duracion}
-                              options={getOpcionesDuracion()}
+                              options={getOpcionesDuracion().map(o => ({ value: o, label: o }))}
                               onChange={(val) => setNuevoHorario({...nuevoHorario, duracion: val})}
                             />
                           </div>
@@ -335,9 +346,10 @@ export default function MateriaPage() {
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
                           <label style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '0.5px' }}>Día de la semana</label>
-                          <CustomSelect
+                          <Select
+                            ariaLabel="Día de la semana"
                             value={nuevoHorario.dia}
-                            options={['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']}
+                            options={DIAS.map(d => ({ value: d as string, label: d }))}
                             onChange={(val) => setNuevoHorario({...nuevoHorario, dia: val})}
                           />
                         </div>
@@ -345,14 +357,15 @@ export default function MateriaPage() {
                         <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
                           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             <label style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '0.5px' }}>Hora Inicio</label>
-                            <input type="time" value={nuevoHorario.inicio} onChange={e => setNuevoHorario({...nuevoHorario, inicio: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-strong)', outline: 'none', fontFamily: 'var(--font-mono)' }} required />
+                            <TimeField ariaLabel="Hora de inicio" value={nuevoHorario.inicio} onChange={v => { setNuevoHorario({...nuevoHorario, inicio: v}); setErrorHorario(null); }} />
                           </div>
                           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             <label style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '0.5px' }}>Hora Fin</label>
-                            <input type="time" value={nuevoHorario.fin} onChange={e => setNuevoHorario({...nuevoHorario, fin: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-strong)', outline: 'none', fontFamily: 'var(--font-mono)' }} required />
+                            <TimeField ariaLabel="Hora de fin" value={nuevoHorario.fin} onChange={v => { setNuevoHorario({...nuevoHorario, fin: v}); setErrorHorario(null); }} />
                           </div>
                         </div>
 
+                        {errorHorario && <p role="alert" className="ui-error">{errorHorario}</p>}
                         <button type="submit" className="btn-secondary" style={{ marginTop: '10px', width: '100%', borderStyle: 'dashed' }}>
                           Agregar a mi cursada
                         </button>
@@ -381,9 +394,9 @@ export default function MateriaPage() {
                 <form onSubmit={handleAgregarEvento} className="event-form" style={{ marginTop: '16px', background: 'var(--glass-bg)', padding: '18px', borderRadius: '12px', border: '1px dashed var(--border)' }}>
                   <input type="text" placeholder="Ej: 1er Parcial..." value={nuevoEvento.nombre} onChange={(e) => setNuevoEvento({...nuevoEvento, nombre: e.target.value})} className="event-input-name" required />
                   <div className="event-input-type">
-                    <CustomSelect value={ETIQUETA_TIPO[nuevoEvento.tipo]} options={Object.values(ETIQUETA_TIPO)} onChange={(val) => setNuevoEvento({...nuevoEvento, tipo: normalizarTipoEvento(val)})} />
+                    <Select ariaLabel="Tipo de evento" value={nuevoEvento.tipo} options={(Object.keys(ETIQUETA_TIPO) as TipoEvento[]).map(t => ({ value: t, label: ETIQUETA_TIPO[t] }))} onChange={tipo => setNuevoEvento({...nuevoEvento, tipo})} />
                   </div>
-                  <input type="date" value={nuevoEvento.fecha} onChange={(e) => setNuevoEvento({...nuevoEvento, fecha: e.target.value})} className="event-input-date" required />
+                  <DateField ariaLabel="Fecha del evento" value={nuevoEvento.fecha} onChange={v => setNuevoEvento({...nuevoEvento, fecha: v})} />
                   <button type="submit" className="btn-primary event-btn">Guardar</button>
                 </form>
               </div>
@@ -403,7 +416,7 @@ export default function MateriaPage() {
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                           <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--cursando)', background: 'rgba(59, 130, 246, 0.1)', padding: '5px 10px', borderRadius: '6px', fontSize: '0.82rem' }}>{formatearFecha(ev.fecha)}</span>
-                          <button onClick={() => setConfirmacionBorrado({ tipo: 'evento', id: ev.id })} style={{ background: 'var(--danger-soft)', border: '1px solid var(--danger-border)', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.1rem', width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', transition: 'all 0.2s' }} onMouseOver={(e) => { e.currentTarget.style.background = 'var(--danger)'; e.currentTarget.style.color = 'white'; }} onMouseOut={(e) => { e.currentTarget.style.background = 'var(--danger-soft)'; e.currentTarget.style.color = 'var(--danger)'; }} title="Borrar evento" aria-label={`Borrar evento ${ev.nombre}`}>×</button>
+                          <button onClick={() => setConfirmacionBorrado({ tipo: 'evento', id: ev.id })} style={{ background: 'var(--danger-soft)', border: '1px solid var(--danger-border)', color: 'var(--danger)', cursor: 'pointer', fontSize: '1.1rem', width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', transition: 'all 0.2s' }} onMouseOver={(e) => { e.currentTarget.style.background = 'var(--danger)'; e.currentTarget.style.color = 'white'; }} onMouseOut={(e) => { e.currentTarget.style.background = 'var(--danger-soft)'; e.currentTarget.style.color = 'var(--danger)'; }} aria-label={`Borrar evento ${ev.nombre}`}>×</button>
                         </div>
                       </div>
                     ))}

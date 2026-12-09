@@ -268,7 +268,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
               <div className="nav-full-menu" style={{ gap: '10px', alignItems: 'center' }}>
                 <button
                   className="theme-toggle-btn"
-                  title={mounted && theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+                  aria-label={mounted && theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
                   onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 >
                   {mounted && theme === 'dark' ? (
@@ -306,7 +306,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
                 <button
                   onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                   className={`avatar-btn ${pathname === '/perfil' ? 'active-profile' : ''}`}
-                  title="Mi Perfil"
+                  aria-label="Mi Perfil"
                 >
                   <Avatar name={userProfile.name || 'Usuario'} src={userProfile.avatarUrl} />
                 </button>
