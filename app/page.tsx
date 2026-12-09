@@ -1,306 +1,113 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePlan } from '../src/context/PlanContext';
-import HorarioCalendar from '../src/components/HorarioCalendar';
-import DayAgenda, { buildDayData, diaDe, formatDateStr, getEventColor } from '../src/components/DayAgenda';
-import { getCuatrimestreActual, getInhabiles } from '../src/lib/data/calendario';
+import { useAhora, useCursada } from '../src/context/useCursada';
+import { agendaDelDia, fechaISO, parseFechaLocal } from '../src/domain/services/agenda';
+import { proximosExamenes } from '../src/domain/services/examenes';
+import { getInhabiles } from '../src/lib/data/calendario';
 import { NOMBRES_CARRERAS } from '../src/lib/data/registry';
-import { ETIQUETA_TIPO } from '../src/domain/services/eventos';
-import { construirHorarioSemanal } from '../src/domain/services/agenda';
-import { TipoEvento } from '../src/domain/entities/Progreso';
 import Select from '../src/components/ui/Select';
+import HoyTimeline from '../src/components/inicio/HoyTimeline';
+import CuentaRegresiva from '../src/components/inicio/CuentaRegresiva';
+import SemanaTira from '../src/components/inicio/SemanaTira';
+import BarraCarrera from '../src/components/inicio/BarraCarrera';
+import AdBanner from '../src/components/AdBanner';
 
-export default function Dashboard() {
-  const { careerData, materias, detalles, todasLasCarreras, careerId, setCarreraActiva } = usePlan();
-  const { ALL } = careerData;
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
-  // Único filtro de cuatrimestre: controla tanto el horario semanal como
-  // qué materias se consideran "sin horario asignado" más abajo. Arranca
-  // en el cuatrimestre que corresponde a la fecha real (ver
-  // getCuatrimestreActual); si el usuario ya había elegido uno a mano, el
-  // useEffect de abajo lo pisa con lo guardado en localStorage.
-  const [filtroCuatri, setFiltroCuatri] = useState<string>(() => getCuatrimestreActual());
-  const [mostrarTodosEventos, setMostrarTodosEventos] = useState(false);
+export default function Inicio() {
+  const { careerData, materias, todasLasCarreras, careerId, setCarreraActiva } = usePlan();
+  const ahora = useAhora();
+  const { cursando, horario, eventos, nombreDe } = useCursada();
+  const hoyISO = fechaISO(ahora);
+  const [elegido, setElegido] = useState<string | null>(null);
+  const dia = elegido ?? hoyISO;
 
-  useEffect(() => {
-    const filtroGuardado = localStorage.getItem('filtroCuatrimestre');
-    if (filtroGuardado && filtroGuardado !== 'Ambos') {
-      setFiltroCuatri(filtroGuardado);
+  // Para un día de la semana que no es hoy, la agenda se calcula a una hora
+  // que deja todo "pasado" (días anteriores) o "próximo" (días siguientes).
+  const momento = dia === hoyISO ? ahora : dia < hoyISO ? new Date(parseFechaLocal(dia).setHours(23, 59)) : parseFechaLocal(dia);
+  const items = agendaDelDia(momento, horario, eventos, nombreDe);
+  const inhabil = getInhabiles(careerId).find(d => d.fecha === dia) ?? null;
+  const examenes = proximosExamenes(eventos, nombreDe, ahora);
+
+  const clasesHoy = agendaDelDia(ahora, horario, [], nombreDe).length;
+  const examenesSemana = examenes.filter(e => e.dias <= 7).length;
+  const fechaLarga = parseFechaLocal(dia).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const resumen = [
+    clasesHoy ? plural(clasesHoy, 'clase hoy', 'clases hoy') : 'Hoy no cursás',
+    examenesSemana ? plural(examenesSemana, 'examen esta semana', 'exámenes esta semana') : null,
+  ].filter(Boolean).join(' · ');
+
+  const proximaClase = () => {
+    for (let i = 1; i <= 7; i++) {
+      const d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + i);
+      const [primera] = agendaDelDia(d, horario, [], nombreDe);
+      if (primera) return `${d.toLocaleDateString('es-AR', { weekday: 'long' })} ${primera.inicio} · ${primera.titulo}`;
     }
-  }, []);
-
-  // isElectivePlaceholder ("Electivas N° Nivel") puede quedar en estado
-  // 'cursando' automáticamente cuando el usuario tiene alguna electiva de
-  // ese nivel en curso (evaluarCorrelatividades.ts) — no es una materia
-  // real, no tiene horario propio para cargar. calcularEstadisticas.ts ya
-  // lo excluye de las stats; acá hay que hacer lo mismo o termina pidiendo
-  // agendarle un horario a algo que no existe como cursada en sí misma.
-  const cursando = ALL.filter((s: any) => materias[s.id] === 'cursando' && !s.isElectivePlaceholder);
-
-  const obtenerProximosEventos = () => {
-    const eventosMapeados: any[] = [];
-    const d = new Date();
-    const hoyStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    Object.keys(detalles || {}).forEach(materiaId => {
-      const detalleMateria = detalles[materiaId];
-      if (detalleMateria?.eventos && detalleMateria.eventos.length > 0) {
-        const materiaData = ALL.find((m: any) => m.id == materiaId);
-        detalleMateria.eventos.forEach((ev: any) => {
-          if (ev.fecha >= hoyStr) {
-            eventosMapeados.push({
-              id: ev.id,
-              materiaId: materiaId,
-              materia: materiaData?.name || 'Materia Desconocida',
-              nombre: ev.nombre,
-              tipo: ev.tipo,
-              fecha: ev.fecha
-            });
-          }
-        });
-      }
-    });
-
-    eventosMapeados.sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
-    return eventosMapeados;
+    return null;
   };
 
-  const proximosEventos = obtenerProximosEventos();
-
-  // Tres alcanzan para saber qué se viene; el resto, a un click.
-  const eventosVisibles = mostrarTodosEventos ? proximosEventos : proximosEventos.slice(0, 3);
-  const eventosOcultos = proximosEventos.length - eventosVisibles.length;
-
-  const formatearFecha = (fechaISO: string) => {
-    const partes = fechaISO.split('-');
-    if (partes.length === 3) return `${partes[2]}/${partes[1]}`;
-    return fechaISO;
-  };
-
-  // Forma vieja que todavía esperan HorarioCalendar/DayAgenda; se va con el
-  // rediseño del inicio (Task 6) y de la pantalla Horario (Task 7).
-  const etiquetaCuatri = { '1': '1° Cuatr.', '2': '2° Cuatr.', A: 'Anual' } as const;
-  const horariosSemanales: Record<string, any[]> = Object.fromEntries(
-    Object.entries(construirHorarioSemanal(cursando, detalles, filtroCuatri as '1' | '2')).map(([dia, bloques]) => [
-      dia,
-      bloques.map(b => ({ id: b.id, materiaId: b.materiaId, materiaLimpia: b.materia, cuatrimestre: etiquetaCuatri[b.cuatrimestre], duracion: b.cuatrimestre, inicio: b.inicio, fin: b.fin, comision: b.comision ?? 'Pers.' })),
-    ])
+  const vacioDia = cursando.length === 0 ? (
+    <>
+      <p>Todavía no marcaste materias como "cursando".</p>
+      <Link href="/cuatrimestre" className="ui-link">Armá tu cuatrimestre</Link>
+    </>
+  ) : dia === hoyISO ? (
+    <>
+      <p>Hoy no tenés clases ni entregas.</p>
+      {proximaClase() && <p className="vacio-sub">Próxima: <span className="num">{proximaClase()}</span></p>}
+    </>
+  ) : (
+    <p>Sin clases ni eventos ese día.</p>
   );
-
-  const ordenDias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-  const diasMostrar = ordenDias.filter(dia => horariosSemanales[dia].length > 0);
-
-  // Sección "Hoy": lo que pasa en el día en curso, arriba de todo, sin tener
-  // que buscar la columna correcta en la grilla semanal.
-  const hoy = new Date();
-  const hoyStr = formatDateStr(hoy);
-  const diaHoy = diaDe(hoy);
-  const datosHoy = buildDayData({
-    dia: diaHoy,
-    dateStr: hoyStr,
-    horarios: horariosSemanales,
-    detalles,
-    materiasData: ALL,
-    inhabiles: getInhabiles(careerId),
-  });
-  const fechaHoyTexto = hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const eventosDeClaseHoy = (materiaId: string) =>
-    detalles?.[materiaId]?.eventos?.filter((ev: any) => ev.fecha === hoyStr) || [];
-
-  // Duración (1°/2°/Anual) de una materia cursando, para filtrarla en la
-  // lista de abajo con el mismo criterio que ya usa el calendario: primero
-  // la comisión elegida o el horario custom, y si no hay ninguno cargado
-  // todavía, la duración default del catálogo.
-  const getSubjectDuration = (m: any) => {
-    const tieneComisiones = m.comisiones && m.comisiones.length > 0;
-    if (tieneComisiones) {
-      const comisionId = detalles[m.id]?.comision;
-      if (comisionId) {
-        const comisionData = m.comisiones.find((c: any) => c.id === comisionId);
-        if (comisionData && comisionData.duration) return String(comisionData.duration);
-      }
-    } else {
-      const horariosCustom = detalles[m.id]?.horariosCustom;
-      if (horariosCustom && horariosCustom.length > 0) {
-        const hDur = horariosCustom[0].duracion || 'Anual';
-        if (hDur.includes('1º') || hDur === '1') return '1';
-        if (hDur.includes('2º') || hDur === '2') return '2';
-        return 'A';
-      }
-    }
-    return m.duration ? String(m.duration) : 'A';
-  };
-
-  // Las anuales se muestran siempre, sin importar qué cuatrimestre esté
-  // seleccionado; el resto sigue al mismo filtro único del calendario.
-  const cursandoFiltrado = cursando.filter((m: any) => {
-    const dur = getSubjectDuration(m);
-    if (dur === 'A' || dur.toLowerCase() === 'anual') return true;
-    return dur === filtroCuatri;
-  });
 
   return (
-    <>
-      <style>{`
-        .dashboard-main { padding-bottom: 80px; display: flex; flex-direction: column; gap: clamp(20px, 3vh, 40px); max-width: 1200px; margin: 0 auto; padding-left: clamp(12px, 2vw, 20px); padding-right: clamp(12px, 2vw, 20px); }
-
-        .career-selector { background: var(--bg); border: 1px solid var(--border); color: var(--text-strong); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; outline: none; cursor: pointer; transition: all 0.2s; width: fit-content; max-width: 250px; text-overflow: ellipsis; }
-        .career-selector:hover { border-color: var(--cursando); }
-
-        .schedule-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: clamp(12px, 2.5vh, 25px); }
-        .schedule-toggle { display: flex; background: var(--panel); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
-
-        .home-section-title { color: var(--text-strong); font-size: 1.1rem; margin: 0 0 14px 0; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-
-        .hoy-list { display: flex; flex-direction: column; gap: 10px; }
-
-        /* Próximos eventos: tres filas y un link al resto. */
-        .eventos-list { display: flex; flex-direction: column; gap: 8px; }
-        .evento-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--cursando); text-decoration: none; }
-        .evento-row:hover { border-color: var(--cursando); }
-        .evento-row-text { flex: 1; min-width: 0; }
-        .evento-row-materia { display: block; font-weight: 600; color: var(--text-strong); font-size: 0.9rem; overflow-wrap: anywhere; }
-        .evento-row-tipo { display: block; font-size: 0.78rem; margin-top: 2px; overflow-wrap: anywhere; }
-        .evento-row-date { flex-shrink: 0; font-family: var(--font-mono); font-weight: bold; font-size: 0.85rem; color: var(--text-strong); font-variant-numeric: tabular-nums; }
-
-        .ver-mas-link { display: block; margin-top: 10px; background: none; border: none; padding: 4px 0; color: var(--cursando); font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
-
-        /* Materias: una fila por materia, con su estado a la derecha. */
-        .materia-list { display: flex; flex-direction: column; gap: 6px; }
-        .materia-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--panel); border: 1px solid var(--border); text-decoration: none; }
-        .materia-row:hover { border-color: var(--cursando); }
-        .materia-row-nombre { color: var(--text-strong); font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
-        .materia-row-estado { font-size: 0.78rem; font-weight: 600; flex-shrink: 0; }
-
-        .home-vacio { color: var(--muted); font-size: 0.88rem; margin: 0; }
-
-        @media (max-width: 600px) {
-          .career-selector { margin: 0 auto; }
-          .schedule-header { flex-direction: column; justify-content: center; gap: 14px; margin-bottom: 12px; }
-          .schedule-toggle { justify-content: center; width: 100%; max-width: 320px; }
-          .schedule-toggle > div { flex: 1; text-align: center; }
-        }
-      `}</style>
-
-      <main className="dashboard-main">
-
-        {/* --- Hoy: fecha, clases y eventos del día en curso --- */}
+    <main className="pantalla inicio">
+      <header className="pantalla-cabecera">
         <div>
-          <h3 className="home-section-title" style={{ textTransform: 'capitalize' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cursando)" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            {fechaHoyTexto}
-          </h3>
-          <div className="hoy-list">
-            <DayAgenda
-              clases={datosHoy.clases}
-              eventosFantasma={datosHoy.eventosFantasma}
-              inhabil={datosHoy.inhabil}
-              eventosDeClase={eventosDeClaseHoy}
-              emptyText="Hoy no tenés clases ni eventos."
-            />
-          </div>
+          <h1 className="inicio-fecha">{fechaLarga}</h1>
+          <p className="pantalla-sub">{dia === hoyISO ? resumen : <button type="button" className="ui-link" onClick={() => setElegido(null)}>Volver a hoy</button>}</p>
         </div>
-
-        {/* --- Horario Semanal: primer foco al abrir la app --- */}
-        <div id="seccion-horarios">
-          <HorarioCalendar
-            horarios={horariosSemanales}
-            isEmpty={diasMostrar.length === 0}
-            detalles={detalles}
-            materiasData={ALL}
-            title={
-              <h3 style={{ color: 'var(--cursando)', fontSize: '1.4rem', margin: 0, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                Horario Semanal
-              </h3>
-            }
-            action={
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                {todasLasCarreras?.length > 1 && (
-                  <Select ariaLabel="Cambiar carrera actual" className="career-selector" value={careerId} onChange={setCarreraActiva} options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))} />
-                )}
-                <div className="schedule-toggle" style={{ display: 'flex', background: 'var(--bg)', padding: '4px', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                  {['1', '2'].map((opcion) => (
-                    <div key={opcion} onClick={() => { setFiltroCuatri(opcion); localStorage.setItem('filtroCuatrimestre', opcion); }}
-                      style={{ padding: '8px 20px', fontSize: '0.85rem', fontWeight: 'bold', borderRadius: '8px', cursor: 'pointer', transition: '0.3s',
-                        color: filtroCuatri === opcion ? '#fff' : 'var(--muted)',
-                        background: filtroCuatri === opcion ? 'var(--cursando)' : 'transparent'
-                      }}>
-                      {opcion === '1' ? '1º Cuatri' : '2º Cuatri'}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            }
+        {todasLasCarreras?.length > 1 && (
+          <Select
+            ariaLabel="Carrera activa"
+            className="selector-carrera"
+            value={careerId}
+            onChange={setCarreraActiva}
+            options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))}
           />
-        </div>
-
-        {/* --- Próximos eventos: lista, 5 por default + teaser del 6to --- */}
-        {proximosEventos.length > 0 && (
-          <div>
-            <h3 className="home-section-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-              Próximos eventos
-            </h3>
-            <div className="eventos-list">
-              {eventosVisibles.map(evento => (
-                <Link href={`/materia/${evento.materiaId}`} key={evento.id} className="evento-row" style={{ borderLeftColor: getEventColor(evento.tipo) }}>
-                  <div className="evento-row-text">
-                    <span className="evento-row-materia">{evento.materia}</span>
-                    <span className="evento-row-tipo" style={{ color: getEventColor(evento.tipo) }}>{ETIQUETA_TIPO[evento.tipo as TipoEvento]}: {evento.nombre}</span>
-                  </div>
-                  <span className="evento-row-date">{formatearFecha(evento.fecha)}</span>
-                </Link>
-              ))}
-            </div>
-
-            {eventosOcultos > 0 && (
-              <button className="ver-mas-link" onClick={() => setMostrarTodosEventos(true)}>
-                Ver {eventosOcultos} {eventosOcultos === 1 ? 'evento más' : 'eventos más'}
-              </button>
-            )}
-          </div>
         )}
+      </header>
 
-        {/* Acceso directo a cada materia que estás cursando. Lista y no
-            grilla de tarjetas: son links, no contenido. */}
-        <div>
-          <h3 className="home-section-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
-            Mis materias
-            <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: '0.9rem' }}>({cursandoFiltrado.length})</span>
-          </h3>
+      <div className="inicio-grilla">
+        <section className="panel" aria-labelledby="t-hoy">
+          <h2 id="t-hoy" className="etiqueta panel-titulo">{dia === hoyISO ? 'Hoy' : 'Ese día'}</h2>
+          <HoyTimeline items={items} inhabil={inhabil} vacio={vacioDia} />
+        </section>
 
-          {cursandoFiltrado.length === 0 ? (
-            <p className="home-vacio">
-              {cursando.length === 0
-                ? <>No tenés materias en curso. Marcalas desde el <Link href="/plan" style={{ color: 'var(--cursando)' }}>plan de estudios</Link>.</>
-                : `No tenés materias del ${filtroCuatri}º cuatrimestre.`}
-            </p>
-          ) : (
-            <div className="materia-list">
-              {cursandoFiltrado.map((m: any) => {
-                const comision = detalles[m.id]?.comision;
-                const horariosCustom = detalles[m.id]?.horariosCustom;
-                const tieneComisiones = m.comisiones && m.comisiones.length > 0;
+        <section className="panel" aria-labelledby="t-cuenta">
+          <div className="panel-cabecera">
+            <h2 id="t-cuenta" className="etiqueta panel-titulo">Cuenta regresiva</h2>
+            {examenes.length > 0 && <Link href="/examenes" className="ui-link panel-accion">Ver todos</Link>}
+          </div>
+          <CuentaRegresiva examenes={examenes} />
+        </section>
+      </div>
 
-                const estado = tieneComisiones
-                  ? (comision ? { texto: `Comisión ${comision}`, color: 'var(--muted)' } : { texto: 'Elegí comisión', color: 'var(--danger)' })
-                  : (horariosCustom?.length > 0 ? { texto: 'Horario propio', color: 'var(--muted)' } : { texto: 'Cargá el horario', color: 'var(--danger)' });
+      <SemanaTira hoy={ahora} elegido={dia} horario={horario} eventos={eventos} onElegir={iso => setElegido(iso === hoyISO ? null : iso)} />
 
-                return (
-                  <Link href={`/materia/${m.id}`} key={m.id} className="materia-row">
-                    <span className="materia-row-nombre">{m.name}</span>
-                    <span className="materia-row-estado" style={{ color: estado.color }}>{estado.texto}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      <section className="panel">
+        <BarraCarrera materias={careerData.ALL} estados={materias} />
+      </section>
 
-      </main>
-    </>
+      <aside className="inicio-anuncio">
+        <AdBanner dataAdSlot="HOME_PIE" dataAdFormat="horizontal" style={{ minHeight: '90px' }} />
+        <Link href="/pro" className="ui-link">Sacar anuncios · Pro</Link>
+      </aside>
+    </main>
   );
 }
+
