@@ -1,59 +1,31 @@
 # Limpieza de producción pendiente
 
-Cosas a resolver en la base de producción **después** de desplegar el
-rediseño "Copiloto de la cursada". Ninguna se hizo todavía.
+## Hecho el 10 de diciembre de 2026
 
-## 0. Antes de desplegar
+- Migración `20261209120000_eventos_hora_nota_tipo.sql` aplicada.
+- `usuario_materias`: se borraron 14.927 filas que la app ya no leía.
+  - 14.660 con ids del formato anterior al 25 de abril de 2026 (`'3'`, `'25'`,
+    `'E7'`…). Los 264 usuarios afectados ya tenían su progreso con los ids
+    nuevos; la última escritura de un id viejo fue la noche del cambio.
+  - 267 de carreras que el usuario no tiene (`UTN-QG`, `D1001`, `M0210`…).
+  - Respaldo completo de la tabla antes de borrar:
+    `respaldo.usuario_materias_20261210`. Borrarlo cuando ya no haga falta:
+    `drop schema respaldo cascade;`
 
-1. Aplicar `supabase/migrations/20261209120000_eventos_hora_nota_tipo.sql`
-   **antes** de subir la app nueva (sin las columnas `hora`/`nota` la carga
-   del estado académico falla y se ve "Servidores en mantenimiento").
-2. Comparar el esquema real de `usuario_materias`, `usuario_carreras` y
+## Pendiente
+
+1. Comparar el esquema real de `usuario_materias`, `usuario_carreras` y
    `usuario_eventos` contra `20260801000000_tablas_de_progreso_existentes.sql`
    (reconstruida desde el código). Requiere la contraseña de la base:
    `npx supabase db dump --schema public`. Si difieren, corregir la migración
    para que la base local se parezca a producción.
-3. Registrar como aplicadas en producción las migraciones que ya existen ahí
+2. Registrar como aplicadas en producción las migraciones que ya existen ahí
    por otros medios, si `supabase migration list` no las muestra.
+3. `20260930120000_baja_de_la_capa_social.sql` es destructiva y `main` todavía
+   usa esas tablas: no correrla antes de que el rediseño esté en `main`, y
+   aun así es opcional.
 
-## 1. Filas de `usuario_materias` con ids viejos
-
-Visto en la cuenta del dueño (9 dic 2026), probablemente en otras también:
-conviven filas con el id actual (`SIS-25`, `SIS-E14`) y con un formato
-anterior (`'3'`, `'18'`, `'25'`, `'E7'`, `'PPS'`, `'QMC'`, `'SDR'`,
-`'REQ3'`…). Varias viejas dicen `cursando` aunque la actual no.
-
-Medir primero:
-
-```sql
-select materia_id, count(*) from usuario_materias
-where materia_id ~ '^(\d+|E\d+|PPS|QMC|SDR|REQ\d+)$'
-group by 1 order by 2 desc;
-```
-
-Después decidir: borrarlas, o migrar el estado al id nuevo cuando la fila
-nueva no exista. Hace falta el mapeo viejo→nuevo de cada carrera.
-
-## 2. Materias de carreras que el usuario ya no tiene
-
-Filas como `M0210`, `D1001`, `F1301`, `I1001`, `I1101`, `I1166` (algunas en
-`cursando`) sin la carrera correspondiente en `usuario_carreras`. Es la
-limitación del borrado por prefijo descrita en `ARCHITECTURE.md`. Medir:
-
-```sql
-select um.user_id, um.materia_id, um.estado
-from usuario_materias um
-where not exists (
-  select 1 from usuario_carreras uc
-  join materias m on m.carrera_id::text = uc.carrera_id  -- ajustar al esquema real
-  where uc.user_id = um.user_id and m.codigo = um.materia_id
-);
-```
-
-(La consulta depende de cómo se vincule el catálogo relacional con los ids
-de texto; revisarla contra el esquema antes de correrla.)
-
-## 3. Tipos de evento
+## Notas
 
 `usuario_eventos.tipo` es el enum `evento_tipo`. La migración del 9 dic suma
 `'Recuperatorio'` sin tocar datos. `'Exposición'` queda en el enum (la app
