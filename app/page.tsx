@@ -100,7 +100,7 @@ export default function Inicio() {
       <SemanaTira hoy={ahora} elegido={dia} horario={horario} eventos={eventos} onElegir={iso => setElegido(iso === hoyISO ? null : iso)} />
 
       <section className="panel">
-        <BarraCarrera materias={careerData.ALL} estados={materias} />
+        <BarraCarrera career={careerData} estados={materias} />
       </section>
 
       <aside className="inicio-anuncio">

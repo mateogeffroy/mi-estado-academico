@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Materia } from '../../domain/entities/Materia';
+import { CareerData } from '../../domain/entities/Materia';
+import { materiasDeLaBarra } from '../../domain/services/materiasDeLaBarra';
 import { EstadoMateria, MateriasEstado } from '../../domain/entities/Progreso';
 import { nombreLimpio } from '../../domain/services/agenda';
 
@@ -19,14 +20,14 @@ const claseEstado = (e: EstadoMateria) =>
   e === 'aprobada' ? 'aprobada' : e === 'cursada' ? 'cursada' : e === 'cursando' ? 'cursando' : 'pendiente';
 
 interface BarraCarreraProps {
-  materias: Materia[];
+  career: CareerData;
   estados: MateriasEstado;
 }
 
-export default function BarraCarrera({ materias, estados }: BarraCarreraProps) {
+export default function BarraCarrera({ career, estados }: BarraCarreraProps) {
   const router = useRouter();
   const [activa, setActiva] = useState<number | null>(null);
-  const lista = materias.filter(m => !m.isElectivePlaceholder);
+  const lista = materiasDeLaBarra(career, estados);
   const aprobadas = lista.filter(m => estados[m.id] === 'aprobada').length;
   const actual = activa !== null ? lista[activa] : null;
 

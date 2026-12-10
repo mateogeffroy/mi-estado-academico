@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ReactNode } from 'react';
 import { esActiva, ICONOS, SECCIONES, useBadges } from './navegacion';
+import LogoIcono from './LogoIcono';
 
 interface SidebarProps {
   cuenta: ReactNode; // avatar + menú de la cuenta (vive en LayoutClient)
@@ -16,7 +17,7 @@ interface SidebarProps {
 export function Logo() {
   return (
     <Link href="/" className="shell-logo" aria-label="Mi Estado Académico, inicio">
-      <img src="/icon.png" alt="" width={34} height={34} />
+      <LogoIcono size={42} />
       <span className="logo shell-logo-texto">
         <span>Mi Estado</span>
         <span className="shell-logo-acento">Académico</span>

@@ -61,7 +61,8 @@
   --overlay-bg: rgba(31, 42, 68, 0.35);
 
   --header-height: 0px; /* ya no hay barra superior: la navegación es la sidebar */
-  --sidebar-width: 220px;
+  --sidebar-width: 284px;
+  --logo-flecha: var(--text-strong); /* en claro el blanco no se ve */
 
   --tabbar-height: 60px;
   --tabbar-floor: 24px;
@@ -91,6 +92,7 @@
 
 .dark {
   /* Nocturno */
+  --logo-flecha: #fff;
   --bg: #0e1116;
   --sidebar: #12161d;
   --panel: #151a22;
@@ -908,11 +910,30 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   border-right: 1px solid var(--border);
   z-index: 50;
 }
-.shell-logo { display: flex; align-items: center; gap: 10px; padding: 2px 8px 16px; text-decoration: none; }
-.shell-logo img { object-fit: contain; flex-shrink: 0; }
-.shell-logo-texto { display: flex; flex-direction: column; line-height: 1.1; font-size: 0.85rem; }
-.shell-logo-acento { color: var(--estado-cursando); }
-.dark .shell-logo-acento { color: var(--accent); }
+.shell-logo { display: flex; align-items: center; gap: 12px; padding: 2px 4px 16px; text-decoration: none; }
+.logo-icono { flex-shrink: 0; }
+.shell-logo-texto { display: inline-grid; line-height: 1.1; white-space: nowrap; }
+/* "Mi Estado" lleva más espaciado para medir lo mismo que "Académico": la M
+   arranca con la A y la O final termina con la O final (medido con Syne 800). */
+.shell-logo-texto > span:first-child { letter-spacing: 0.2475em; margin-right: -0.1675em; }
+.shell-logo-texto > span:first-child { color: var(--text-strong); }
+.logo .shell-logo-acento { color: var(--estado-cursando); }
+
+/* Pantalla de carga: marca + rueda, hasta que están la sesión y los datos */
+.pantalla-carga {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  background: var(--bg);
+  animation: pantalla-carga-entrar 0.35s ease-out both;
+}
+@keyframes pantalla-carga-entrar { from { opacity: 0; } }
+.pantalla-carga-marca { display: flex; align-items: center; gap: 16px; }
+.pantalla-carga-titulo { font-size: 1.6rem; }
+.pantalla-carga-rueda {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid var(--border); border-top-color: var(--estado-cursando);
+  animation: spin 0.8s linear infinite;
+}
 
 .shell-buscar {
   display: flex; align-items: center; gap: 8px;
