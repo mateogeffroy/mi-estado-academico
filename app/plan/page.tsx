@@ -11,21 +11,7 @@ import SimuladorModal from '../../src/components/SimuladorModal';
 import MateriaDetailModal from '../../src/components/MateriaDetailModal';
 import GradeModal from '../../src/components/GradeModal';
 import Select from '../../src/components/ui/Select';
-
-const NOMBRES_CARRERAS: Record<string, string> = {
-  'utn-sistemas-2023': 'Ingeniería en Sistemas',
-  'utn-civil-2023': 'Ingeniería Civil',
-  'utn-industrial-2008': 'Ingeniería Industrial',
-  'utn-mecanica-2023': 'Ingeniería Mecánica',
-  'utn-quimica-2008': 'Ingeniería Química',
-  'utn-electrica-2023': 'Ingeniería Eléctrica',
-  'unlp-apu-2021': 'APU (UNLP)',
-  'unlp-sistemas-2021': 'Lic. en Sistemas (UNLP)',
-  'unlp-informatica-2021': 'Lic. en Informática (UNLP)',
-  'unlp-psicologia-2012': 'Psicología (UNLP)',
-  'unlp-computacion-2024': 'Ing. en Computación (UNLP)',
-  'unlp-sonido-2023': 'Tec. en Sonido (UNLP)',
-};
+import { NOMBRES_CARRERAS } from '../../src/lib/data/registry';
 
 type ActiveLevel = number | 'todos';
 const TAB_STORAGE_KEY = 'plan_ultima_tab';
