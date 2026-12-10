@@ -1,7 +1,16 @@
 # 005 — Anuncio por mail de las funciones nuevas
 
-- **Estado**: Listo para enviar
+- **Estado**: DADA DE BAJA (2026-09-30)
 - **Rama**: `feature/rediseno-ux/ui`
+
+> **Dada de baja el 2026-09-30.** La feature no tuvo el uso esperado y sumaba
+> complejidad a una app que se quiere simple. El código se borró en la rama
+> `rediseno/01-sacar-social`; el historial queda acá por si alguna vez se
+> retoma, y las decisiones de abajo siguen siendo válidas como punto de
+> partida. Los datos en Supabase se borran con
+> `supabase/migrations/20260930120000_baja_de_la_capa_social.sql`, que es
+> destructivo y hay que correr a mano.
+
 
 ## Contexto
 

@@ -270,7 +270,7 @@ export default function AuthPage() {
              por arriba (el logo quedaba cortado en pantallas de 768px). */
           .hero-col {
             flex: 0 0 50%; max-width: 50%; height: 100vh;
-            background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.08) 0%, transparent 50%), var(--panel);
+            background: radial-gradient(circle at top left, color-mix(in srgb, var(--cursando) 8%, transparent) 0%, transparent 50%), var(--panel);
             border-right: 1px solid var(--border);
             display: flex; flex-direction: column;
             justify-content: center;
@@ -343,7 +343,7 @@ export default function AuthPage() {
         
         <button
           className="floating-theme-btn" 
-          title="Alternar tema"
+          aria-label="Alternar tema"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
           {mounted && theme === 'dark' ? (

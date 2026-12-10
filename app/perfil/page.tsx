@@ -8,9 +8,11 @@ import { authPort } from '../../src/infrastructure/repositorios';
 import GradeModal from '../../src/components/GradeModal';
 import ConfirmModal from '../../src/components/ConfirmModal';
 import Card from '../../src/components/Card';
-import PerfilBuscableCard from '../../src/components/PerfilBuscableCard';
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import Select from '../../src/components/ui/Select';
+import ProLock from '../../src/components/pro/ProLock';
+import { proyectarEgreso } from '../../src/domain/services/proyeccion';
 
 const UNIVERSIDADES = [
   { id: 'utn', name: 'UTN (FRLP)' },
@@ -50,6 +52,8 @@ export default function PerfilPage() {
   // Traemos las nuevas funciones del Contexto Multi-Carrera
   const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera } = usePlan();
   const { ALL } = careerData;
+  const restantes = Math.max(stats.totalMaterias - stats.aprobadas, 0);
+  const egreso = restantes > 0 ? proyectarEgreso(restantes, stats.cursando, new Date()) : null;
 
   const [isMounted, setIsMounted] = useState(false);
   const [chartWidth, setChartWidth] = useState(0);
@@ -110,6 +114,8 @@ export default function PerfilPage() {
     return () => resizeObserver.disconnect();
   }, [isMounted, historialTab]);
 
+  const [errorPerfil, setErrorPerfil] = useState<string | null>(null);
+
   const handleSaveName = async () => {
     if (!tempNombre.trim()) return;
     await authPort.actualizarNombre(tempNombre);
@@ -119,10 +125,11 @@ export default function PerfilPage() {
 
   // Lógica: Inscribirse a una carrera (sin borrar nada)
   const handleInscribirse = async () => {
-    if (todasLasCarreras.includes(nuevaCarreraId)) {
-      alert("Ya estás inscripto en esta carrera.");
+    if (!nuevaCarreraId || todasLasCarreras.includes(nuevaCarreraId)) {
+      setErrorPerfil('Ya estás inscripto en esta carrera.');
       return;
     }
+    setErrorPerfil(null);
     await agregarCarrera(nuevaCarreraId);
     setIsAddingMode(false);
   };
@@ -138,7 +145,7 @@ export default function PerfilPage() {
       await borrarCarrera(idToBorrar);
     } catch (error) {
       console.error('Error en el borrado de la carrera:', error);
-      alert('No pudimos completar el borrado de la carrera. Probá de nuevo en un momento.');
+      setErrorPerfil('No pudimos completar el borrado de la carrera. Probá de nuevo en un momento.');
     }
   };
 
@@ -174,7 +181,7 @@ export default function PerfilPage() {
         <div style={{ background: 'var(--panel)', border: '1px solid var(--border)', padding: '12px', borderRadius: '12px', boxShadow: '0 10px 20px rgba(0,0,0,0.15)' }}>
           <p style={{ color: 'var(--text-strong)', fontWeight: 'bold', margin: '0 0 8px 0', fontSize: '0.9rem' }}>{payload[0].payload.nombreCompleto}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ color: '#3b82f6', fontSize: '0.85rem', fontWeight: 'bold' }}>Promedio acumulado: {payload[0].value}</span>
+            <span style={{ color: 'var(--estado-cursando)', fontSize: '0.85rem', fontWeight: 'bold' }}>Promedio acumulado: {payload[0].value}</span>
             <span style={{ color: 'var(--success)', fontSize: '0.85rem' }}>Nota de la materia: {payload[1].value}</span>
           </div>
         </div>
@@ -204,10 +211,11 @@ export default function PerfilPage() {
         .historial-tab.active { border-color: var(--cursando); color: var(--cursando); background: color-mix(in srgb, var(--cursando) 10%, transparent); }
       `}</style>
 
-      <main style={{ paddingBottom: '80px', display: 'flex', flexDirection: 'column', gap: '40px', minHeight: '100vh', paddingTop: '40px' }}>
+      <main className="pantalla">
         
-        <div style={{ position: 'relative', width: '100%', maxWidth: '1000px', margin: '0 auto', padding: '0 20px', display: 'flex', flexDirection: 'column', gap: '30px' }}>
-          
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {errorPerfil && <p role="alert" className="ui-error">{errorPerfil}</p>}
+
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px' }}>
             <div>
               <div style={{ color: 'var(--muted)', fontSize: '0.85rem', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>Mi Perfil</div>
@@ -227,18 +235,26 @@ export default function PerfilPage() {
                 </h1>
               )}
             </div>
-
-            <Link href="/" style={{ textDecoration: 'none' }}>
-              <button className="btn-secondary">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                Volver al Inicio
-              </button>
-            </Link>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+          <section className="panel perfil-resumen" aria-label="Resumen de tu carrera">
+            <div className="perfil-stats">
+              <div><span className="perfil-stat-val num">{stats.aprobadas}</span><span className="etiqueta">Aprobadas</span></div>
+              <div><span className="perfil-stat-val num">{stats.cursadas}</span><span className="etiqueta">Cursadas</span></div>
+              <div><span className="perfil-stat-val num">{stats.cursando}</span><span className="etiqueta">Cursando</span></div>
+              <div><span className="perfil-stat-val num">{stats.porcentaje}%</span><span className="etiqueta">Avance</span></div>
+              <div><span className="perfil-stat-val num">{stats.promedio || '—'}</span><span className="etiqueta">Promedio</span></div>
+            </div>
+            <p className="perfil-proyeccion">
+              {egreso
+                ? <>Si mantenés este ritmo (<span className="num">{stats.cursando}</span> por cuatrimestre), te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</>
+                : restantes === 0 ? '¡Ya aprobaste todas las materias del plan!' : <>Elegí qué cursar en <Link href="/cuatrimestre" className="ui-link">Cuatrimestre</Link> para ver cuándo te recibís.</>}
+            </p>
+          </section>
 
-            <PerfilBuscableCard careerId={careerId} />
+          <ProLock titulo="Estadísticas avanzadas" descripcion="Tu evolución por cuatrimestre, comparada con el plan." />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
 
             <Card style={{ width: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '20px' }}>
@@ -276,7 +292,6 @@ export default function PerfilPage() {
                         <button
                           onClick={() => setCarreraABorrar(id)}
                           style={{ background: 'var(--danger-soft)', border: '1px solid var(--danger-border)', color: 'var(--danger)', padding: '6px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                          title="Desanotarse"
                           aria-label={`Desanotarse de ${getNombreCarrera(id)}`}
                           onMouseOver={e => { e.currentTarget.style.background = 'var(--danger)'; e.currentTarget.style.color = '#fff'; }}
                           onMouseOut={e => { e.currentTarget.style.background = 'var(--danger-soft)'; e.currentTarget.style.color = 'var(--danger)'; }}
@@ -292,12 +307,8 @@ export default function PerfilPage() {
                   <div style={{ marginTop: '10px', padding: '16px', background: 'var(--glass-bg)', border: '1px dashed var(--border)', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '15px', animation: 'fadeIn 0.3s ease' }}>
                     <div style={{ fontWeight: 'bold', color: 'var(--text-strong)' }}>Inscribirse a un nuevo plan</div>
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                      <select value={universidad} onChange={(e) => setUniversidad(e.target.value)} style={{ flex: 1, minWidth: '150px', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-strong)', outline: 'none' }}>
-                        {UNIVERSIDADES.map(uni => <option key={uni.id} value={uni.id}>{uni.name}</option>)}
-                      </select>
-                      <select value={nuevaCarreraId} onChange={(e) => setNuevaCarreraId(e.target.value)} style={{ flex: 2, minWidth: '250px', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-strong)', outline: 'none' }}>
-                        {CARRERAS_POR_UNI[universidad]?.map(c => <option key={c.id} value={c.id} disabled={todasLasCarreras.includes(c.id)}>{c.name} {todasLasCarreras.includes(c.id) ? '(Ya inscripto)' : ''}</option>)}
-                      </select>
+                      <Select ariaLabel="Universidad" className="perfil-uni" value={universidad} onChange={setUniversidad} options={UNIVERSIDADES.map(uni => ({ value: uni.id, label: uni.name }))} />
+                      <Select ariaLabel="Carrera" className="perfil-carrera" value={nuevaCarreraId || null} onChange={setNuevaCarreraId} placeholder="Elegí una carrera" options={(CARRERAS_POR_UNI[universidad] ?? []).map(c => ({ value: c.id, label: todasLasCarreras.includes(c.id) ? `${c.name} (ya inscripto)` : c.name, disabled: todasLasCarreras.includes(c.id) }))} />
                     </div>
                     <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                       <button onClick={() => setIsAddingMode(false)} style={{ background: 'transparent', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontWeight: 'bold' }}>Cancelar</button>
@@ -380,7 +391,7 @@ export default function PerfilPage() {
                         <XAxis dataKey="nombreCompleto" stroke="var(--muted)" tick={false} tickLine={false} axisLine={false} tickMargin={10} />
                         <YAxis domain={[1, 10]} ticks={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} stroke="var(--muted)" fontSize={11} tickLine={false} axisLine={false} />
                         <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
-                        <Line type="monotone" dataKey="promedio" name="Promedio Histórico" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: 'var(--panel)' }} activeDot={{ r: 6, strokeWidth: 0 }} />
+                        <Line type="monotone" dataKey="promedio" name="Promedio Histórico" stroke="var(--estado-cursando)" strokeWidth={3} dot={{ r: 4, fill: 'var(--estado-cursando)', strokeWidth: 2, stroke: 'var(--panel)' }} activeDot={{ r: 6, strokeWidth: 0 }} />
                         <Line type="monotone" dataKey="nota" name="Nota de la Materia" stroke="var(--success)" strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3, fill: 'var(--success)', strokeWidth: 0 }} activeDot={{ r: 5, fill: 'var(--success)', strokeWidth: 0 }} />
                       </LineChart>
                     ) : (

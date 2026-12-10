@@ -191,11 +191,11 @@ export default function SimuladorModal({ isOpen, onClose, materias, ALL }: Simul
         
         .sim-card.estado-aprobada { border-color: var(--aprobada); background: rgba(34, 197, 94, 0.05); }
         .sim-card.estado-cursada { border-color: var(--cursada); background: rgba(251, 191, 36, 0.05); }
-        .sim-card.estado-desbloqueada { border-color: var(--cursando); background: rgba(59, 130, 246, 0.05); }
+        .sim-card.estado-desbloqueada { border-color: var(--cursando); background: color-mix(in srgb, var(--cursando) 5%, transparent); }
 
         .sim-card.dimmed { opacity: 0.3; transform: scale(0.98); }
         .sim-card.highlighted { 
-          box-shadow: 0 0 20px rgba(59, 130, 246, 0.2); 
+          box-shadow: 0 0 20px color-mix(in srgb, var(--cursando) 20%, transparent); 
           border-color: var(--cursando); transform: scale(1.02); z-index: 10;
         }
 

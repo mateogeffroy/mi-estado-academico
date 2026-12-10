@@ -12,3 +12,12 @@ export async function agregarEvento(
 export async function borrarEvento(userId: string, eventoId: string, eventosRepository: EventosRepository): Promise<void> {
   await eventosRepository.borrarEvento(userId, eventoId);
 }
+
+export async function actualizarEvento(
+  userId: string,
+  eventoId: string,
+  cambios: Partial<Omit<EventoAcademico, 'id' | 'materiaId'>>,
+  eventosRepository: EventosRepository
+): Promise<void> {
+  await eventosRepository.actualizarEvento(userId, eventoId, cambios);
+}

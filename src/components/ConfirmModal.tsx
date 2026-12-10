@@ -35,6 +35,7 @@ export default function ConfirmModal({
   return (
     <div
       role="presentation"
+      className="confirm-overlay"
       onClick={onCancel}
       style={{
         position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
@@ -72,7 +73,7 @@ export default function ConfirmModal({
               <line x1="12" y1="17" x2="12.01" y2="17" />
             </svg>
           ) : (
-            <svg width="64" height="64" viewBox="0 0 24 24" fill="rgba(59, 130, 246, 0.1)" stroke="var(--cursando)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="color-mix(in srgb, var(--cursando) 10%, transparent)" stroke="var(--cursando)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
               <line x1="12" y1="17" x2="12.01" y2="17" />

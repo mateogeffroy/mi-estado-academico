@@ -10,12 +10,16 @@ export interface HorarioCustom {
   duracion?: string;
 }
 
+export type TipoEvento = 'parcial' | 'final' | 'recuperatorio' | 'entrega' | 'otro';
+
 export interface EventoAcademico {
   id: string;
   materiaId: string;
   nombre: string;
-  tipo: string;
+  tipo: TipoEvento;
   fecha: string; // YYYY-MM-DD
+  hora: string | null; // HH:MM; los eventos viejos no tienen
+  nota: number | null; // 1-10, solo exámenes ya rendidos
 }
 
 export interface DetalleMateria {

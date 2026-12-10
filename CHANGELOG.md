@@ -2,6 +2,43 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [Unreleased] - Rediseño "Copiloto de la cursada"
+
+### Added
+- **Inicio "Hoy primero"**: el día como línea de tiempo con la clase en curso
+  resaltada, cuenta regresiva de exámenes, tira de la semana (tocá un día para
+  ver su agenda) y la barra de materias de la carrera.
+- **Sidebar con datos vivos** (días al próximo examen, punto de "en clase") y
+  pestañas inferiores en el celular. Transiciones entre secciones.
+- **Materia en panel lateral**: se abre encima de la vista actual y se cierra
+  sin perder el lugar. `/materia/[id]` sigue funcionando como página.
+- **Buscador Ctrl+K** de materias, exámenes y secciones.
+- **Horario** en su propia pantalla, con línea de "ahora" y navegación por
+  semanas.
+- **Exámenes**: cuenta regresiva agrupada por semana, notas por parcial y "qué
+  nota necesitás para promocionar" según la regla que cargás.
+- **Cuatrimestre**: elegí qué cursar y en qué comisión, mirá cómo queda la
+  semana, con superposiciones marcadas, y confirmalo.
+- **Proyección de egreso** en el perfil.
+- **Pro (próximamente)**: recordatorios, Google Calendar, planificador
+  avanzado y sin anuncios, con candado y pantalla de aviso.
+- Eventos con hora y nota, y tipo cerrado (en la base se guarda con los
+  nombres del enum `evento_tipo`; se suma `Recuperatorio`). Migración
+  `20261209120000_eventos_hora_nota_tipo.sql`, solo aditiva, que se aplica a
+  mano **antes** de desplegar la app.
+
+### Changed
+- Nuevo lenguaje visual: claro "Libreta" y oscuro "Nocturno", Instrument Sans +
+  IBM Plex Mono.
+- Ningún control nativo del navegador: selector, fecha, hora, nota y
+  confirmaciones son componentes propios, con un test que lo controla.
+
+### Fixed
+- Las fechas de hoy ya no se calculan en UTC (en Argentina caían el día
+  anterior después de las 21).
+- Guardar varias materias seguidas ya no pisa los cambios anteriores en
+  pantalla.
+
 ## [2.2.0] - 2026-09-04
 
 ### Added
