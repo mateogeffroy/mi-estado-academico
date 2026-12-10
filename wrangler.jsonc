@@ -13,10 +13,12 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   "workers_dev": true,
-  "preview_urls": true
-  // Cuando el DNS de miestadoacademico.com.ar esté en Cloudflare, agregar:
-  // "routes": [
-  //   { "pattern": "miestadoacademico.com.ar", "custom_domain": true },
-  //   { "pattern": "www.miestadoacademico.com.ar", "custom_domain": true }
-  // ]
+  "preview_urls": true,
+  // El DNS de miestadoacademico.com.ar está en Cloudflare: el Worker sirve el
+  // dominio con custom domains (Cloudflare crea los registros y el
+  // certificado; no tiene que haber otro A/CNAME con esos nombres).
+  "routes": [
+    { "pattern": "miestadoacademico.com.ar", "custom_domain": true },
+    { "pattern": "www.miestadoacademico.com.ar", "custom_domain": true }
+  ]
 }
