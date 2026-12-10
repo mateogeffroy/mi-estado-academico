@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.20",
-    "@sentry/nextjs": "^10.69.0",
+    "@sentry/nextjs": "^10.78.0",
     "@supabase/supabase-js": "^2.99.1",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.35.2",
