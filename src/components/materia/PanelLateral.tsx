@@ -4,12 +4,17 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 
-// Panel que se abre encima de la vista actual (ruta interceptada). Cerrar
-// = volver atrás, así la vista de fondo queda exactamente donde estaba.
-export default function PanelLateral({ children, ariaLabel }: { children: React.ReactNode; ariaLabel: string }) {
+// Panel que se abre encima de la vista actual. Desde una ruta interceptada,
+// cerrar = volver atrás, así la vista de fondo queda donde estaba; si no es
+// una ruta, se pasa onCerrar.
+export default function PanelLateral({ children, ariaLabel, onCerrar }: { children: React.ReactNode; ariaLabel: string; onCerrar?: () => void }) {
   const router = useRouter();
   const panel = useRef<HTMLDivElement>(null);
-  const cerrar = useCallback(() => router.back(), [router]);
+  // En un ref: si onCerrar cambia en cada render, el efecto de abajo no se
+  // vuelve a correr (y no le roba el foco a lo que se esté escribiendo).
+  const alCerrar = useRef(onCerrar);
+  useEffect(() => { alCerrar.current = onCerrar; });
+  const cerrar = useCallback(() => (alCerrar.current ? alCerrar.current() : router.back()), [router]);
 
   useEffect(() => {
     panel.current?.focus();

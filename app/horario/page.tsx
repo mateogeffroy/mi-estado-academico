@@ -34,7 +34,7 @@ export default function Horario() {
     <main className="pantalla">
       <header className="pantalla-cabecera">
         <div>
-          <h1>Horario</h1>
+          <h1 className="logo">Mi <span>horario</span></h1>
           <p className="pantalla-sub horario-semana">
             <button type="button" className="ui-icon-btn" aria-label="Semana anterior" onClick={() => setSemana(s => s - 1)}>‹</button>
             <span>Semana <span className="num">{rango}</span></span>

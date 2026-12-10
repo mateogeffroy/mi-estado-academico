@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { usePlan } from '../../src/context/PlanContext';
 import { AccionMateria } from '../../src/application/useCases/actualizarProgreso';
 import { Materia } from '../../src/domain/entities/Materia';
 import { EstadoMateria } from '../../src/domain/entities/Progreso';
 import ConfirmModal from '../../src/components/ConfirmModal';
-import SimuladorModal from '../../src/components/SimuladorModal';
+import SimuladorDestrabe from '../../src/components/plan/SimuladorDestrabe';
+import PanelLateral from '../../src/components/materia/PanelLateral';
 import MateriaDetailModal from '../../src/components/MateriaDetailModal';
 import GradeModal from '../../src/components/GradeModal';
 import Select from '../../src/components/ui/Select';
@@ -40,6 +41,7 @@ export default function PlanDeEstudios() {
   const [blockedShake, setBlockedShake] = useState<string | null>(null);
 
   const [isSimuladorOpen, setIsSimuladorOpen] = useState(false);
+  const cerrarSimulador = useCallback(() => setIsSimuladorOpen(false), []);
 
   // Navegación por año: sólo se muestra un año a la vez (o "Todos" para el
   // plan completo, como antes). null = sin selección manual, se usa el año
@@ -564,7 +566,7 @@ export default function PlanDeEstudios() {
         }
       `}</style>
 
-      <main id="main-content" className="pantalla">
+      <main id="main-content" className="pantalla plan-pantalla">
 
         <div style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '0 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
@@ -572,30 +574,6 @@ export default function PlanDeEstudios() {
             <div className="header-titles" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <h1 className="logo">Plan de <span>estudios</span></h1>
 
-              <button
-                onClick={() => setIsSimuladorOpen(true)}
-                style={{
-                  background: 'color-mix(in srgb, var(--cursando) 10%, transparent)',
-                  border: '1px solid color-mix(in srgb, var(--cursando) 30%, transparent)',
-                  color: 'var(--cursando)',
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  fontSize: '0.85rem',
-                  fontWeight: 'bold',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                  whiteSpace: 'nowrap'
-                }}
-                onMouseOver={(e) => { e.currentTarget.style.background = 'var(--cursando)'; e.currentTarget.style.color = '#fff'; }}
-                onMouseOut={(e) => { e.currentTarget.style.background = 'color-mix(in srgb, var(--cursando) 10%, transparent)'; e.currentTarget.style.color = 'var(--cursando)'; }}
-                aria-label="Proyectá qué materias destrabás"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg>
-                ¿Qué destrabo?
-              </button>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -603,6 +581,7 @@ export default function PlanDeEstudios() {
             {todasLasCarreras?.length > 1 && (
               <Select ariaLabel="Cambiar carrera actual" className="career-selector" value={careerId} onChange={setCarreraActiva} options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))} />
             )}
+              <button type="button" className="boton secundario" onClick={() => setIsSimuladorOpen(true)}>¿Qué destrabo?</button>
             </div>
 
           </div>
@@ -732,12 +711,17 @@ export default function PlanDeEstudios() {
           onCancel={closeModal}
         />
 
-        <SimuladorModal
-          isOpen={isSimuladorOpen}
-          onClose={() => setIsSimuladorOpen(false)}
-          materias={materias}
-          ALL={ALL}
-        />
+        {isSimuladorOpen && (
+          <PanelLateral ariaLabel="¿Qué destrabo?" onCerrar={cerrarSimulador}>
+            <div className="md">
+              <div className="md-cabecera">
+                <h2 className="md-titulo">¿Qué destrabo?</h2>
+                <p className="pantalla-sub">Elegí cómo te iría y mirá qué materias se te habilitan.</p>
+              </div>
+              <SimuladorDestrabe estados={materias} career={careerData} />
+            </div>
+          </PanelLateral>
+        )}
 
         <MateriaDetailModal
           isOpen={selectedSubject !== null}

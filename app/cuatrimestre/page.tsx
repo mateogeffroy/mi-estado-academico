@@ -86,7 +86,7 @@ export default function Cuatrimestre() {
     <main className="pantalla">
       <header className="pantalla-cabecera">
         <div>
-          <h1>Cuatrimestre</h1>
+          <h1 className="logo">Mi <span>cuatrimestre</span></h1>
           <p className="pantalla-sub">Elegí qué cursar y en qué comisión. Es un borrador hasta que lo confirmes.</p>
         </div>
         <div className="horario-controles">

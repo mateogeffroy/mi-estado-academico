@@ -422,7 +422,7 @@ main {
 
 /* En mobile hay una bottom-tab-bar fija debajo de esto; se corre hacia
    arriba para que no quede tapada por los tabs (ver --tabbar-total). */
-@media (max-width: 1150px) {
+@media (max-width: 767px) {
   .stats-bar { bottom: var(--tabbar-total); }
   /* Lo último de cada página tiene que quedar por encima de los tabs. */
   main { padding-bottom: calc(var(--tabbar-total) + 20px) !important; }
@@ -983,6 +983,9 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .workspace.sin-sesion { width: 100%; }
 .workspace > div:first-child { flex: 1; }
 .pantalla { width: 100%; max-width: 1100px; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; }
+/* Plan: la barra de stats va pegada abajo y al final queda justo sobre el
+   footer, sin el hueco del padding inferior. */
+.pantalla.plan-pantalla { padding-bottom: 0 !important; }
 
 .shell-footer {
   display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; align-items: center;
@@ -1216,9 +1219,11 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .md-estado.cursando { background: color-mix(in srgb, var(--estado-cursando) 16%, transparent); color: var(--estado-cursando); }
 .dark .md-estado.cursando { color: var(--accent); }
 .md-seccion { display: flex; flex-direction: column; gap: 10px; }
-.md-form { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 2px; }
+.md-form { display: flex; flex-direction: column; gap: 8px; padding: 2px; }
 .md-form-fila { display: flex; gap: 8px; flex-wrap: wrap; }
 .md-form-fila > * { flex: 1 1 120px; }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo-ayuda { font-size: 12px; color: var(--muted); }
 .md-eventos { list-style: none; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
 .md-evento { padding: 10px 12px; }
 .md-evento + .md-evento { border-top: 1px solid var(--border); }
@@ -1255,23 +1260,6 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 /* ============================================================
    EXÁMENES y PRO
    ============================================================ */
-.pestanias { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
-.pestania {
-  position: relative; padding: 8px 12px; border: none; background: transparent; color: var(--muted);
-  font: inherit; font-weight: 600; cursor: pointer;
-}
-.pestania.activa { color: var(--text-strong); }
-.pestania.activa::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ink); }
-.dark .pestania.activa::after { background: var(--accent); }
-.notas-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-items: start; }
-.nota-materia { display: flex; flex-direction: column; gap: 10px; }
-.nota-materia-nombre { color: var(--text-strong); font-weight: 600; text-decoration: none; }
-.nota-lista { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.nota-fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.nota-resultado { font-size: 12.5px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--panel-2); color: var(--text-strong); }
-.nota-resultado.bien { background: color-mix(in srgb, var(--estado-aprobada) 14%, transparent); }
-.nota-resultado.mal { background: color-mix(in srgb, var(--urgent) 12%, transparent); color: var(--urgent); }
-.regla-form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--radius-sm); background: var(--panel-2); }
 
 .pro-lock {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px;
@@ -1336,8 +1324,48 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .af strong { color: var(--text-strong); }
 .af-form .ui-select { min-width: 220px; }
 .af-form .ui-error { flex-basis: 100%; }
+.af-anotado { gap: 12px; }
+.af-check {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  font-size: 13px; font-weight: 700; color: var(--estado-aprobada);
+  background: color-mix(in srgb, var(--estado-aprobada) 16%, transparent);
+}
+.af-detalle { display: flex; flex-direction: column; line-height: 1.25; text-align: left; }
+.af-fecha { color: var(--text-strong); font-weight: 600; font-size: 14px; }
+.af-fecha::first-letter { text-transform: uppercase; }
+.af-cuenta { color: var(--muted); font-size: 12px; }
 .af-lista { list-style: none; display: flex; flex-direction: column; }
 .af-lista li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; border-top: 1px solid var(--border); }
 .af-lista li:first-child { border-top: 0; }
 .af-materia { color: var(--text-strong); font-weight: 500; text-decoration: none; }
 .af-materia:hover { text-decoration: underline; }
+
+/* Aviso de guardado fallido (errores del PlanContext) */
+.aviso-error {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-total) + 12px); transform: translateX(-50%); z-index: 2100;
+  display: flex; align-items: center; gap: 12px; max-width: min(560px, calc(100% - 24px));
+  padding: 10px 12px 10px 16px; border-radius: var(--radius); font-size: 13px;
+  background: var(--panel); color: var(--urgent); border: 1px solid color-mix(in srgb, var(--urgent) 40%, transparent);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+}
+@media (min-width: 768px) { .aviso-error { bottom: 20px; } }
+
+/* ¿Qué destrabo? (panel lateral del Plan) */
+.sim { display: flex; flex-direction: column; gap: 24px; }
+.sim-seccion { display: flex; flex-direction: column; gap: 10px; }
+.sim-atajos { display: flex; gap: 12px; font-size: 12.5px; }
+.sim-lista { list-style: none; display: flex; flex-direction: column; }
+.sim-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.sim-fila:first-child { border-top: 0; }
+.sim-nombre { display: flex; flex-direction: column; gap: 2px; color: var(--text-strong); font-size: 14px; font-weight: 500; min-width: 0; }
+.sim-sub { color: var(--muted); font-size: 12px; font-weight: 400; }
+.sim-seg { display: inline-flex; flex-shrink: 0; padding: 2px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--panel); }
+.sim-seg-op {
+  border: none; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600;
+  padding: 5px 9px; border-radius: 6px; cursor: pointer;
+}
+.sim-seg-op.activa { color: var(--text-strong); background: var(--panel-2); }
+.sim-seg-op.cursada.activa { color: #1c1917; background: var(--estado-cursada); }
+.sim-seg-op.aprobada.activa { color: var(--bg); background: var(--estado-aprobada); }
+.sim-total { color: var(--estado-cursando); }
+.sim-nivel { color: var(--muted); font-size: 12px; flex-shrink: 0; }

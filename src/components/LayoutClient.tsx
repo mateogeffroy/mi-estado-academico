@@ -39,7 +39,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   const [mounted, setMounted] = useState(false); 
 
   const pathname = usePathname();
-  const { loading: cargandoDatos } = usePlan();
+  const { loading: cargandoDatos, error: errorGuardado, limpiarError } = usePlan();
   const router = useRouter(); 
   const [buscadorAbierto, setBuscadorAbierto] = useState(false);
   const abrirBuscador = useCallback(() => setBuscadorAbierto(true), []);
@@ -219,6 +219,14 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
   return (
     <>
+      {/* Un guardado que falla en el contexto no le llega a la pantalla que lo
+          pidió: se avisa acá, para que no parezca que se guardó. */}
+      {errorGuardado && (
+        <div className="aviso-error" role="alert">
+          <span>No se pudo guardar el último cambio: {errorGuardado}</span>
+          <button type="button" className="ui-icon-btn" aria-label="Cerrar aviso" onClick={limpiarError}>✕</button>
+        </div>
+      )}
       <UpdateModal
         isOpen={isUpdateModalOpen}
         onClose={() => {
