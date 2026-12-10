@@ -13,6 +13,7 @@ import HoyTimeline from '../src/components/inicio/HoyTimeline';
 import CuentaRegresiva from '../src/components/inicio/CuentaRegresiva';
 import SemanaTira from '../src/components/inicio/SemanaTira';
 import BarraCarrera from '../src/components/inicio/BarraCarrera';
+import Reloj from '../src/components/inicio/Reloj';
 import AdBanner from '../src/components/AdBanner';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
@@ -68,7 +69,7 @@ export default function Inicio() {
     <main className="pantalla inicio">
       <header className="pantalla-cabecera">
         <div>
-          <h1 className="inicio-fecha">{fechaLarga}</h1>
+          <h1 className="inicio-fecha">{fechaLarga}{dia === hoyISO && <> - <Reloj /></>}</h1>
           <p className="pantalla-sub">{dia === hoyISO ? resumen : <button type="button" className="ui-link" onClick={() => setElegido(null)}>Volver a hoy</button>}</p>
         </div>
         {todasLasCarreras?.length > 1 && (

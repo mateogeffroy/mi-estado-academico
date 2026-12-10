@@ -1,17 +1,17 @@
-// El logo: birrete, libro abierto y una flecha en ascenso. La flecha toma
-// --logo-flecha: blanca en el tema oscuro, oscura en el claro, donde el
-// blanco no se vería.
+// El logo: birrete, flecha en ascenso y libro abierto, en tres franjas
+// celeste, blanca y celeste, como la bandera. La flecha toma --logo-flecha:
+// blanca en el tema oscuro, oscura en el claro, donde el blanco no se vería.
 export default function LogoIcono({ size = 42 }: { size?: number }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" className="logo-icono">
-      <path d="M24 33 V47 Q50 59 76 47 V33 L50 44 Z" fill="#1f6fd6" />
-      <path d="M50 8 L92 25 L50 42 L8 25 Z" fill="#2a8af9" />
-      <path d="M8 66 Q30 59 48.5 69 V93 Q30 83 8 89 Z" fill="#2a8af9" />
-      <path d="M92 66 Q70 59 51.5 69 V93 Q70 83 92 89 Z" fill="#2a8af9" />
+      <path d="M24 26 V36 Q50 46 76 36 V26 L50 35 Z" fill="#1f6fd6" />
+      <path d="M50 4 L92 19 L50 34 L8 19 Z" fill="#2a8af9" />
       <g fill="var(--logo-flecha, #fff)" stroke="var(--logo-flecha, #fff)" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 81 Q50 76 79 53" strokeWidth="6" fill="none" />
-        <path d="M88.5 45 L83.6 59.5 L73.7 47.2 Z" strokeWidth="2" />
+        <path d="M10 60 L66 50.5" strokeWidth="9" />
+        <path d="M90 46 L68 61 L63 40 Z" strokeWidth="3" />
       </g>
+      <path d="M8 70 Q30 64 48.5 73 V96 Q30 87 8 92 Z" fill="#2a8af9" />
+      <path d="M92 70 Q70 64 51.5 73 V96 Q70 87 92 92 Z" fill="#2a8af9" />
     </svg>
   );
 }

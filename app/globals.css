@@ -1105,7 +1105,24 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .barra-carrera { display: flex; flex-direction: column; gap: 10px; }
 .barra-cabecera { display: flex; justify-content: space-between; align-items: baseline; }
 .barra-cuenta { font-size: 12px; color: var(--muted); }
-.barra { display: flex; gap: 2px; height: 16px; }
+.barra { display: flex; gap: 2px; height: 16px; margin-top: 14px; }
+/* Divisor de nivel: una línea apenas más alta que la barra, con el número arriba */
+.barra-nivel { position: relative; flex: 0 0 2px; margin: -3px 2px; border-radius: 1px; background: var(--muted); opacity: 0.7; }
+.barra-nivel:first-child { margin-left: 0; }
+.barra-nivel::before {
+  content: attr(data-nivel); position: absolute; bottom: calc(100% + 2px); left: 0;
+  font-size: 9.5px; line-height: 1; color: var(--muted);
+}
+/* Horas de electivas del nivel: gris sin horas, amarillo a medias, verde completas */
+.barra-horas {
+  flex: 0 0 auto; min-width: 34px; padding: 0 5px; border: none; border-radius: 2px; cursor: pointer;
+  font-size: 10px; font-weight: 600; line-height: 16px; transform-origin: bottom;
+  transition: transform 0.15s var(--ease), filter 0.15s var(--ease);
+}
+.barra-horas.vacio { background: var(--estado-pendiente); color: var(--muted); }
+.barra-horas.parcial { background: var(--estado-cursada); color: #1c1917; }
+.barra-horas.completo { background: var(--estado-aprobada); color: var(--bg); }
+.barra-horas.activa, .barra-horas:focus-visible { filter: brightness(1.12); outline: none; }
 .barra-seg {
   flex: 1; min-width: 3px; border: none; padding: 0; border-radius: 2px; cursor: pointer; transform-origin: bottom;
   transition: transform 0.15s var(--ease), filter 0.15s var(--ease);
@@ -1133,7 +1150,8 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 /* ============================================================
    HORARIO SEMANAL
    ============================================================ */
-.horario-controles { display: flex; align-items: center; gap: 6px; min-width: 260px; }
+.horario-controles { display: flex; align-items: center; gap: 6px; min-width: 200px; }
+.horario-semana { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .horario-panel { padding: 12px; overflow-x: auto; }
 .hs { min-width: 560px; --hs-gutter: 48px; }
 .hs-cabecera, .hs-cuerpo { display: grid; grid-template-columns: var(--hs-gutter) repeat(var(--hs-cols), minmax(0, 1fr)); }
