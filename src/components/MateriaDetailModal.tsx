@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import { CareerData, Materia } from '../domain/entities/Materia';
 import { DetallesMaterias, EstadoMateria, MateriasEstado } from '../domain/entities/Progreso';
 import { AccionMateria } from '../application/useCases/actualizarProgreso';
 import { calcularDesbloqueos } from '../domain/services/calcularDesbloqueos';
-import IconoCerrar from './ui/IconoCerrar';
+import PanelLateral from './materia/PanelLateral';
 
 interface MateriaDetailModalProps {
   isOpen: boolean;
@@ -41,16 +40,6 @@ const getCheckIcon = (ok: boolean) => ok
 export default function MateriaDetailModal({
   isOpen, onClose, subject, estadoActual, materias, detalles, careerData, onCambiarEstado, onEditarNota,
 }: MateriaDetailModalProps) {
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    closeBtnRef.current?.focus();
-    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
   if (!isOpen || !subject) return null;
 
   const { getSubjectById } = careerData;
@@ -74,43 +63,7 @@ export default function MateriaDetailModal({
   const notaFinal = detalles[subject.id]?.notaFinal;
 
   return (
-    <div
-      role="presentation"
-      onClick={onClose}
-      style={{
-        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-        backgroundColor: 'var(--overlay-bg, rgba(0, 0, 0, 0.8))',
-        backdropFilter: 'blur(5px)',
-        display: 'flex', overflowY: 'auto', scrollbarWidth: 'none',
-        zIndex: 10000, padding: '20px',
-        animation: 'fadeIn 0.2s ease-out',
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="materia-modal-title"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: '24px',
-          padding: '30px', maxWidth: '440px', width: '100%', margin: 'auto', flexShrink: 0,
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)', position: 'relative',
-        }}
-      >
-        <button
-          ref={closeBtnRef}
-          onClick={onClose}
-          aria-label="Cerrar"
-          style={{
-            position: 'absolute', top: '15px', right: '15px', background: 'transparent', border: 'none',
-            color: 'var(--muted)', width: '30px', height: '30px', borderRadius: '50%', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', transition: 'color 0.2s',
-          }}
-          onMouseOver={(e) => (e.currentTarget.style.color = 'var(--text-strong)')}
-          onMouseOut={(e) => (e.currentTarget.style.color = 'var(--muted)')}
-        >
-          <IconoCerrar />
-        </button>
+    <PanelLateral ariaLabel={subject.name} onCerrar={onClose}>
 
         <div style={{ color: 'var(--muted)', fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '4px' }}>
           {subject.num}
@@ -234,7 +187,6 @@ export default function MateriaDetailModal({
             )}
           </div>
         )}
-      </div>
-    </div>
+    </PanelLateral>
   );
 }

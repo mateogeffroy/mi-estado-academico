@@ -22,6 +22,9 @@ export default function PanelLateral({ children, ariaLabel, onCerrar }: { childr
     panel.current?.focus();
     const alTecla = (e: KeyboardEvent) => {
       // Si hay un popover o modal abierto adentro, Escape lo cierra a él primero.
+      // Con modales apilados (nota sobre materia), solo cierra el de arriba.
+      const abiertos = document.querySelectorAll('.panel-lateral');
+      if (abiertos[abiertos.length - 1] !== panel.current) return;
       if (e.key === 'Escape' && !document.querySelector('.ui-popover, .modal-overlay, .confirm-overlay')) cerrar();
     };
     document.addEventListener('keydown', alTecla);
