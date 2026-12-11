@@ -11,7 +11,6 @@ import Card from '../../src/components/Card';
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import Select from '../../src/components/ui/Select';
-import ProLock from '../../src/components/pro/ProLock';
 import PanelLateral from '../../src/components/materia/PanelLateral';
 import { IconoMas } from '../../src/components/ui/IconoCerrar';
 import { proyectarEgreso } from '../../src/domain/services/proyeccion';
@@ -282,7 +281,6 @@ export default function PerfilPage() {
             </PanelLateral>
           )}
 
-          <ProLock titulo="Estadísticas avanzadas" descripcion="Tu evolución por cuatrimestre, comparada con el plan." />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
 

@@ -9,7 +9,6 @@ import CuentaRegresiva from '../../src/components/inicio/CuentaRegresiva';
 import AsignarFinal from '../../src/components/examenes/AsignarFinal';
 import FormEvento from '../../src/components/examenes/FormEvento';
 import PanelLateral from '../../src/components/materia/PanelLateral';
-import ProLock from '../../src/components/pro/ProLock';
 import { IconoMas } from '../../src/components/ui/IconoCerrar';
 
 function agruparPorSemana(examenes: ExamenProximo[], hoy: Date) {
@@ -84,7 +83,6 @@ export default function Examenes() {
         </section>
       )}
 
-      <ProLock titulo="Recordatorios antes de cada examen" descripcion="Te avisamos por mail o notificación unos días antes." />
     </main>
   );
 }

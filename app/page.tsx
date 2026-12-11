@@ -14,7 +14,6 @@ import CuentaRegresiva from '../src/components/inicio/CuentaRegresiva';
 import SemanaTira from '../src/components/inicio/SemanaTira';
 import BarraCarrera from '../src/components/inicio/BarraCarrera';
 import Reloj from '../src/components/inicio/Reloj';
-import AdBanner from '../src/components/AdBanner';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -103,11 +102,6 @@ export default function Inicio() {
       <section className="panel">
         <BarraCarrera career={careerData} estados={materias} />
       </section>
-
-      <aside className="inicio-anuncio">
-        <AdBanner dataAdSlot="HOME_PIE" dataAdFormat="horizontal" style={{ minHeight: '90px' }} />
-        <Link href="/pro" className="ui-link">Sacar anuncios · Pro</Link>
-      </aside>
     </main>
   );
 }

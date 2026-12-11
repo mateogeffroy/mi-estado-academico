@@ -12,7 +12,6 @@ import { detalleVacio } from '../../src/domain/entities/Progreso';
 import Select from '../../src/components/ui/Select';
 import HorarioSemanal from '../../src/components/HorarioSemanal';
 import ConfirmModal from '../../src/components/ConfirmModal';
-import ProLock from '../../src/components/pro/ProLock';
 import DuracionTag from '../../src/components/ui/DuracionTag';
 
 const KEY = 'borradorCuatrimestre';
@@ -204,7 +203,6 @@ export default function Cuatrimestre() {
         </section>
       </div>
 
-      <ProLock titulo="Planificador avanzado" descripcion="Compará varios armados y elegí el que menos días te hace ir." />
 
       <ConfirmModal
         isOpen={confirmando}
