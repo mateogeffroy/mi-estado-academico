@@ -28,7 +28,7 @@ export default function HoyTimeline({ items, inhabil, vacio }: HoyTimelineProps)
               className={`hoy-item ${it.estado}`}
             >
               <span className="hoy-hora num">{it.inicio ?? 'Todo el día'}</span>
-              <Link href={`/materia/${it.materiaId}`} className={`hoy-bloque${it.kind === 'evento' ? ' evento' : ''}`}>
+              <Link href={`/materia/${it.materiaId}`} className={`hoy-bloque${it.kind === 'evento' ? ' evento' : ` c-${it.cuatrimestre}`}`}>
                 {it.estado === 'ahora' && <span className="hoy-ahora">Ahora</span>}
                 <span className="hoy-titulo">{it.titulo}</span>
                 <span className="hoy-detalle">

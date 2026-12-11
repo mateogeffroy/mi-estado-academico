@@ -26,6 +26,7 @@ export interface ItemAgenda {
   inicio: string | null;
   fin: string | null;
   tipo?: TipoEvento;
+  cuatrimestre?: '1' | '2' | 'A';
   estado: 'pasado' | 'ahora' | 'proximo';
 }
 
@@ -106,6 +107,7 @@ export function agendaDelDia(
     titulo: b.materia,
     inicio: b.inicio,
     fin: b.fin,
+    cuatrimestre: b.cuatrimestre,
     estado: hhmm >= b.fin ? 'pasado' : hhmm >= b.inicio ? 'ahora' : 'proximo',
   }));
 

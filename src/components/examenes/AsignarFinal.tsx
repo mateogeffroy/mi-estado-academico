@@ -6,10 +6,11 @@ import { eventosRepository } from '../../infrastructure/repositorios';
 import { actualizarEvento, agregarEvento } from '../../application/useCases/gestionarEventos';
 import { getInhabiles } from '../../lib/data/calendario';
 import { mesasDeFinal } from '../../domain/services/finales';
-import { fechaISO } from '../../domain/services/agenda';
+import { fechaISO, parseFechaLocal } from '../../domain/services/agenda';
 import { diasHasta } from '../../domain/services/examenes';
 import Select from '../ui/Select';
 import DateField, { formatearFechaCorta } from '../ui/DateField';
+import { IconoCheck } from '../ui/IconoCerrar';
 
 const OTRA = 'otra';
 
@@ -32,10 +33,15 @@ export default function AsignarFinal({ materiaId }: { materiaId: string }) {
 
   if (anotado && !editando) {
     const dias = diasHasta(anotado.fecha, hoy);
+    const fechaLarga = parseFechaLocal(anotado.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
     return (
-      <div className="af">
-        <span>Final el <strong className="num">{formatearFechaCorta(anotado.fecha)}</strong> · <span className="num">{dias === 0 ? 'hoy' : `en ${dias} ${dias === 1 ? 'día' : 'días'}`}</span></span>
-        <button type="button" className="ui-link" onClick={() => { setEleccion(anotado.fecha); setEditando(true); }}>Cambiar</button>
+      <div className="af af-anotado">
+        <span className="af-check" aria-hidden="true"><IconoCheck /></span>
+        <span className="af-detalle">
+          <span className="af-fecha">{fechaLarga}{anotado.hora && <>, <span className="num">{anotado.hora}</span> h</>}</span>
+          <span className="af-cuenta">{dias === 0 ? 'Es hoy' : `Faltan ${dias} ${dias === 1 ? 'día' : 'días'}`}</span>
+        </span>
+        <button type="button" className="boton secundario" onClick={() => { setEleccion(anotado.fecha); setEditando(true); }}>Cambiar</button>
       </div>
     );
   }

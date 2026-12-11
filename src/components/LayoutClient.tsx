@@ -13,6 +13,15 @@ import { feedbackPort } from '../infrastructure/repositorios';
 import Sidebar from './shell/Sidebar';
 import BottomTabs from './shell/BottomTabs';
 import Buscador, { useAtajoBuscar } from './shell/Buscador';
+import PantallaCarga from './shell/PantallaCarga';
+import { usePlan } from '../context/PlanContext';
+import IconoCerrar from './ui/IconoCerrar';
+
+const esRutaPublica = (path: string) =>
+  path === '/login' ||
+  path === '/onboarding' ||
+  path.startsWith('/terminos') ||
+  path.startsWith('/privacidad');
 
 export default function LayoutClient({ children }: { children: React.ReactNode }) {
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -31,6 +40,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   const [mounted, setMounted] = useState(false); 
 
   const pathname = usePathname();
+  const { loading: cargandoDatos, error: errorGuardado, limpiarError } = usePlan();
   const router = useRouter(); 
   const [buscadorAbierto, setBuscadorAbierto] = useState(false);
   const abrirBuscador = useCallback(() => setBuscadorAbierto(true), []);
@@ -81,24 +91,13 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   useEffect(() => {
     let isMounted = true; 
 
-    const checkIfPublicRoute = (path: string) => {
-      if (!path) return false;
-      return (
-        path === '/login' || 
-        path === '/onboarding' ||
-        //path.startsWith('/blog') || 
-        path.startsWith('/terminos') || 
-        path.startsWith('/privacidad')
-      );
-    };
-
     const checkAccess = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (!isMounted) return;
 
         setHasSession(!!session);
-        const isPublicRoute = checkIfPublicRoute(pathname);
+        const isPublicRoute = esRutaPublica(pathname);
 
         if (!session) {
           if (!isPublicRoute) {
@@ -125,7 +124,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== 'INITIAL_SESSION' && isMounted) {
         setHasSession(!!session);
-        const isPublicRoute = checkIfPublicRoute(pathname);
+        const isPublicRoute = esRutaPublica(pathname);
 
         if (!session && !isPublicRoute) {
            router.replace('/login');
@@ -145,17 +144,9 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
     };
   }, [pathname, router]);
 
-  if (isChecking) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--cursando)', fontWeight: 'bold', fontSize: '1.2rem' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
-          <div className="spinner" style={{ width: '40px', height: '40px', border: '4px solid rgba(0, 229, 255, 0.2)', borderTopColor: 'var(--cursando)', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
-          Verificando sesión...
-          <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
-        </div>
-      </div>
-    );
-  }
+  // Una sola pantalla de carga para la sesión y los datos: la app se dibuja
+  // cuando tiene todo. Las rutas públicas no esperan los datos del plan.
+  if (isChecking || (cargandoDatos && !esRutaPublica(pathname))) return <PantallaCarga />;
 
   if (pathname === '/login' || pathname === '/onboarding') return <>{children}</>;
 
@@ -229,6 +220,14 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
   return (
     <>
+      {/* Un guardado que falla en el contexto no le llega a la pantalla que lo
+          pidió: se avisa acá, para que no parezca que se guardó. */}
+      {errorGuardado && (
+        <div className="aviso-error" role="alert">
+          <span>No se pudo guardar el último cambio: {errorGuardado}</span>
+          <button type="button" className="ui-icon-btn" aria-label="Cerrar aviso" onClick={limpiarError}><IconoCerrar /></button>
+        </div>
+      )}
       <UpdateModal
         isOpen={isUpdateModalOpen}
         onClose={() => {
@@ -265,7 +264,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
               onClick={() => { setIsFeedbackModalOpen(false); setFeedbackStatus('idle'); }}
               style={{ position: 'absolute', top: '20px', right: '20px', background: 'transparent', border: 'none', color: 'var(--muted)', fontSize: '1.2rem', cursor: 'pointer', padding: '4px' }}
             >
-              ✕
+              <IconoCerrar />
             </button>
 
             <div>

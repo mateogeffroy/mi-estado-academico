@@ -23,7 +23,7 @@ export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], co
   const conClase = DIAS.filter((d, i) => i < 5 || horario[d].length > 0);
   const bloques = conClase.flatMap(d => horario[d]);
   const desde = Math.min(8 * 60, ...bloques.map(b => Math.floor(aMin(b.inicio) / 60) * 60));
-  const hasta = Math.max(20 * 60, ...bloques.map(b => Math.ceil(aMin(b.fin) / 60) * 60));
+  const hasta = Math.max(24 * 60, ...bloques.map(b => Math.ceil(aMin(b.fin) / 60) * 60));
   const horas = Array.from({ length: (hasta - desde) / 60 + 1 }, (_, i) => desde / 60 + i);
   const alto = (hasta - desde) * PX_POR_MIN;
   const hoyISO = ahora ? fechaISO(ahora) : null;
@@ -65,7 +65,7 @@ export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], co
                   <Link
                     key={b.id}
                     href={`/materia/${b.materiaId}`}
-                    className={`hs-bloque${enCurso ? ' ahora' : ''}${conflictos?.has(b.id) ? ' conflicto' : ''}`}
+                    className={`hs-bloque c-${b.cuatrimestre}${enCurso ? ' ahora' : ''}${conflictos?.has(b.id) ? ' conflicto' : ''}`}
                     style={{ top: (aMin(b.inicio) - desde) * PX_POR_MIN, height: (aMin(b.fin) - aMin(b.inicio)) * PX_POR_MIN - 2 }}
                   >
                     <span className="hs-bloque-nombre">{b.materia}</span>

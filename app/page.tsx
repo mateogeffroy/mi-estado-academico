@@ -13,7 +13,7 @@ import HoyTimeline from '../src/components/inicio/HoyTimeline';
 import CuentaRegresiva from '../src/components/inicio/CuentaRegresiva';
 import SemanaTira from '../src/components/inicio/SemanaTira';
 import BarraCarrera from '../src/components/inicio/BarraCarrera';
-import AdBanner from '../src/components/AdBanner';
+import Reloj from '../src/components/inicio/Reloj';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -68,7 +68,7 @@ export default function Inicio() {
     <main className="pantalla inicio">
       <header className="pantalla-cabecera">
         <div>
-          <h1 className="inicio-fecha">{fechaLarga}</h1>
+          <h1 className="inicio-fecha">{fechaLarga}{dia === hoyISO && <> - <Reloj /></>}</h1>
           <p className="pantalla-sub">{dia === hoyISO ? resumen : <button type="button" className="ui-link" onClick={() => setElegido(null)}>Volver a hoy</button>}</p>
         </div>
         {todasLasCarreras?.length > 1 && (
@@ -100,13 +100,8 @@ export default function Inicio() {
       <SemanaTira hoy={ahora} elegido={dia} horario={horario} eventos={eventos} onElegir={iso => setElegido(iso === hoyISO ? null : iso)} />
 
       <section className="panel">
-        <BarraCarrera materias={careerData.ALL} estados={materias} />
+        <BarraCarrera career={careerData} estados={materias} />
       </section>
-
-      <aside className="inicio-anuncio">
-        <AdBanner dataAdSlot="HOME_PIE" dataAdFormat="horizontal" style={{ minHeight: '90px' }} />
-        <Link href="/pro" className="ui-link">Sacar anuncios · Pro</Link>
-      </aside>
     </main>
   );
 }

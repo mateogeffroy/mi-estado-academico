@@ -18,8 +18,12 @@ export default function AdBanner({
   className = ''
 }: AdBannerProps) {
   const [isLocalhost, setIsLocalhost] = useState(false);
+  // Hasta que AdSense apruebe el sitio y haya unidades reales (ids numéricos),
+  // los espacios con ids de prueba no se muestran (si no, queda un hueco vacío).
+  const slotReal = /^\d+$/.test(dataAdSlot);
 
   useEffect(() => {
+    if (!slotReal) return;
     if (typeof window !== 'undefined') {
       setIsLocalhost(window.location.hostname === 'localhost');
     }
@@ -30,7 +34,9 @@ export default function AdBanner({
     } catch (error) {
       console.error('Error al cargar el anuncio de AdSense:', error);
     }
-  }, []);
+  }, [slotReal]);
+
+  if (!slotReal) return null;
 
   const PUBLISHER_ID = "ca-pub-3038983835600086"; 
 

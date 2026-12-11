@@ -16,6 +16,7 @@ import AsignarFinal from '../examenes/AsignarFinal';
 import TimeField from '../ui/TimeField';
 import GradePicker from '../ui/GradePicker';
 import ConfirmModal from '../ConfirmModal';
+import IconoCerrar, { IconoMas } from '../ui/IconoCerrar';
 
 const ETIQUETA_ESTADO: Record<EstadoMateria, string> = {
   aprobada: 'Aprobada', cursada: 'Cursada', cursando: 'Cursando', available: 'Disponible', disabled: 'Bloqueada',
@@ -113,7 +114,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
       <section className="md-seccion" aria-labelledby={`md-eventos-${id}`}>
         <div className="panel-cabecera">
           <h2 id={`md-eventos-${id}`} className="etiqueta panel-titulo">Exámenes y entregas</h2>
-          <button type="button" className="ui-link" onClick={() => setFormEvento(f => !f)}>{formEvento ? 'Cancelar' : '+ Agregar'}</button>
+          <button type="button" className="ui-link" onClick={() => setFormEvento(f => !f)}>{formEvento ? 'Cancelar' : <><IconoMas size={14} /> Agregar</>}</button>
         </div>
 
         <AnimatePresence initial={false}>
@@ -153,7 +154,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
                     ) : (
                       dias >= 0 && <span className={`md-dias num${dias <= 3 ? ' urgente' : ''}`}>{dias === 0 ? 'hoy' : `${dias}d`}</span>
                     )}
-                    <button type="button" className="ui-icon-btn" aria-label={`Borrar ${ev.nombre}`} onClick={() => setBorrar({ tipo: 'evento', id: ev.id })}>×</button>
+                    <button type="button" className="ui-icon-btn" aria-label={`Borrar ${ev.nombre}`} onClick={() => setBorrar({ tipo: 'evento', id: ev.id })}><IconoCerrar size={16} /></button>
                   </div>
                   {notaPara === ev.id && (
                     <div className="md-nota-picker">
@@ -205,7 +206,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
                         <span className="md-evento-nombre">{h.dia}</span>
                         <span className="md-evento-meta"><span className="num">{h.inicio}–{h.fin}</span> · {h.duracion || 'Anual'}</span>
                       </span>
-                      <button type="button" className="ui-icon-btn" aria-label={`Eliminar horario ${h.dia} ${h.inicio}`} onClick={() => setBorrar({ tipo: 'horario', id: h.id })}>×</button>
+                      <button type="button" className="ui-icon-btn" aria-label={`Eliminar horario ${h.dia} ${h.inicio}`} onClick={() => setBorrar({ tipo: 'horario', id: h.id })}><IconoCerrar size={16} /></button>
                     </div>
                   </li>
                 ))}
@@ -228,7 +229,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
                 </div>
               </form>
             ) : (
-              <button type="button" className="ui-link" onClick={() => setFormHorario(true)}>+ Agregar bloque horario</button>
+              <button type="button" className="ui-link" onClick={() => setFormHorario(true)}><IconoMas size={14} /> Agregar bloque horario</button>
             )}
           </>
         )}
