@@ -1,9 +1,10 @@
 // Cloudflare Workers vía OpenNext, desplegado por Workers Builds (Git
 // integration del dashboard, sin GitHub Actions):
 //   - main     -> producción (`npx wrangler deploy`)
-//   - develop  -> versión de preview del mismo Worker (`npx wrangler versions upload`)
-//                 en develop-mi-estado-academico.<subdominio>.workers.dev
-// Todas las versiones comparten variables, secrets y la base de Supabase.
+//   - develop  -> Worker aparte, mi-estado-academico-develop (`npx wrangler deploy --env develop`)
+//                 en develop.miestadoacademico.com.ar
+// Cada Worker tiene sus propias variables y secrets; los dos usan la base de
+// Supabase de producción.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mi-estado-academico",
@@ -13,10 +14,20 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   "workers_dev": true,
-  "preview_urls": true
-  // Cuando el DNS de miestadoacademico.com.ar esté en Cloudflare, agregar:
-  // "routes": [
-  //   { "pattern": "miestadoacademico.com.ar", "custom_domain": true },
-  //   { "pattern": "www.miestadoacademico.com.ar", "custom_domain": true }
-  // ]
+  "preview_urls": true,
+  // El DNS de miestadoacademico.com.ar está en Cloudflare: el Worker sirve el
+  // dominio con custom domains (Cloudflare crea los registros y el
+  // certificado; no tiene que haber otro A/CNAME con esos nombres).
+  "routes": [
+    { "pattern": "miestadoacademico.com.ar", "custom_domain": true },
+    { "pattern": "www.miestadoacademico.com.ar", "custom_domain": true }
+  ],
+  "env": {
+    "develop": {
+      "name": "mi-estado-academico-develop",
+      "routes": [
+        { "pattern": "develop.miestadoacademico.com.ar", "custom_domain": true }
+      ]
+    }
+  }
 }
