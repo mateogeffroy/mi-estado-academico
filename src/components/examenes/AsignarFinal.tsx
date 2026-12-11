@@ -10,6 +10,7 @@ import { fechaISO, parseFechaLocal } from '../../domain/services/agenda';
 import { diasHasta } from '../../domain/services/examenes';
 import Select from '../ui/Select';
 import DateField, { formatearFechaCorta } from '../ui/DateField';
+import { IconoCheck } from '../ui/IconoCerrar';
 
 const OTRA = 'otra';
 
@@ -35,7 +36,7 @@ export default function AsignarFinal({ materiaId }: { materiaId: string }) {
     const fechaLarga = parseFechaLocal(anotado.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
     return (
       <div className="af af-anotado">
-        <span className="af-check" aria-hidden="true">✓</span>
+        <span className="af-check" aria-hidden="true"><IconoCheck /></span>
         <span className="af-detalle">
           <span className="af-fecha">{fechaLarga}{anotado.hora && <>, <span className="num">{anotado.hora}</span> h</>}</span>
           <span className="af-cuenta">{dias === 0 ? 'Es hoy' : `Faltan ${dias} ${dias === 1 ? 'día' : 'días'}`}</span>

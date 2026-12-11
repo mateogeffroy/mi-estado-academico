@@ -5,6 +5,7 @@ import { CareerData, Materia } from '../domain/entities/Materia';
 import { DetallesMaterias, EstadoMateria, MateriasEstado } from '../domain/entities/Progreso';
 import { AccionMateria } from '../application/useCases/actualizarProgreso';
 import { calcularDesbloqueos } from '../domain/services/calcularDesbloqueos';
+import IconoCerrar from './ui/IconoCerrar';
 
 interface MateriaDetailModalProps {
   isOpen: boolean;
@@ -80,7 +81,7 @@ export default function MateriaDetailModal({
         position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
         backgroundColor: 'var(--overlay-bg, rgba(0, 0, 0, 0.8))',
         backdropFilter: 'blur(5px)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        display: 'flex', overflowY: 'auto', scrollbarWidth: 'none',
         zIndex: 10000, padding: '20px',
         animation: 'fadeIn 0.2s ease-out',
       }}
@@ -92,7 +93,7 @@ export default function MateriaDetailModal({
         onClick={(e) => e.stopPropagation()}
         style={{
           background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: '24px',
-          padding: '30px', maxWidth: '440px', width: '100%', maxHeight: '85vh', overflowY: 'auto',
+          padding: '30px', maxWidth: '440px', width: '100%', margin: 'auto', flexShrink: 0,
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)', position: 'relative',
         }}
       >
@@ -108,7 +109,7 @@ export default function MateriaDetailModal({
           onMouseOver={(e) => (e.currentTarget.style.color = 'var(--text-strong)')}
           onMouseOut={(e) => (e.currentTarget.style.color = 'var(--muted)')}
         >
-          ✕
+          <IconoCerrar />
         </button>
 
         <div style={{ color: 'var(--muted)', fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '4px' }}>

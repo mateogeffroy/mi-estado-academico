@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePlan } from '../../src/context/PlanContext';
 import { useAhora } from '../../src/context/useCursada';
@@ -13,6 +13,7 @@ import Select from '../../src/components/ui/Select';
 import HorarioSemanal from '../../src/components/HorarioSemanal';
 import ConfirmModal from '../../src/components/ConfirmModal';
 import ProLock from '../../src/components/pro/ProLock';
+import DuracionTag from '../../src/components/ui/DuracionTag';
 
 const KEY = 'borradorCuatrimestre';
 type Cuatri = '1' | '2';
@@ -52,6 +53,56 @@ export default function Cuatrimestre() {
   const alternar = (m: Materia) => {
     const resto = Object.fromEntries(Object.entries(borrador.elecciones).filter(([id]) => id !== m.id));
     actualizar({ ...borrador, elecciones: m.id in borrador.elecciones ? resto : { ...resto, [m.id]: detalles[m.id]?.comision ?? null } });
+  };
+
+  // Agrupadas por nivel; las electivas toman el nivel de ELECTIVAS.
+  const nivelElectiva = new Map(Object.entries(careerData.ELECTIVAS ?? {}).flatMap(([n, ms]) => ms.map(m => [m.id, Number(n)] as const)));
+  const porNivel = new Map<number, { obligatorias: Materia[]; electivas: Materia[] }>();
+  for (const m of candidatas) {
+    const nivel = nivelElectiva.get(m.id) ?? m.level ?? 0;
+    const g = porNivel.get(nivel) ?? { obligatorias: [], electivas: [] };
+    (nivelElectiva.has(m.id) ? g.electivas : g.obligatorias).push(m);
+    porNivel.set(nivel, g);
+  }
+  const grupos = [...porNivel].sort(([a], [b]) => a - b);
+  // Las electivas de un nivel arrancan desplegadas mientras falten horas en
+  // ese nivel (o si ya elegiste alguna); el alumno las puede plegar/desplegar.
+  const [abiertas, setAbiertas] = useState<Record<number, boolean>>({});
+  const bloqueCompleto = (nivel: number) =>
+    careerData.ALL.some(m => m.isElectivePlaceholder && m.level === nivel && materias[m.id] === 'aprobada');
+  const abierto = (nivel: number) =>
+    abiertas[nivel] ?? (!bloqueCompleto(nivel) || (porNivel.get(nivel)?.electivas.some(m => m.id in borrador.elecciones) ?? false));
+
+  const fila = (m: Materia) => {
+    const incluida = m.id in borrador.elecciones;
+    const comisiones = (m.comisiones ?? []).filter(c => compatible(c.duration, borrador.cuatri));
+    return (
+      <li key={m.id} className={`cuatri-materia${incluida ? ' incluida' : ''}`}>
+        <button type="button" role="checkbox" aria-checked={incluida} className="cuatri-check" onClick={() => alternar(m)}>
+          <span className="cuatri-caja" aria-hidden="true">{incluida ? '✓' : ''}</span>
+          <span className="cuatri-nombre">{nombreLimpio(m.name)}</span>
+          <DuracionTag duration={m.duration} />
+          {materias[m.id] === 'cursando' && <span className="md-tenue">cursando</span>}
+        </button>
+        {incluida && (
+          m.comisiones?.length ? (
+            comisiones.length ? (
+              <Select
+                ariaLabel={`Comisión de ${nombreLimpio(m.name)}`}
+                placeholder="Elegí comisión"
+                value={borrador.elecciones[m.id]}
+                onChange={c => actualizar({ ...borrador, elecciones: { ...borrador.elecciones, [m.id]: c } })}
+                options={comisiones.map(c => ({ value: c.id, label: `${c.id} · ${c.dias.map(d => `${d.nombre.slice(0, 3)} ${d.inicio}`).join(', ')}` }))}
+              />
+            ) : <span className="vacio-sub">Sin comisiones este cuatrimestre</span>
+          ) : (
+            <Link href={`/materia/${m.id}`} className="ui-link cuatri-cargar">
+              {detalles[m.id]?.horariosCustom?.length ? 'Editar horario' : 'Cargar horario'}
+            </Link>
+          )
+        )}
+      </li>
+    );
   };
 
   const elegidas = careerData.ALL.filter(m => m.id in borrador.elecciones);
@@ -106,36 +157,22 @@ export default function Cuatrimestre() {
             <div className="vacio"><p>No hay materias disponibles: revisá tu plan.</p><Link href="/plan" className="ui-link">Ir al plan</Link></div>
           ) : (
             <ul>
-              {candidatas.map(m => {
-                const incluida = m.id in borrador.elecciones;
-                const comisiones = (m.comisiones ?? []).filter(c => compatible(c.duration, borrador.cuatri));
-                return (
-                  <li key={m.id} className={`cuatri-materia${incluida ? ' incluida' : ''}`}>
-                    <button type="button" role="checkbox" aria-checked={incluida} className="cuatri-check" onClick={() => alternar(m)}>
-                      <span className="cuatri-caja" aria-hidden="true">{incluida ? '✓' : ''}</span>
-                      <span className="cuatri-nombre">{nombreLimpio(m.name)}</span>
-                      {materias[m.id] === 'cursando' && <span className="md-tenue">cursando</span>}
-                    </button>
-                    {incluida && (
-                      m.comisiones?.length ? (
-                        comisiones.length ? (
-                          <Select
-                            ariaLabel={`Comisión de ${nombreLimpio(m.name)}`}
-                            placeholder="Elegí comisión"
-                            value={borrador.elecciones[m.id]}
-                            onChange={c => actualizar({ ...borrador, elecciones: { ...borrador.elecciones, [m.id]: c } })}
-                            options={comisiones.map(c => ({ value: c.id, label: `${c.id} · ${c.dias.map(d => `${d.nombre.slice(0, 3)} ${d.inicio}`).join(', ')}` }))}
-                          />
-                        ) : <span className="vacio-sub">Sin comisiones este cuatrimestre</span>
-                      ) : (
-                        <Link href={`/materia/${m.id}`} className="ui-link cuatri-cargar">
-                          {detalles[m.id]?.horariosCustom?.length ? 'Editar horario' : 'Cargar horario'}
-                        </Link>
-                      )
-                    )}
-                  </li>
-                );
-              })}
+              {grupos.map(([nivel, { obligatorias, electivas }]) => (
+                <Fragment key={nivel}>
+                  {obligatorias.length > 0 && <li className="cuatri-nivel etiqueta">{nivel ? `${nivel}° nivel` : 'Ingreso'}</li>}
+                  {obligatorias.map(fila)}
+                  {electivas.length > 0 && (
+                    <li className="cuatri-nivel cuatri-nivel-electivas">
+                      <button type="button" aria-expanded={abierto(nivel)} onClick={() => setAbiertas(a => ({ ...a, [nivel]: !abierto(nivel) }))}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                        Electivas{nivel ? ` de ${nivel}° nivel` : ''}
+                        {bloqueCompleto(nivel) && <span className="md-tenue">· completas</span>}
+                      </button>
+                    </li>
+                  )}
+                  {abierto(nivel) && electivas.map(fila)}
+                </Fragment>
+              ))}
             </ul>
           )}
         </section>

@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import IconoCerrar from '../ui/IconoCerrar';
 
-// Panel que se abre encima de la vista actual. Desde una ruta interceptada,
+// Modal centrado que se abre encima de la vista actual; su alto lo da el
+// contenido (si no entra, scrollea el fondo, sin barra visible). Desde una ruta interceptada,
 // cerrar = volver atrás, así la vista de fondo queda donde estaba; si no es
 // una ruta, se pasa onCerrar.
 export default function PanelLateral({ children, ariaLabel, onCerrar }: { children: React.ReactNode; ariaLabel: string; onCerrar?: () => void }) {
@@ -40,11 +42,11 @@ export default function PanelLateral({ children, ariaLabel, onCerrar }: { childr
         aria-modal="true"
         aria-label={ariaLabel}
         tabIndex={-1}
-        initial={{ x: 40, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
+        initial={{ y: 12, scale: 0.98, opacity: 0 }}
+        animate={{ y: 0, scale: 1, opacity: 1 }}
         transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
       >
-        <button type="button" className="ui-icon-btn panel-lateral-cerrar" aria-label="Cerrar" onClick={cerrar}>✕</button>
+        <button type="button" className="ui-icon-btn panel-lateral-cerrar" aria-label="Cerrar" onClick={cerrar}><IconoCerrar /></button>
         {children}
       </motion.div>
     </motion.div>

@@ -283,17 +283,17 @@ export default function PlanDeEstudios() {
           <div style={{ marginTop: '6px', marginBottom: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {duracionesUnicas.sort().map(dur => {
               let label = 'Anual';
-              let pillBg = 'color-mix(in srgb, var(--cursando) 85%, transparent)';
+              let pillBg = 'var(--cuatri-a)';
               let pillColor = '#ffffff';
 
               const usaCuatrimestres = careerData.careerInfo.id.includes('psicologia') || careerData.careerInfo.id.includes('sonido');
 
               if (dur === '1') {
                 label = (isUnlp && !usaCuatrimestres) ? '1S' : '1C';
-                pillBg = 'rgba(34, 197, 94, 0.85)';
+                pillBg = 'var(--cuatri-1)';
               } else if (dur === '2') {
                 label = (isUnlp && !usaCuatrimestres) ? '2S' : '2C';
-                pillBg = 'rgba(244, 63, 94, 0.85)';
+                pillBg = 'var(--cuatri-2)';
               } else if (dur === 'Ingreso') {
                 label = 'Ingreso';
                 pillBg = 'rgba(168, 85, 247, 0.85)';

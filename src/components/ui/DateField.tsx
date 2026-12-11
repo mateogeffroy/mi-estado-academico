@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useDismiss } from './useDismiss';
 import { fechaISO, parseFechaLocal } from '../../domain/services/agenda';
+import { IconoAnterior, IconoSiguiente } from './IconoCerrar';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS_CORTOS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -56,9 +57,9 @@ export default function DateField({ value, onChange, ariaLabel, min }: DateField
       {abierto && (
         <div className="ui-popover ui-calendario" role="dialog" aria-label={ariaLabel}>
           <div className="ui-cal-head">
-            <button type="button" className="ui-icon-btn" aria-label="Mes anterior" onClick={() => cambiarMes(-1)}>‹</button>
+            <button type="button" className="ui-icon-btn" aria-label="Mes anterior" onClick={() => cambiarMes(-1)}><IconoAnterior /></button>
             <span className="ui-cal-mes">{MESES[mes.m]} <span className="num">{mes.y}</span></span>
-            <button type="button" className="ui-icon-btn" aria-label="Mes siguiente" onClick={() => cambiarMes(1)}>›</button>
+            <button type="button" className="ui-icon-btn" aria-label="Mes siguiente" onClick={() => cambiarMes(1)}><IconoSiguiente /></button>
           </div>
           <div className="ui-cal-grid">
             {DIAS_CORTOS.map((d, i) => <span key={i} className="ui-cal-dow">{d}</span>)}

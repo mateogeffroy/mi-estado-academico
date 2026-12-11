@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Modal from './Modal';
 import GradePicker from './ui/GradePicker';
+import IconoCerrar from './ui/IconoCerrar';
 
 interface GradeModalProps {
   isOpen: boolean;
@@ -59,7 +60,7 @@ export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, ini
           onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-strong)'}
           onMouseOut={(e) => e.currentTarget.style.color = 'var(--muted)'}
         >
-          ✕
+          <IconoCerrar />
         </button>
 
         <h3 style={{ color: 'var(--text-strong)', fontSize: '1.3rem', margin: '0 0 10px 0', paddingRight: '20px' }}>

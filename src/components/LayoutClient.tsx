@@ -15,6 +15,7 @@ import BottomTabs from './shell/BottomTabs';
 import Buscador, { useAtajoBuscar } from './shell/Buscador';
 import PantallaCarga from './shell/PantallaCarga';
 import { usePlan } from '../context/PlanContext';
+import IconoCerrar from './ui/IconoCerrar';
 
 const esRutaPublica = (path: string) =>
   path === '/login' ||
@@ -224,7 +225,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
       {errorGuardado && (
         <div className="aviso-error" role="alert">
           <span>No se pudo guardar el último cambio: {errorGuardado}</span>
-          <button type="button" className="ui-icon-btn" aria-label="Cerrar aviso" onClick={limpiarError}>✕</button>
+          <button type="button" className="ui-icon-btn" aria-label="Cerrar aviso" onClick={limpiarError}><IconoCerrar /></button>
         </div>
       )}
       <UpdateModal
@@ -263,7 +264,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
               onClick={() => { setIsFeedbackModalOpen(false); setFeedbackStatus('idle'); }}
               style={{ position: 'absolute', top: '20px', right: '20px', background: 'transparent', border: 'none', color: 'var(--muted)', fontSize: '1.2rem', cursor: 'pointer', padding: '4px' }}
             >
-              ✕
+              <IconoCerrar />
             </button>
 
             <div>

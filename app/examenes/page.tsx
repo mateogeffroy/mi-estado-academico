@@ -10,6 +10,7 @@ import AsignarFinal from '../../src/components/examenes/AsignarFinal';
 import FormEvento from '../../src/components/examenes/FormEvento';
 import PanelLateral from '../../src/components/materia/PanelLateral';
 import ProLock from '../../src/components/pro/ProLock';
+import { IconoMas } from '../../src/components/ui/IconoCerrar';
 
 function agruparPorSemana(examenes: ExamenProximo[], hoy: Date) {
   const finDeSemana = 7 - ((hoy.getDay() + 6) % 7) - 1; // días hasta el domingo
@@ -42,7 +43,7 @@ export default function Examenes() {
             {examenes.length ? <>Próximo en <span className="num">{examenes[0].dias === 0 ? 'hoy' : `${examenes[0].dias} días`}</span>: {examenes[0].materia}</> : 'Sin exámenes por delante'}
           </p>
         </div>
-        <button type="button" className="boton" onClick={() => setAgregando(true)}>+ Agregar examen</button>
+        <button type="button" className="boton" onClick={() => setAgregando(true)}><IconoMas /> Agregar examen</button>
       </header>
 
       {agregando && (
