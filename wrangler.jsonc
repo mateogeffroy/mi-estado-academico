@@ -1,9 +1,10 @@
 // Cloudflare Workers vía OpenNext, desplegado por Workers Builds (Git
 // integration del dashboard, sin GitHub Actions):
 //   - main     -> producción (`npx wrangler deploy`)
-//   - develop  -> versión de preview del mismo Worker (`npx wrangler versions upload`)
-//                 en develop-mi-estado-academico.<subdominio>.workers.dev
-// Todas las versiones comparten variables, secrets y la base de Supabase.
+//   - develop  -> Worker aparte, mi-estado-academico-develop (`npx wrangler deploy --env develop`)
+//                 en develop.miestadoacademico.com.ar
+// Cada Worker tiene sus propias variables y secrets; los dos usan la base de
+// Supabase de producción.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mi-estado-academico",
@@ -20,5 +21,13 @@
   "routes": [
     { "pattern": "miestadoacademico.com.ar", "custom_domain": true },
     { "pattern": "www.miestadoacademico.com.ar", "custom_domain": true }
-  ]
+  ],
+  "env": {
+    "develop": {
+      "name": "mi-estado-academico-develop",
+      "routes": [
+        { "pattern": "develop.miestadoacademico.com.ar", "custom_domain": true }
+      ]
+    }
+  }
 }
