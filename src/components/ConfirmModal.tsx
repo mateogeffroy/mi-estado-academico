@@ -33,80 +33,19 @@ export default function ConfirmModal({
   if (!isOpen) return null;
 
   return (
-    <div
-      role="presentation"
-      onClick={onCancel}
-      style={{
-        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        backdropFilter: 'blur(5px)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        zIndex: 10000,
-        padding: '20px',
-        animation: 'fadeIn 0.2s ease-out'
-      }}
-    >
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-modal-title"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          background: 'var(--panel)',
-          border: '1px solid var(--border)',
-          borderRadius: '24px',
-          padding: '30px',
-          maxWidth: '450px',
-          width: '100%',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-          textAlign: 'center'
-        }}
-      >
-
-        {/* --- ÍCONOS SVG MINIMALISTAS --- */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
-          {isDanger ? (
-            <svg width="64" height="64" viewBox="0 0 24 24" fill="rgba(234, 179, 8, 0.1)" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-              <line x1="12" y1="9" x2="12" y2="13" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-          ) : (
-            <svg width="64" height="64" viewBox="0 0 24 24" fill="rgba(59, 130, 246, 0.1)" stroke="var(--cursando)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-          )}
+    <div role="presentation" className="confirm-overlay panel-lateral-fondo" onClick={onCancel}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" className="panel-lateral confirmar" onClick={e => e.stopPropagation()}>
+        <span className={`confirmar-icono${isDanger ? ' peligro' : ''}`} aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            {isDanger ? <><path d="M12 9v4M12 17h.01" /><path d="m10.3 3.9-8.2 14.2A2 2 0 0 0 3.8 21h16.4a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z" /></> : <><circle cx="12" cy="12" r="9" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></>}
+          </svg>
+        </span>
+        <h2 id="confirm-modal-title" className="md-titulo">{title}</h2>
+        <div className="pantalla-sub">{message}</div>
+        <div className="md-acciones">
+          <button type="button" className="boton secundario" onClick={onCancel}>{cancelText}</button>
+          <button type="button" ref={confirmBtnRef} className={`boton${isDanger ? ' peligro' : ''}`} onClick={onConfirm}>{confirmText}</button>
         </div>
-
-        <h3 id="confirm-modal-title" style={{ color: 'var(--text-strong)', fontSize: '1.4rem', margin: '0 0 15px 0' }}>
-          {title}
-        </h3>
-
-        <div style={{ color: 'var(--muted)', fontSize: '1rem', lineHeight: '1.5', marginBottom: '30px' }}>
-          {message}
-        </div>
-
-        <div style={{ display: 'flex', gap: '15px' }}>
-          <button
-            onClick={onCancel}
-            className="btn-ghost"
-            style={{ flex: 1, padding: '12px', borderRadius: '12px' }}
-          >
-            {cancelText}
-          </button>
-
-          <button
-            ref={confirmBtnRef}
-            onClick={onConfirm}
-            className={isDanger ? "btn-danger" : "btn-primary"}
-            style={{ flex: 1, padding: '12px', borderRadius: '12px' }}
-          >
-            {confirmText}
-          </button>
-        </div>
-
       </div>
     </div>
   );

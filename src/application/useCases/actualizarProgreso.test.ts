@@ -128,6 +128,7 @@ describe('reiniciarProgreso', () => {
       obtenerEventosDeUsuario: vi.fn(async () => []),
       crearEvento: vi.fn(),
       borrarEvento: vi.fn(),
+      actualizarEvento: vi.fn(),
       borrarTodo: vi.fn(async () => {}),
       borrarPorPrefijo: vi.fn(async () => ({ error: null })),
     };

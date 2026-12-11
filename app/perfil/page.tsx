@@ -8,48 +8,21 @@ import { authPort } from '../../src/infrastructure/repositorios';
 import GradeModal from '../../src/components/GradeModal';
 import ConfirmModal from '../../src/components/ConfirmModal';
 import Card from '../../src/components/Card';
-import PerfilBuscableCard from '../../src/components/PerfilBuscableCard';
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-
-const UNIVERSIDADES = [
-  { id: 'utn', name: 'UTN (FRLP)' },
-  { id: 'unlp', name: 'UNLP' }
-];
-
-const CARRERAS_POR_UNI: Record<string, { id: string, name: string }[]> = {
-  'utn': [
-    { id: 'utn-sistemas-2023', name: 'Ingeniería en Sistemas de Información (Plan 2023)' },
-    { id: 'utn-civil-2023', name: 'Ingeniería Civil (Plan 2023)' },
-    { id: 'utn-industrial-2008', name: 'Ingeniería Industrial (Plan 2008)' },
-    { id: 'utn-mecanica-2023', name: 'Ingeniería Mecánica (Plan 2023)' },
-    { id: 'utn-quimica-2008', name: 'Ingeniería Química (Plan 2008)' },
-    { id: 'utn-electrica-2023', name: 'Ingeniería Eléctrica (Plan 2023)' },
-  ],
-  'unlp': [
-    { id: 'unlp-apu-2021', name: 'Analista Programador Universitario (Plan 2021)' },
-    { id: 'unlp-sistemas-2021', name: 'Licenciatura en Sistemas (Plan 2021)' },
-    { id: 'unlp-informatica-2021', name: 'Licenciatura en Informática (Plan 2021)' },
-    { id: 'unlp-psicologia-2012', name: 'Licenciatura y Profesorado en Psicología (Plan 2012)' },
-    { id: 'unlp-computacion-2024', name: 'Ingeniería en Computación (Plan 2024)' },
-    { id: 'unlp-sonido-2023', name: 'Tecnicatura Universitaria en Sonido y Grabación (Plan 2019)' },
-  ]
-};
-
-// Función helper para buscar el nombre de la carrera
-const getNombreCarrera = (id: string) => {
-  for (const uni of Object.values(CARRERAS_POR_UNI)) {
-    const found = uni.find(c => c.id === id);
-    if (found) return found.name;
-  }
-  return id;
-};
+import Select from '../../src/components/ui/Select';
+import PanelLateral from '../../src/components/materia/PanelLateral';
+import { IconoMas } from '../../src/components/ui/IconoCerrar';
+import { proyectarEgreso } from '../../src/domain/services/proyeccion';
+import { CARRERAS_POR_UNI, UNIVERSIDADES, nombreCarrera } from '../../src/lib/data/carreras';
 
 export default function PerfilPage() {
   const router = useRouter();
   // Traemos las nuevas funciones del Contexto Multi-Carrera
   const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera } = usePlan();
   const { ALL } = careerData;
+  const restantes = Math.max(stats.totalMaterias - stats.aprobadas, 0);
+  const egreso = restantes > 0 ? proyectarEgreso(restantes, stats.cursando, new Date()) : null;
 
   const [isMounted, setIsMounted] = useState(false);
   const [chartWidth, setChartWidth] = useState(0);
@@ -110,6 +83,8 @@ export default function PerfilPage() {
     return () => resizeObserver.disconnect();
   }, [isMounted, historialTab]);
 
+  const [errorPerfil, setErrorPerfil] = useState<string | null>(null);
+
   const handleSaveName = async () => {
     if (!tempNombre.trim()) return;
     await authPort.actualizarNombre(tempNombre);
@@ -119,10 +94,11 @@ export default function PerfilPage() {
 
   // Lógica: Inscribirse a una carrera (sin borrar nada)
   const handleInscribirse = async () => {
-    if (todasLasCarreras.includes(nuevaCarreraId)) {
-      alert("Ya estás inscripto en esta carrera.");
+    if (!nuevaCarreraId || todasLasCarreras.includes(nuevaCarreraId)) {
+      setErrorPerfil('Ya estás inscripto en esta carrera.');
       return;
     }
+    setErrorPerfil(null);
     await agregarCarrera(nuevaCarreraId);
     setIsAddingMode(false);
   };
@@ -138,7 +114,7 @@ export default function PerfilPage() {
       await borrarCarrera(idToBorrar);
     } catch (error) {
       console.error('Error en el borrado de la carrera:', error);
-      alert('No pudimos completar el borrado de la carrera. Probá de nuevo en un momento.');
+      setErrorPerfil('No pudimos completar el borrado de la carrera. Probá de nuevo en un momento.');
     }
   };
 
@@ -174,7 +150,7 @@ export default function PerfilPage() {
         <div style={{ background: 'var(--panel)', border: '1px solid var(--border)', padding: '12px', borderRadius: '12px', boxShadow: '0 10px 20px rgba(0,0,0,0.15)' }}>
           <p style={{ color: 'var(--text-strong)', fontWeight: 'bold', margin: '0 0 8px 0', fontSize: '0.9rem' }}>{payload[0].payload.nombreCompleto}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ color: '#3b82f6', fontSize: '0.85rem', fontWeight: 'bold' }}>Promedio acumulado: {payload[0].value}</span>
+            <span style={{ color: 'var(--estado-cursando)', fontSize: '0.85rem', fontWeight: 'bold' }}>Promedio acumulado: {payload[0].value}</span>
             <span style={{ color: 'var(--success)', fontSize: '0.85rem' }}>Nota de la materia: {payload[1].value}</span>
           </div>
         </div>
@@ -204,41 +180,74 @@ export default function PerfilPage() {
         .historial-tab.active { border-color: var(--cursando); color: var(--cursando); background: color-mix(in srgb, var(--cursando) 10%, transparent); }
       `}</style>
 
-      <main style={{ paddingBottom: '80px', display: 'flex', flexDirection: 'column', gap: '40px', minHeight: '100vh', paddingTop: '40px' }}>
+      <main className="pantalla">
         
-        <div style={{ position: 'relative', width: '100%', maxWidth: '1000px', margin: '0 auto', padding: '0 20px', display: 'flex', flexDirection: 'column', gap: '30px' }}>
-          
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px' }}>
-            <div>
-              <div style={{ color: 'var(--muted)', fontSize: '0.85rem', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>Mi Perfil</div>
-              
-              {isEditingName ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <input type="text" value={tempNombre} onChange={(e) => setTempNombre(e.target.value)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--cursando)', color: 'var(--text-strong)', padding: '8px 12px', borderRadius: '8px', fontSize: '1.5rem', fontWeight: 'bold', outline: 'none' }} autoFocus />
-                  <button onClick={handleSaveName} className="btn-primary" style={{ padding: '8px 16px' }}>Guardar</button>
-                  <button onClick={() => { setIsEditingName(false); setTempNombre(nombre); }} className="btn-secondary" style={{ padding: '8px 16px' }}>Cancelar</button>
-                </div>
-              ) : (
-                <h1 style={{ color: 'var(--text-strong)', margin: 0, fontSize: 'clamp(2rem, 5vw, 2.5rem)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '15px' }}>
-                  {nombre}
-                  <button onClick={() => setIsEditingName(true)} style={{ background: 'var(--glass-bg)', border: '1px solid var(--border)', color: 'var(--muted)', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'all 0.2s', padding: 0 }} onMouseOver={e => { e.currentTarget.style.color = 'var(--text-strong)'; e.currentTarget.style.borderColor = 'var(--text-strong)' }} onMouseOut={e => { e.currentTarget.style.color = 'var(--muted)'; e.currentTarget.style.borderColor = 'var(--border)' }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                  </button>
-                </h1>
-              )}
-            </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {errorPerfil && <p role="alert" className="ui-error">{errorPerfil}</p>}
 
-            <Link href="/" style={{ textDecoration: 'none' }}>
-              <button className="btn-secondary">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                Volver al Inicio
+          <header className="perfil-cabecera">
+            <h1 className="logo">Mi <span>perfil</span></h1>
+            <p className="perfil-nombre">
+              {nombre}
+              <button type="button" className="perfil-editar" aria-label="Editar nombre" onClick={() => { setTempNombre(nombre); setIsEditingName(true); }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
               </button>
-            </Link>
-          </div>
+            </p>
+          </header>
+
+          {isEditingName && (
+            <PanelLateral ariaLabel="Editar nombre" onCerrar={() => setIsEditingName(false)}>
+              <form className="md" onSubmit={e => { e.preventDefault(); handleSaveName(); }}>
+                <h2 className="md-titulo">Editar nombre</h2>
+                <label className="campo">
+                  <span className="etiqueta">Nombre</span>
+                  <input className="ui-field" value={tempNombre} onChange={e => setTempNombre(e.target.value)} autoFocus />
+                </label>
+                <div className="md-acciones">
+                  <button type="button" className="boton secundario" onClick={() => setIsEditingName(false)}>Cancelar</button>
+                  <button type="submit" className="boton" disabled={!tempNombre.trim()}>Guardar</button>
+                </div>
+              </form>
+            </PanelLateral>
+          )}
+
+          <section className="panel perfil-resumen" aria-label="Resumen de tu carrera">
+            <div className="perfil-stats">
+              <div><span className="perfil-stat-val num">{stats.aprobadas}</span><span className="etiqueta">Aprobadas</span></div>
+              <div><span className="perfil-stat-val num">{stats.cursadas}</span><span className="etiqueta">Cursadas</span></div>
+              <div><span className="perfil-stat-val num">{stats.cursando}</span><span className="etiqueta">Cursando</span></div>
+              <div><span className="perfil-stat-val num">{stats.porcentaje}%</span><span className="etiqueta">Avance</span></div>
+              <div><span className="perfil-stat-val num">{stats.promedio || '—'}</span><span className="etiqueta">Promedio</span></div>
+            </div>
+            <p className="perfil-proyeccion">
+              {egreso
+                ? <>Si mantenés este ritmo (<span className="num">{stats.cursando}</span> por cuatrimestre), te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</>
+                : restantes === 0 ? '¡Ya aprobaste todas las materias del plan!' : <>Elegí qué cursar en <Link href="/cuatrimestre" className="ui-link">Cuatrimestre</Link> para ver cuándo te recibís.</>}
+            </p>
+          </section>
+
+          {isAddingMode && (
+            <PanelLateral ariaLabel="Agregar carrera" onCerrar={() => setIsAddingMode(false)}>
+              <div className="md">
+                <h2 className="md-titulo">Agregar carrera</h2>
+                <div className="campo">
+                  <span className="etiqueta">Universidad</span>
+                  <Select ariaLabel="Universidad" value={universidad} onChange={setUniversidad} options={UNIVERSIDADES.map(uni => ({ value: uni.id, label: uni.name }))} />
+                </div>
+                <div className="campo">
+                  <span className="etiqueta">Carrera</span>
+                  <Select ariaLabel="Carrera" value={nuevaCarreraId || null} onChange={setNuevaCarreraId} placeholder="Elegí una carrera" options={(CARRERAS_POR_UNI[universidad] ?? []).map(c => ({ value: c.id, label: todasLasCarreras.includes(c.id) ? `${c.name} (ya inscripto)` : c.name, disabled: todasLasCarreras.includes(c.id) }))} />
+                </div>
+                <div className="md-acciones">
+                  <button type="button" className="boton secundario" onClick={() => setIsAddingMode(false)}>Cancelar</button>
+                  <button type="button" className="boton" onClick={handleInscribirse} disabled={todasLasCarreras.includes(nuevaCarreraId)}>Confirmar inscripción</button>
+                </div>
+              </div>
+            </PanelLateral>
+          )}
+
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
-
-            <PerfilBuscableCard careerId={careerId} />
 
             <Card style={{ width: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '20px' }}>
@@ -247,11 +256,9 @@ export default function PerfilPage() {
                   Mis Carreras
                 </h3>
                 
-                {!isAddingMode && (
-                  <button onClick={() => setIsAddingMode(true)} className="btn-secondary" style={{ padding: '6px 12px', fontSize: '0.85rem' }}>
-                    + Agregar carrera
-                  </button>
-                )}
+                <button type="button" onClick={() => setIsAddingMode(true)} className="boton secundario">
+                  <IconoMas /> Agregar carrera
+                </button>
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -259,7 +266,7 @@ export default function PerfilPage() {
                   <div key={id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: id === careerId ? 'var(--glass-bg)' : 'transparent', border: `1px solid ${id === careerId ? 'var(--cursando)' : 'var(--border)'}`, borderRadius: '12px', transition: 'all 0.2s' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <span style={{ color: 'var(--text-strong)', fontWeight: 'bold', fontSize: '0.95rem' }}>
-                        {getNombreCarrera(id)}
+                        {nombreCarrera(id)}
                       </span>
                       {id === careerId && <span style={{ color: 'var(--cursando)', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase' }}>Plan Activo</span>}
                     </div>
@@ -276,8 +283,7 @@ export default function PerfilPage() {
                         <button
                           onClick={() => setCarreraABorrar(id)}
                           style={{ background: 'var(--danger-soft)', border: '1px solid var(--danger-border)', color: 'var(--danger)', padding: '6px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                          title="Desanotarse"
-                          aria-label={`Desanotarse de ${getNombreCarrera(id)}`}
+                          aria-label={`Desanotarse de ${nombreCarrera(id)}`}
                           onMouseOver={e => { e.currentTarget.style.background = 'var(--danger)'; e.currentTarget.style.color = '#fff'; }}
                           onMouseOut={e => { e.currentTarget.style.background = 'var(--danger-soft)'; e.currentTarget.style.color = 'var(--danger)'; }}
                         >
@@ -288,23 +294,6 @@ export default function PerfilPage() {
                   </div>
                 ))}
 
-                {isAddingMode && (
-                  <div style={{ marginTop: '10px', padding: '16px', background: 'var(--glass-bg)', border: '1px dashed var(--border)', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '15px', animation: 'fadeIn 0.3s ease' }}>
-                    <div style={{ fontWeight: 'bold', color: 'var(--text-strong)' }}>Inscribirse a un nuevo plan</div>
-                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                      <select value={universidad} onChange={(e) => setUniversidad(e.target.value)} style={{ flex: 1, minWidth: '150px', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-strong)', outline: 'none' }}>
-                        {UNIVERSIDADES.map(uni => <option key={uni.id} value={uni.id}>{uni.name}</option>)}
-                      </select>
-                      <select value={nuevaCarreraId} onChange={(e) => setNuevaCarreraId(e.target.value)} style={{ flex: 2, minWidth: '250px', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-strong)', outline: 'none' }}>
-                        {CARRERAS_POR_UNI[universidad]?.map(c => <option key={c.id} value={c.id} disabled={todasLasCarreras.includes(c.id)}>{c.name} {todasLasCarreras.includes(c.id) ? '(Ya inscripto)' : ''}</option>)}
-                      </select>
-                    </div>
-                    <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                      <button onClick={() => setIsAddingMode(false)} style={{ background: 'transparent', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontWeight: 'bold' }}>Cancelar</button>
-                      <button onClick={handleInscribirse} className="btn-primary" disabled={todasLasCarreras.includes(nuevaCarreraId)}>Confirmar inscripción</button>
-                    </div>
-                  </div>
-                )}
               </div>
             </Card>
 
@@ -380,7 +369,7 @@ export default function PerfilPage() {
                         <XAxis dataKey="nombreCompleto" stroke="var(--muted)" tick={false} tickLine={false} axisLine={false} tickMargin={10} />
                         <YAxis domain={[1, 10]} ticks={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} stroke="var(--muted)" fontSize={11} tickLine={false} axisLine={false} />
                         <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
-                        <Line type="monotone" dataKey="promedio" name="Promedio Histórico" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: 'var(--panel)' }} activeDot={{ r: 6, strokeWidth: 0 }} />
+                        <Line type="monotone" dataKey="promedio" name="Promedio Histórico" stroke="var(--estado-cursando)" strokeWidth={3} dot={{ r: 4, fill: 'var(--estado-cursando)', strokeWidth: 2, stroke: 'var(--panel)' }} activeDot={{ r: 6, strokeWidth: 0 }} />
                         <Line type="monotone" dataKey="nota" name="Nota de la Materia" stroke="var(--success)" strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3, fill: 'var(--success)', strokeWidth: 0 }} activeDot={{ r: 5, fill: 'var(--success)', strokeWidth: 0 }} />
                       </LineChart>
                     ) : (
@@ -414,7 +403,7 @@ export default function PerfilPage() {
         <ConfirmModal
           isOpen={carreraABorrar !== null}
           title="Desanotarse de la carrera"
-          message={carreraABorrar ? `¿Seguro que querés desanotarte de ${getNombreCarrera(carreraABorrar)}? Esto borrará tus datos exclusivos de esta carrera.` : ''}
+          message={carreraABorrar ? `¿Seguro que querés desanotarte de ${nombreCarrera(carreraABorrar)}? Esto borrará tus datos exclusivos de esta carrera.` : ''}
           confirmText="Sí, desanotarme"
           isDanger
           onConfirm={confirmarEliminarCarrera}

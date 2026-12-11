@@ -1,30 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { usePlan } from '../../src/context/PlanContext';
 import { AccionMateria } from '../../src/application/useCases/actualizarProgreso';
 import { Materia } from '../../src/domain/entities/Materia';
 import { EstadoMateria } from '../../src/domain/entities/Progreso';
 import ConfirmModal from '../../src/components/ConfirmModal';
-import SimuladorModal from '../../src/components/SimuladorModal';
+import SimuladorDestrabe from '../../src/components/plan/SimuladorDestrabe';
+import PanelLateral from '../../src/components/materia/PanelLateral';
 import MateriaDetailModal from '../../src/components/MateriaDetailModal';
 import GradeModal from '../../src/components/GradeModal';
-
-const NOMBRES_CARRERAS: Record<string, string> = {
-  'utn-sistemas-2023': 'Ingeniería en Sistemas',
-  'utn-civil-2023': 'Ingeniería Civil',
-  'utn-industrial-2008': 'Ingeniería Industrial',
-  'utn-mecanica-2023': 'Ingeniería Mecánica',
-  'utn-quimica-2008': 'Ingeniería Química',
-  'utn-electrica-2023': 'Ingeniería Eléctrica',
-  'unlp-apu-2021': 'APU (UNLP)',
-  'unlp-sistemas-2021': 'Lic. en Sistemas (UNLP)',
-  'unlp-informatica-2021': 'Lic. en Informática (UNLP)',
-  'unlp-psicologia-2012': 'Psicología (UNLP)',
-  'unlp-computacion-2024': 'Ing. en Computación (UNLP)',
-  'unlp-sonido-2023': 'Tec. en Sonido (UNLP)',
-};
+import Select from '../../src/components/ui/Select';
+import { NOMBRES_CARRERAS } from '../../src/lib/data/registry';
 
 type ActiveLevel = number | 'todos';
 const TAB_STORAGE_KEY = 'plan_ultima_tab';
@@ -53,6 +41,7 @@ export default function PlanDeEstudios() {
   const [blockedShake, setBlockedShake] = useState<string | null>(null);
 
   const [isSimuladorOpen, setIsSimuladorOpen] = useState(false);
+  const cerrarSimulador = useCallback(() => setIsSimuladorOpen(false), []);
 
   // Navegación por año: sólo se muestra un año a la vez (o "Todos" para el
   // plan completo, como antes). null = sin selección manual, se usa el año
@@ -294,17 +283,17 @@ export default function PlanDeEstudios() {
           <div style={{ marginTop: '6px', marginBottom: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {duracionesUnicas.sort().map(dur => {
               let label = 'Anual';
-              let pillBg = 'rgba(59, 130, 246, 0.85)';
+              let pillBg = 'var(--cuatri-a)';
               let pillColor = '#ffffff';
 
               const usaCuatrimestres = careerData.careerInfo.id.includes('psicologia') || careerData.careerInfo.id.includes('sonido');
 
               if (dur === '1') {
                 label = (isUnlp && !usaCuatrimestres) ? '1S' : '1C';
-                pillBg = 'rgba(34, 197, 94, 0.85)';
+                pillBg = 'var(--cuatri-1)';
               } else if (dur === '2') {
                 label = (isUnlp && !usaCuatrimestres) ? '2S' : '2C';
-                pillBg = 'rgba(244, 63, 94, 0.85)';
+                pillBg = 'var(--cuatri-2)';
               } else if (dur === 'Ingreso') {
                 label = 'Ingreso';
                 pillBg = 'rgba(168, 85, 247, 0.85)';
@@ -320,7 +309,6 @@ export default function PlanDeEstudios() {
                   borderRadius: '20px', fontSize: '0.75rem', fontWeight: '800',
                   letterSpacing: '0.3px', pointerEvents: 'none',
                   border: isCardColored ? '1px solid rgba(255,255,255,0.1)' : 'none',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                   fontFamily: 'system-ui, -apple-system, sans-serif',
                   fontVariantNumeric: 'tabular-nums lining-nums',
                 }}>
@@ -338,7 +326,6 @@ export default function PlanDeEstudios() {
                 borderRadius: '20px', fontSize: '0.75rem', fontWeight: '800',
                 letterSpacing: '0.3px', pointerEvents: 'none',
                 border: isCardColored ? '1px solid rgba(255,255,255,0.1)' : 'none',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                 fontFamily: 'system-ui, -apple-system, sans-serif',
               }}>
                 APU
@@ -354,7 +341,6 @@ export default function PlanDeEstudios() {
                 borderRadius: '20px', fontSize: '0.75rem', fontWeight: '800',
                 letterSpacing: '0.3px', pointerEvents: 'none',
                 border: isCardColored ? '1px solid rgba(255,255,255,0.1)' : 'none',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                 fontFamily: 'system-ui, -apple-system, sans-serif',
               }}>
                 Profesorado
@@ -491,14 +477,14 @@ export default function PlanDeEstudios() {
         .year-tab.completo { border-color: var(--aprobada); color: var(--aprobada); background: color-mix(in srgb, var(--aprobada) 8%, var(--panel)); }
         .year-tab.todos-tab { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
         /* Selección: glow sutil en vez de otro color, para no pisar el color de estado */
-        .year-tab.active { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent), 0 0 14px color-mix(in srgb, currentColor 35%, transparent); }
+        .year-tab.active { box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent); }
 
         .year-panel { animation: fadeIn 0.2s ease-out; }
         .year-panel-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
         .year-panel-title { font-size: 1.2rem; font-weight: 800; margin: 0; }
         .year-chip { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
         .year-chip.complete { background: rgba(34, 197, 94, 0.12); color: var(--aprobada); }
-        .year-chip.active { background: rgba(59, 130, 246, 0.12); color: var(--cursando); }
+        .year-chip.active { background: color-mix(in srgb, var(--cursando) 12%, transparent); color: var(--cursando); }
         .year-chip.locked { background: var(--disabled); color: var(--disabled-text); }
         .year-lock-note { display: flex; align-items: flex-start; gap: 6px; font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
         .year-lock-note svg { flex-shrink: 0; margin-top: 1px; }
@@ -580,7 +566,7 @@ export default function PlanDeEstudios() {
         }
       `}</style>
 
-      <main id="main-content" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <main id="main-content" className="pantalla plan-pantalla">
 
         <div style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '0 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
@@ -588,57 +574,14 @@ export default function PlanDeEstudios() {
             <div className="header-titles" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <h1 className="logo">Plan de <span>estudios</span></h1>
 
-              <button
-                onClick={() => setIsSimuladorOpen(true)}
-                style={{
-                  background: 'rgba(59, 130, 246, 0.1)',
-                  border: '1px solid rgba(59, 130, 246, 0.3)',
-                  color: 'var(--cursando)',
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  fontSize: '0.85rem',
-                  fontWeight: 'bold',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                  whiteSpace: 'nowrap'
-                }}
-                onMouseOver={(e) => { e.currentTarget.style.background = 'var(--cursando)'; e.currentTarget.style.color = '#fff'; }}
-                onMouseOut={(e) => { e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'; e.currentTarget.style.color = 'var(--cursando)'; }}
-                title="Proyectá qué materias destrabás"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg>
-                ¿Qué destrabo?
-              </button>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
             {todasLasCarreras?.length > 1 && (
-              <select
-                value={careerId}
-                onChange={(e) => setCarreraActiva(e.target.value)}
-                className="career-selector"
-                title="Cambiar carrera actual"
-              >
-                {todasLasCarreras.map(id => (
-                  <option key={id} value={id}>{NOMBRES_CARRERAS[id] || id}</option>
-                ))}
-              </select>
+              <Select ariaLabel="Cambiar carrera actual" className="career-selector" value={careerId} onChange={setCarreraActiva} options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))} />
             )}
-
-              <Link href="/" style={{ textDecoration: 'none', flexShrink: 0 }}>
-                <button className="btn-secondary" style={{ whiteSpace: 'nowrap', padding: '8px 12px' }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m12 19-7-7 7-7"/>
-                    <path d="M19 12H5"/>
-                  </svg>
-                  <span className="desktop-only" style={{ display: 'inline' }}>Volver al inicio</span>
-                  <span className="mobile-only" style={{ display: 'inline' }}>Volver</span>
-                </button>
-              </Link>
+              <button type="button" className="boton secundario" onClick={() => setIsSimuladorOpen(true)}>¿Qué destrabo?</button>
             </div>
 
           </div>
@@ -768,12 +711,17 @@ export default function PlanDeEstudios() {
           onCancel={closeModal}
         />
 
-        <SimuladorModal
-          isOpen={isSimuladorOpen}
-          onClose={() => setIsSimuladorOpen(false)}
-          materias={materias}
-          ALL={ALL}
-        />
+        {isSimuladorOpen && (
+          <PanelLateral ariaLabel="¿Qué destrabo?" onCerrar={cerrarSimulador}>
+            <div className="md">
+              <div className="md-cabecera">
+                <h2 className="md-titulo">¿Qué destrabo?</h2>
+                <p className="pantalla-sub">Elegí cómo te iría y mirá qué materias se te habilitan.</p>
+              </div>
+              <SimuladorDestrabe estados={materias} career={careerData} />
+            </div>
+          </PanelLateral>
+        )}
 
         <MateriaDetailModal
           isOpen={selectedSubject !== null}
