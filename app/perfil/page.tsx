@@ -14,42 +14,7 @@ import Select from '../../src/components/ui/Select';
 import PanelLateral from '../../src/components/materia/PanelLateral';
 import { IconoMas } from '../../src/components/ui/IconoCerrar';
 import { proyectarEgreso } from '../../src/domain/services/proyeccion';
-
-const UNIVERSIDADES = [
-  { id: 'utn', name: 'UTN (FRLP)' },
-  { id: 'unlp', name: 'UNLP' }
-];
-
-const CARRERAS_POR_UNI: Record<string, { id: string, name: string }[]> = {
-  'utn': [
-    { id: 'utn-sistemas-2023', name: 'Ingeniería en Sistemas de Información (Plan 2023)' },
-    { id: 'utn-civil-2023', name: 'Ingeniería Civil (Plan 2023)' },
-    { id: 'utn-industrial-2008', name: 'Ingeniería Industrial (Plan 2008)' },
-    { id: 'utn-mecanica-2023', name: 'Ingeniería Mecánica (Plan 2023)' },
-    { id: 'utn-quimica-2008', name: 'Ingeniería Química (Plan 2008)' },
-    { id: 'utn-electrica-2023', name: 'Ingeniería Eléctrica (Plan 2023)' },
-    { id: 'utn-ia-2026', name: 'Licenciatura en Inteligencia Artificial (Plan 2026)' },
-    { id: 'utn-seginf-2026', name: 'Licenciatura en Seguridad Informática (Plan 2026)' },
-    { id: 'utn-cienciadatos-2026', name: 'Licenciatura en Ciencia de Datos (Plan 2026)' },
-  ],
-  'unlp': [
-    { id: 'unlp-apu-2021', name: 'Analista Programador Universitario (Plan 2021)' },
-    { id: 'unlp-sistemas-2021', name: 'Licenciatura en Sistemas (Plan 2021)' },
-    { id: 'unlp-informatica-2021', name: 'Licenciatura en Informática (Plan 2021)' },
-    { id: 'unlp-psicologia-2012', name: 'Licenciatura y Profesorado en Psicología (Plan 2012)' },
-    { id: 'unlp-computacion-2024', name: 'Ingeniería en Computación (Plan 2024)' },
-    { id: 'unlp-sonido-2023', name: 'Tecnicatura Universitaria en Sonido y Grabación (Plan 2019)' },
-  ]
-};
-
-// Función helper para buscar el nombre de la carrera
-const getNombreCarrera = (id: string) => {
-  for (const uni of Object.values(CARRERAS_POR_UNI)) {
-    const found = uni.find(c => c.id === id);
-    if (found) return found.name;
-  }
-  return id;
-};
+import { CARRERAS_POR_UNI, UNIVERSIDADES, nombreCarrera } from '../../src/lib/data/carreras';
 
 export default function PerfilPage() {
   const router = useRouter();
@@ -301,7 +266,7 @@ export default function PerfilPage() {
                   <div key={id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: id === careerId ? 'var(--glass-bg)' : 'transparent', border: `1px solid ${id === careerId ? 'var(--cursando)' : 'var(--border)'}`, borderRadius: '12px', transition: 'all 0.2s' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <span style={{ color: 'var(--text-strong)', fontWeight: 'bold', fontSize: '0.95rem' }}>
-                        {getNombreCarrera(id)}
+                        {nombreCarrera(id)}
                       </span>
                       {id === careerId && <span style={{ color: 'var(--cursando)', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase' }}>Plan Activo</span>}
                     </div>
@@ -318,7 +283,7 @@ export default function PerfilPage() {
                         <button
                           onClick={() => setCarreraABorrar(id)}
                           style={{ background: 'var(--danger-soft)', border: '1px solid var(--danger-border)', color: 'var(--danger)', padding: '6px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                          aria-label={`Desanotarse de ${getNombreCarrera(id)}`}
+                          aria-label={`Desanotarse de ${nombreCarrera(id)}`}
                           onMouseOver={e => { e.currentTarget.style.background = 'var(--danger)'; e.currentTarget.style.color = '#fff'; }}
                           onMouseOut={e => { e.currentTarget.style.background = 'var(--danger-soft)'; e.currentTarget.style.color = 'var(--danger)'; }}
                         >
@@ -438,7 +403,7 @@ export default function PerfilPage() {
         <ConfirmModal
           isOpen={carreraABorrar !== null}
           title="Desanotarse de la carrera"
-          message={carreraABorrar ? `¿Seguro que querés desanotarte de ${getNombreCarrera(carreraABorrar)}? Esto borrará tus datos exclusivos de esta carrera.` : ''}
+          message={carreraABorrar ? `¿Seguro que querés desanotarte de ${nombreCarrera(carreraABorrar)}? Esto borrará tus datos exclusivos de esta carrera.` : ''}
           confirmText="Sí, desanotarme"
           isDanger
           onConfirm={confirmarEliminarCarrera}

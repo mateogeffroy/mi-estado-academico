@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Modal from './Modal';
+import PanelLateral from './materia/PanelLateral';
 import GradePicker from './ui/GradePicker';
-import IconoCerrar from './ui/IconoCerrar';
 
 interface GradeModalProps {
   isOpen: boolean;
@@ -43,82 +42,44 @@ export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, ini
   const textosDificultad = ['Sencilla', 'Fácil', 'Intermedia', 'Difícil', 'Compleja'];
   const valorActual = hoveredStar || dificultad;
 
+  if (!isOpen) return null;
+
   return (
-    <>
-
-      <Modal isOpen={isOpen} onClose={onClose} overlayClassName="grade-modal-overlay" className="grade-modal" ariaLabel={`Cargar nota - ${materiaName}`}>
-        <button
-          onClick={onClose}
-          style={{
-            position: 'absolute', top: '15px', right: '15px',
-            background: 'transparent', border: 'none',
-            color: 'var(--muted)', width: '30px', height: '30px',
-            borderRadius: '50%', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '1.2rem', transition: 'color 0.2s'
-          }}
-          onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-strong)'}
-          onMouseOut={(e) => e.currentTarget.style.color = 'var(--muted)'}
-        >
-          <IconoCerrar />
-        </button>
-
-        <h3 style={{ color: 'var(--text-strong)', fontSize: '1.3rem', margin: '0 0 10px 0', paddingRight: '20px' }}>
-          Cargar Nota Final
-        </h3>
-        <p style={{ color: 'var(--cursando)', fontSize: '1rem', margin: '0 0 20px 0', fontWeight: 'bold' }}>
-          {materiaName}
-        </p>
-
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ color: 'var(--muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>Nota final</label>
-            <GradePicker value={nota} onChange={n => { setNota(n); setError(null); }} ariaLabel="Nota final" />
-            {error && <p role="alert" className="ui-error">{error}</p>}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center', background: 'var(--glass-bg)', padding: '15px', borderRadius: '12px', border: '1px solid var(--border)' }}>
-            <label style={{ color: 'var(--text-strong)', fontSize: '0.9rem', fontWeight: 'bold' }}>
-              ¿Qué tan difícil te pareció? <span style={{ color: 'var(--muted)', fontWeight: 'normal' }}>(Opcional)</span>
-            </label>
-            
-            <div style={{ display: 'flex', gap: '6px' }}>
-              {[1, 2, 3, 4, 5].map((star) => {
-                const isActive = valorActual !== null && valorActual >= star;
-                return (
-                  <svg 
-                    key={star}
-                    onClick={() => setDificultad(dificultad === star ? null : star)} 
-                    onMouseEnter={() => setHoveredStar(star)}
-                    onMouseLeave={() => setHoveredStar(null)}
-                    width="32" height="32" viewBox="0 0 24 24" 
-                    fill={isActive ? 'var(--cursada)' : 'none'} 
-                    stroke={isActive ? 'var(--cursada)' : 'var(--border)'} 
-                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                    style={{ 
-                      cursor: 'pointer', 
-                      transition: 'all 0.15s ease', 
-                      transform: isActive ? 'scale(1.1)' : 'scale(1)',
-                      filter: isActive ? 'drop-shadow(0 0 6px rgba(251, 191, 36, 0.4))' : 'none'
-                    }}
-                  >
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                  </svg>
-                );
-              })}
-            </div>
-            
-            <span style={{ fontSize: '0.85rem', color: valorActual ? 'var(--cursada)' : 'var(--muted)', fontWeight: 'bold', minHeight: '1.2em' }}>
-              {valorActual ? textosDificultad[valorActual - 1] : 'Seleccioná para puntuar'}
-            </span>
-          </div>
-
-          <button type="submit" className="btn-primary" style={{ padding: '15px', borderRadius: '12px', fontWeight: 'bold', fontSize: '1.1rem', marginTop: '5px' }}>
-            Guardar
-          </button>
-        </form>
-      </Modal>
-    </>
+    <PanelLateral ariaLabel={`Cargar nota de ${materiaName}`} onCerrar={onClose}>
+      <form className="md" onSubmit={handleSubmit}>
+        <div className="md-cabecera">
+          <h2 className="md-titulo">Nota final</h2>
+          <p className="pantalla-sub">{materiaName}</p>
+        </div>
+        <div className="campo">
+          <span className="etiqueta">Nota</span>
+          <GradePicker value={nota} onChange={n => { setNota(n); setError(null); }} ariaLabel="Nota final" />
+          {error && <p role="alert" className="ui-error">{error}</p>}
+        </div>
+        <div className="campo">
+          <span className="etiqueta">¿Qué tan difícil te pareció? (opcional)</span>
+          <span className="nota-estrellas" onMouseLeave={() => setHoveredStar(null)}>
+            {[1, 2, 3, 4, 5].map(star => (
+              <button
+                key={star}
+                type="button"
+                aria-label={textosDificultad[star - 1]}
+                aria-pressed={dificultad === star}
+                className={valorActual !== null && valorActual >= star ? 'activa' : ''}
+                onClick={() => setDificultad(dificultad === star ? null : star)}
+                onMouseEnter={() => setHoveredStar(star)}
+              >
+                <svg width="26" height="26" viewBox="0 0 24 24" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" /></svg>
+              </button>
+            ))}
+            <span className="campo-ayuda">{valorActual ? textosDificultad[valorActual - 1] : ''}</span>
+          </span>
+        </div>
+        <div className="md-acciones">
+          <button type="button" className="boton secundario" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="boton">Guardar</button>
+        </div>
+      </form>
+    </PanelLateral>
   );
 }

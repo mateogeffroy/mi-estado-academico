@@ -6,7 +6,6 @@ import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import UpdateModal, { UPDATE_VERSION_KEY } from './UpdateModal';
-import Modal from './Modal';
 import Avatar from './Avatar';
 import { supabase } from '../lib/supabase';
 import { feedbackPort } from '../infrastructure/repositorios';
@@ -16,6 +15,7 @@ import Buscador, { useAtajoBuscar } from './shell/Buscador';
 import PantallaCarga from './shell/PantallaCarga';
 import { usePlan } from '../context/PlanContext';
 import IconoCerrar from './ui/IconoCerrar';
+import PanelLateral from './materia/PanelLateral';
 
 const esRutaPublica = (path: string) =>
   path === '/login' ||
@@ -185,6 +185,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   const tema = mounted ? (theme as 'dark' | 'light') : undefined;
   const alternarTema = () => setTheme(theme === 'dark' ? 'light' : 'dark');
   const abrirOpinion = () => setIsFeedbackModalOpen(true);
+  const cerrarOpinion = () => { setIsFeedbackModalOpen(false); setFeedbackStatus('idle'); };
 
   const cuenta = (
     <div className="shell-cuenta" ref={profileMenuRef}>
@@ -229,7 +230,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
         </div>
       )}
       <UpdateModal
-        isOpen={isUpdateModalOpen}
+        isOpen={isUpdateModalOpen && hasSession}
         onClose={() => {
           localStorage.setItem(UPDATE_VERSION_KEY, 'true');
           setIsUpdateModalOpen(false);
@@ -253,56 +254,33 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
         </div>
       )}
 
-      <Modal
-        isOpen={isFeedbackModalOpen}
-        onClose={() => { setIsFeedbackModalOpen(false); setFeedbackStatus('idle'); }}
-        overlayClassName="feedback-modal-overlay"
-        className="feedback-modal"
-        ariaLabel="Dejanos tu opinión"
-      >
-            <button
-              onClick={() => { setIsFeedbackModalOpen(false); setFeedbackStatus('idle'); }}
-              style={{ position: 'absolute', top: '20px', right: '20px', background: 'transparent', border: 'none', color: 'var(--muted)', fontSize: '1.2rem', cursor: 'pointer', padding: '4px' }}
-            >
-              <IconoCerrar />
-            </button>
-
-            <div>
-              <h2 style={{ color: 'var(--text-strong)', margin: '0 0 8px 0', fontSize: '1.4rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--cursando)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                Dejanos tu opinión
-              </h2>
-              <p style={{ color: 'var(--muted)', fontSize: '0.9rem', lineHeight: '1.5', margin: 0 }}>
-                ¿Encontraste un error, algo te pareció confuso o tenés alguna sugerencia? Tu crítica nos ayuda un montón a mejorar.
-              </p>
+      {isFeedbackModalOpen && (
+        <PanelLateral ariaLabel="Dejanos tu opinión" onCerrar={cerrarOpinion}>
+          <div className="md">
+            <div className="md-cabecera">
+              <h2 className="md-titulo">Dejanos tu opinión</h2>
+              <p className="pantalla-sub">¿Encontraste un error, algo te confundió o tenés una idea? Nos ayuda un montón.</p>
             </div>
-
-            <form onSubmit={handleFeedbackSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Título Breve</label>
-                <input type="text" name="titulo" className="feedback-input" placeholder="Ej: Error en correlativas / Sugerencia visual" required disabled={feedbackStatus === 'sending'} />
+            <form className="md-form" onSubmit={handleFeedbackSubmit}>
+              <label className="campo">
+                <span className="etiqueta">Título</span>
+                <input name="titulo" className="ui-field" placeholder="Ej: error en correlativas" required disabled={feedbackStatus === 'sending'} />
+              </label>
+              <label className="campo">
+                <span className="etiqueta">Contanos</span>
+                <textarea name="descripcion" className="ui-field opinion-texto" placeholder="Qué estabas haciendo, qué pasó o qué te gustaría ver" required disabled={feedbackStatus === 'sending'} />
+              </label>
+              {feedbackStatus === 'error' && <p role="alert" className="ui-error">No pudimos enviar tu mensaje. Probá de nuevo en un momento.</p>}
+              {feedbackStatus === 'success' && <p role="status" className="login-aviso">¡Gracias! Tu mensaje llegó.</p>}
+              <div className="md-acciones">
+                <button type="submit" className="boton" disabled={feedbackStatus === 'sending' || feedbackStatus === 'success'}>
+                  {feedbackStatus === 'sending' ? 'Enviando…' : 'Enviar'}
+                </button>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Desarrollo de la crítica</label>
-                <textarea name="descripcion" className="feedback-textarea" placeholder="Explicá detalladamente tu observación, qué estabas haciendo o qué te gustaría ver..." required disabled={feedbackStatus === 'sending'}></textarea>
-              </div>
-
-              {feedbackStatus === 'error' && (
-                <p style={{ color: 'var(--danger)', fontSize: '0.85rem', margin: 0 }}>
-                  No pudimos enviar tu mensaje. Probá de nuevo en un momento.
-                </p>
-              )}
-              {feedbackStatus === 'success' && (
-                <p style={{ color: 'var(--aprobada)', fontSize: '0.85rem', margin: 0, fontWeight: 'bold' }}>
-                  ¡Gracias! Tu mensaje se envió correctamente.
-                </p>
-              )}
-
-              <button type="submit" className="btn-primary" style={{ padding: '14px', fontSize: '1rem', marginTop: '10px', opacity: feedbackStatus === 'sending' ? 0.7 : 1 }} disabled={feedbackStatus === 'sending' || feedbackStatus === 'success'}>
-                {feedbackStatus === 'sending' ? 'Enviando...' : feedbackStatus === 'success' ? 'Enviado ✓' : 'Enviar mensaje'}
-              </button>
             </form>
-      </Modal>
+          </div>
+        </PanelLateral>
+      )}
 
     </>
   );
