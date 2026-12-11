@@ -11,8 +11,8 @@ export default function LogoIcono({ size = 42 }: { size?: number }) {
       <path d="M5 65 Q30 58 48.5 70 V92 Q30 82 5 87 Z" fill="#2a8af9" />
       <path d="M95 65 Q70 58 51.5 70 V92 Q70 82 95 87 Z" fill="#2a8af9" />
       <g fill="var(--logo-flecha, #fff)" stroke="var(--logo-flecha, #fff)" strokeWidth="2" strokeLinejoin="round">
-        <path d="M9 62 Q44 58 67 36 L73 44 Q48 65 9 64 Z" />
-        <path d="M85 27 L78.5 48.5 L62 32 Z" />
+        <path d="M9 62 Q50 60 74 46 L78 54 Q52 67 9 64 Z" />
+        <path d="M88 42.9 L81 58.6 L71 41.4 Z" />
       </g>
     </svg>
   );
