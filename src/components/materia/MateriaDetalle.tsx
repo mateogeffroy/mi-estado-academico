@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { usePlan } from '../../context/PlanContext';
 import { dificultadRepository, eventosRepository } from '../../infrastructure/repositorios';
 import { actualizarEvento, borrarEvento } from '../../application/useCases/gestionarEventos';
@@ -16,6 +15,7 @@ import AsignarFinal from '../examenes/AsignarFinal';
 import TimeField from '../ui/TimeField';
 import GradePicker from '../ui/GradePicker';
 import ConfirmModal from '../ConfirmModal';
+import PanelLateral from './PanelLateral';
 import IconoCerrar, { IconoLapiz, IconoMas } from '../ui/IconoCerrar';
 import DuracionTag from '../ui/DuracionTag';
 
@@ -45,7 +45,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
   const [horario, setHorario] = useState({ dia: 'Lunes', inicio: '18:00', fin: '22:00', duracion: duracionInicial });
   const [errorHorario, setErrorHorario] = useState<string | null>(null);
   const [notaPara, setNotaPara] = useState<string | null>(null);
-  const [editando, setEditando] = useState<string | null>(null);
+  const [editando, setEditando] = useState<EventoAcademico | null>(null);
   const [borrar, setBorrar] = useState<{ tipo: 'evento' | 'horario'; id: string } | null>(null);
   const [dificultad, setDificultad] = useState<{ promedio: number; total: number } | null>(null);
 
@@ -121,24 +121,9 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
           <section className="md-seccion" aria-labelledby={`md-eventos-${id}`}>
             <div className="panel-cabecera">
               <h2 id={`md-eventos-${id}`} className="etiqueta panel-titulo">Eventos</h2>
-              <button type="button" className="ui-link" onClick={() => setFormEvento(f => !f)}>{formEvento ? 'Cancelar' : <><IconoMas size={14} /> Agregar</>}</button>
+              <button type="button" className="ui-link" onClick={() => setFormEvento(true)}><IconoMas size={14} /> Agregar</button>
             </div>
 
-            <AnimatePresence initial={false}>
-              {formEvento && (
-                <motion.div
-                  className="md-form-wrap"
-                  // Recorta mientras crece y suelta al terminar: si no, el form se ve
-                  // antes que su espacio, y recortado taparía los desplegables.
-                  initial={{ height: 0, opacity: 0, overflow: 'hidden' }}
-                  animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}
-                  exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <FormEvento materiaId={id} onListo={() => setFormEvento(false)} />
-                </motion.div>
-              )}
-            </AnimatePresence>
 
             {eventos.length === 0 ? (
               <p className="vacio">Sin eventos cargados.</p>
@@ -163,14 +148,9 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
                         ) : (
                           dias >= 0 && <span className={`md-dias num${dias <= 3 ? ' urgente' : ''}`}>{dias === 0 ? 'hoy' : `${dias}d`}</span>
                         )}
-                        <button type="button" className="ui-icon-btn" aria-label={`Editar ${ev.nombre}`} aria-expanded={editando === ev.id} onClick={() => setEditando(editando === ev.id ? null : ev.id)}><IconoLapiz /></button>
+                        <button type="button" className="ui-icon-btn" aria-label={`Editar ${ev.nombre}`} onClick={() => setEditando(ev)}><IconoLapiz /></button>
                         <button type="button" className="ui-icon-btn" aria-label={`Borrar ${ev.nombre}`} onClick={() => setBorrar({ tipo: 'evento', id: ev.id })}><IconoCerrar size={16} /></button>
                       </div>
-                      {editando === ev.id && (
-                        <div className="md-evento-editar">
-                          <FormEvento materiaId={id} evento={ev} onListo={() => setEditando(null)} />
-                        </div>
-                      )}
                       {notaPara === ev.id && (
                         <div className="md-nota-picker">
                           <GradePicker value={ev.nota} onChange={n => cargarNota(ev, n)} ariaLabel={`Nota de ${ev.nombre}`} />
@@ -253,6 +233,15 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
           </section>
         </div>
       </div>
+
+      {(formEvento || editando) && (
+        <PanelLateral ariaLabel={editando ? 'Editar evento' : 'Agregar evento'} onCerrar={() => { setFormEvento(false); setEditando(null); }}>
+          <div className="md">
+            <h2 className="md-titulo">{editando ? 'Editar evento' : 'Agregar evento'}</h2>
+            <FormEvento key={editando?.id ?? 'nuevo'} materiaId={id} evento={editando ?? undefined} onListo={() => { setFormEvento(false); setEditando(null); }} />
+          </div>
+        </PanelLateral>
+      )}
 
       <ConfirmModal
         isOpen={borrar !== null}
