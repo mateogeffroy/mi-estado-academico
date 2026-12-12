@@ -128,9 +128,11 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
               {formEvento && (
                 <motion.div
                   className="md-form-wrap"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
+                  // Recorta mientras crece y suelta al terminar: si no, el form se ve
+                  // antes que su espacio, y recortado taparía los desplegables.
+                  initial={{ height: 0, opacity: 0, overflow: 'hidden' }}
+                  animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}
+                  exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
                   transition={{ duration: 0.2 }}
                 >
                   <FormEvento materiaId={id} onListo={() => setFormEvento(false)} />
