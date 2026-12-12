@@ -97,9 +97,8 @@ export default function Inicio() {
             <h2 id="t-cuenta" className="etiqueta panel-titulo">Cuenta regresiva</h2>
             {examenes.length > 0 && (
               <div className="panel-acciones">
-                <button type="button" className="ui-icon-btn cuenta-exacta" aria-pressed={exacta} onClick={cambiarExacta}
-                  title={exacta ? 'Ver en días' : 'Cuenta exacta (horas, minutos y segundos)'} aria-label="Cuenta exacta">
-                  <IconoReloj />
+                <button type="button" className="ui-link panel-accion cuenta-exacta" aria-pressed={exacta} onClick={cambiarExacta}>
+                  <IconoReloj size={14} />Exacta
                 </button>
                 <Link href="/examenes" className="ui-link panel-accion">Ver todos</Link>
               </div>
