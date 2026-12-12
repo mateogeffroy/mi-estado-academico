@@ -14,7 +14,7 @@ import CuentaRegresiva from '../src/components/inicio/CuentaRegresiva';
 import SemanaTira from '../src/components/inicio/SemanaTira';
 import BarraCarrera from '../src/components/inicio/BarraCarrera';
 import Reloj from '../src/components/inicio/Reloj';
-import { IconoReloj } from '../src/components/ui/IconoCerrar';
+import { IconoReloj, IconoSiguiente } from '../src/components/ui/IconoCerrar';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -96,15 +96,13 @@ export default function Inicio() {
           <div className="panel-cabecera">
             <h2 id="t-cuenta" className="etiqueta panel-titulo">Cuenta regresiva</h2>
             {examenes.length > 0 && (
-              <div className="panel-acciones">
-                <button type="button" className="ui-link panel-accion cuenta-exacta" aria-pressed={exacta} onClick={cambiarExacta}>
-                  <IconoReloj size={14} />Exacta
-                </button>
-                <Link href="/examenes" className="ui-link panel-accion">Ver todos</Link>
-              </div>
+              <button type="button" className="ui-link panel-accion cuenta-exacta" aria-pressed={exacta} onClick={cambiarExacta}>
+                <IconoReloj size={14} />Exacta
+              </button>
             )}
           </div>
           <CuentaRegresiva examenes={examenes} exacta={exacta} />
+          {examenes.length > 0 && <Link href="/examenes" className="panel-pie">Ver todos <IconoSiguiente size={15} /></Link>}
         </section>
       </div>
 

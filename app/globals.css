@@ -1474,7 +1474,27 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .nota-estrellas .campo-ayuda { margin-left: 8px; }
 
 /* Cuenta regresiva exacta */
-.panel-acciones { display: flex; align-items: center; gap: 8px; }
 .ui-link.cuenta-exacta { color: var(--muted); padding: 2px 6px; border-radius: 6px; }
 .ui-link.cuenta-exacta:hover { color: var(--text-strong); }
 .ui-link.cuenta-exacta[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* Pie de panel: enlace a la pantalla completa */
+.panel-pie {
+  display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 8px; padding-top: 10px;
+  border-top: 1px solid var(--border); color: var(--accent); font-size: 12.5px; font-weight: 600; text-decoration: none;
+}
+.panel-pie:hover { color: var(--text-strong); }
+.panel-pie svg { transition: transform .15s; }
+.panel-pie:hover svg { transform: translateX(3px); }
+
+/* Ficha de materia: más ancha, en dos columnas */
+.panel-lateral:has(> .md-panel) { width: min(880px, 100%); }
+.md-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.md-chip { display: inline-flex; align-items: baseline; gap: 4px; font-size: 11.5px; padding: 3px 9px; border-radius: 99px; background: var(--panel-2); color: var(--muted); }
+.md-chip strong { color: var(--text-strong); font-weight: 600; }
+.md-columnas { display: grid; gap: 22px; align-items: start; }
+.md-columna { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+@media (min-width: 768px) {
+  .md-panel .md-columnas { grid-template-columns: 1fr 1fr; gap: 28px; }
+}
+.md-evento-editar { padding-top: 10px; }
