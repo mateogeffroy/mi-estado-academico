@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   env: { NEXT_PUBLIC_ENTORNO: entorno },
+  // Exámenes pasó a llamarse Eventos: los links viejos siguen andando.
+  redirects: async () => [{ source: '/examenes', destination: '/eventos', permanent: true }],
   turbopack: {
     resolveAlias: {
       // En servidor, Sentry es un stub (ver src/lib/sentry-servidor.ts).

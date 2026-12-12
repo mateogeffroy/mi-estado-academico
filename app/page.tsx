@@ -42,7 +42,7 @@ export default function Inicio() {
 
   const resumen = [
     clasesHoy ? plural(clasesHoy, 'clase hoy', 'clases hoy') : 'Hoy no cursás',
-    examenesSemana ? plural(examenesSemana, 'examen esta semana', 'exámenes esta semana') : null,
+    examenesSemana ? plural(examenesSemana, 'evento esta semana', 'eventos esta semana') : null,
   ].filter(Boolean).join(' · ');
 
   const proximaClase = () => {
@@ -94,15 +94,15 @@ export default function Inicio() {
 
         <section className="panel" aria-labelledby="t-cuenta">
           <div className="panel-cabecera">
-            <h2 id="t-cuenta" className="etiqueta panel-titulo">Cuenta regresiva</h2>
+            <h2 id="t-cuenta" className="etiqueta panel-titulo"><Link href="/eventos" className="panel-titulo-link">Eventos <IconoSiguiente size={12} /></Link></h2>
             {examenes.length > 0 && (
               <button type="button" className="ui-link panel-accion cuenta-exacta" aria-pressed={exacta} onClick={cambiarExacta}>
-                <IconoReloj size={14} />Exacta
+                <IconoReloj size={14} />Cuenta regresiva
               </button>
             )}
           </div>
           <CuentaRegresiva examenes={examenes} exacta={exacta} />
-          {examenes.length > 0 && <Link href="/examenes" className="panel-pie">Ver todos <IconoSiguiente size={15} /></Link>}
+          {examenes.length > 3 && <Link href="/eventos" className="panel-pie">Ver todos <IconoSiguiente size={15} /></Link>}
         </section>
       </div>
 

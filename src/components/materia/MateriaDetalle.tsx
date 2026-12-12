@@ -120,7 +120,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
 
           <section className="md-seccion" aria-labelledby={`md-eventos-${id}`}>
             <div className="panel-cabecera">
-              <h2 id={`md-eventos-${id}`} className="etiqueta panel-titulo">Exámenes y entregas</h2>
+              <h2 id={`md-eventos-${id}`} className="etiqueta panel-titulo">Eventos</h2>
               <button type="button" className="ui-link" onClick={() => setFormEvento(f => !f)}>{formEvento ? 'Cancelar' : <><IconoMas size={14} /> Agregar</>}</button>
             </div>
 
@@ -139,7 +139,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
             </AnimatePresence>
 
             {eventos.length === 0 ? (
-              <p className="vacio">Sin exámenes ni entregas cargados.</p>
+              <p className="vacio">Sin eventos cargados.</p>
             ) : (
               <ul className="md-eventos">
                 {eventos.map(ev => {

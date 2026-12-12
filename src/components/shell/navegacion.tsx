@@ -27,7 +27,7 @@ export type ClaveSeccion = 'inicio' | 'horario' | 'examenes' | 'plan' | 'cuatrim
 export const SECCIONES: { clave: ClaveSeccion; href: string; label: string; icono: ReactNode }[] = [
   { clave: 'inicio', href: '/', label: 'Inicio', icono: ICONOS.inicio },
   { clave: 'horario', href: '/horario', label: 'Horario', icono: ICONOS.horario },
-  { clave: 'examenes', href: '/examenes', label: 'Exámenes', icono: ICONOS.examenes },
+  { clave: 'examenes', href: '/eventos', label: 'Eventos', icono: ICONOS.examenes },
   { clave: 'plan', href: '/plan', label: 'Plan', icono: ICONOS.plan },
   { clave: 'cuatrimestre', href: '/cuatrimestre', label: 'Cuatrimestre', icono: ICONOS.cuatrimestre },
   { clave: 'perfil', href: '/perfil', label: 'Perfil', icono: ICONOS.perfil },
