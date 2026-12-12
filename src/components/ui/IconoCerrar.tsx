@@ -12,3 +12,4 @@ export const IconoAnterior = ({ size }: { size?: number }) => <Icono size={size}
 export const IconoSiguiente = ({ size }: { size?: number }) => <Icono size={size} d="m9 6 6 6-6 6" />;
 export const IconoMas = ({ size = 16 }: { size?: number }) => <Icono size={size} d="M12 5v14M5 12h14" ancho={2.2} />;
 export const IconoCheck = ({ size = 14 }: { size?: number }) => <Icono size={size} d="m5 12.5 4.5 4.5L19 7.5" ancho={2.6} />;
+export const IconoReloj = ({ size = 16 }: { size?: number }) => <Icono size={size} d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2" />;

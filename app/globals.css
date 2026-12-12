@@ -1472,3 +1472,8 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .nota-estrellas button.activa svg { fill: currentColor; }
 .nota-estrellas button:hover svg { transform: scale(1.1); }
 .nota-estrellas .campo-ayuda { margin-left: 8px; }
+
+/* Cuenta regresiva exacta */
+.panel-acciones { display: flex; align-items: center; gap: 8px; }
+.ui-icon-btn.cuenta-exacta { width: 24px; height: 24px; align-self: center; }
+.ui-icon-btn.cuenta-exacta[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }

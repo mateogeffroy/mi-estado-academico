@@ -14,6 +14,7 @@ import CuentaRegresiva from '../src/components/inicio/CuentaRegresiva';
 import SemanaTira from '../src/components/inicio/SemanaTira';
 import BarraCarrera from '../src/components/inicio/BarraCarrera';
 import Reloj from '../src/components/inicio/Reloj';
+import { IconoReloj } from '../src/components/ui/IconoCerrar';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -24,6 +25,9 @@ export default function Inicio() {
   const hoyISO = fechaISO(ahora);
   const [elegido, setElegido] = useState<string | null>(null);
   const dia = elegido ?? hoyISO;
+  // Sin riesgo de hidratación: LayoutClient no renderiza esta pantalla en el servidor (muestra la carga).
+  const [exacta, setExacta] = useState(() => typeof window !== 'undefined' && localStorage.getItem('cuenta_exacta') === '1');
+  const cambiarExacta = () => { localStorage.setItem('cuenta_exacta', exacta ? '0' : '1'); setExacta(!exacta); };
 
   // Para un día de la semana que no es hoy, la agenda se calcula a una hora
   // que deja todo "pasado" (días anteriores) o "próximo" (días siguientes).
@@ -91,9 +95,17 @@ export default function Inicio() {
         <section className="panel" aria-labelledby="t-cuenta">
           <div className="panel-cabecera">
             <h2 id="t-cuenta" className="etiqueta panel-titulo">Cuenta regresiva</h2>
-            {examenes.length > 0 && <Link href="/examenes" className="ui-link panel-accion">Ver todos</Link>}
+            {examenes.length > 0 && (
+              <div className="panel-acciones">
+                <button type="button" className="ui-icon-btn cuenta-exacta" aria-pressed={exacta} onClick={cambiarExacta}
+                  title={exacta ? 'Ver en días' : 'Cuenta exacta (horas, minutos y segundos)'} aria-label="Cuenta exacta">
+                  <IconoReloj />
+                </button>
+                <Link href="/examenes" className="ui-link panel-accion">Ver todos</Link>
+              </div>
+            )}
           </div>
-          <CuentaRegresiva examenes={examenes} />
+          <CuentaRegresiva examenes={examenes} exacta={exacta} />
         </section>
       </div>
 

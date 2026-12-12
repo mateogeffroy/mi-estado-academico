@@ -27,3 +27,19 @@ export function proximosExamenes(
     .filter(e => e.dias >= 0)
     .sort((a, b) => a.dias - b.dias || (a.evento.hora ?? '99').localeCompare(b.evento.hora ?? '99'));
 }
+
+// Cuenta exacta hasta la hora del examen: "2d 05:12:08" o "05:12:08".
+// null si no tiene hora o ya empezó: ahí se muestra solo el día.
+export function tiempoRestante(fecha: string, hora: string | null, ahora: Date): string | null {
+  if (!hora) return null;
+  const [h, m] = hora.split(':').map(Number);
+  const objetivo = parseFechaLocal(fecha);
+  objetivo.setHours(h, m);
+  let s = Math.floor((objetivo.getTime() - ahora.getTime()) / 1000);
+  if (s <= 0) return null;
+  const d = Math.floor(s / 86_400);
+  s %= 86_400;
+  const dos = (n: number) => String(n).padStart(2, '0');
+  const hms = `${dos(Math.floor(s / 3600))}:${dos(Math.floor(s / 60) % 60)}:${dos(s % 60)}`;
+  return d ? `${d}d ${hms}` : hms;
+}

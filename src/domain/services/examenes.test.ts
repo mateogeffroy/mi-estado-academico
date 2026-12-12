@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { diasHasta, proximosExamenes } from './examenes';
+import { diasHasta, proximosExamenes, tiempoRestante } from './examenes';
 import { EventoAcademico } from '../entities/Progreso';
 
 const ev = (o: Partial<EventoAcademico>): EventoAcademico => ({
@@ -34,5 +34,17 @@ describe('proximosExamenes', () => {
       ev({ id: 'c', fecha: '2026-12-11', hora: '08:00' }),
     ], id => id, hoy);
     expect(lista.map(e => e.evento.id)).toEqual(['c', 'b', 'a']);
+  });
+});
+
+describe('tiempoRestante', () => {
+  const ahora = new Date(2026, 11, 12, 10, 0, 0);
+  it('cuenta días, horas, minutos y segundos hasta la hora del examen', () => {
+    expect(tiempoRestante('2026-12-14', '18:30', ahora)).toBe('2d 08:30:00');
+    expect(tiempoRestante('2026-12-12', '10:00', new Date(2026, 11, 12, 9, 58, 55))).toBe('00:01:05');
+  });
+  it('sin hora o ya empezado no hay cuenta exacta', () => {
+    expect(tiempoRestante('2026-12-14', null, ahora)).toBeNull();
+    expect(tiempoRestante('2026-12-12', '09:00', ahora)).toBeNull();
   });
 });
