@@ -186,7 +186,7 @@ body {
   color: var(--text);
   font: 400 13px/1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--zoom, 1));
   display: flex;
   flex-direction: column;
   overflow-x: clip;
@@ -906,9 +906,9 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 /* ============================================================
    SHELL — sidebar fija + área de trabajo; pestañas en mobile
    ============================================================ */
-.app-shell { display: flex; min-height: 100vh; width: 100%; }
+.app-shell { display: flex; min-height: calc(100vh / var(--zoom, 1)); width: 100%; }
 .shell-sidebar {
-  position: sticky; top: 0; height: 100vh;
+  position: sticky; top: 0; height: calc(100vh / var(--zoom, 1));
   width: var(--sidebar-width); flex-shrink: 0;
   display: flex; flex-direction: column; gap: 4px;
   padding: 18px 12px 14px;
@@ -985,7 +985,7 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .shell-cuenta-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shell-cuenta-menu { top: auto; bottom: calc(100% + 6px); }
 
-.workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+.workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: calc(100vh / var(--zoom, 1)); }
 .workspace.sin-sesion { width: 100%; }
 .workspace > div:first-child { flex: 1; }
 .pantalla { width: 100%; max-width: 1100px; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; }
@@ -1053,7 +1053,6 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
    INICIO — "Hoy primero"
    ============================================================ */
 .inicio-fecha { text-transform: capitalize; }
-.inicio-grilla { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
 
 .hoy-inhabil { font-size: 12.5px; font-weight: 600; color: var(--urgent); background: color-mix(in srgb, var(--urgent) 10%, transparent); padding: 6px 10px; border-radius: var(--radius-sm); margin-bottom: 10px; }
 .hoy-lista { list-style: none; display: flex; flex-direction: column; gap: 8px; }
@@ -1144,9 +1143,6 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .barra-ayuda { color: var(--label); }
 
 
-@media (max-width: 900px) {
-  .inicio-grilla { grid-template-columns: 1fr; }
-}
 @media (max-width: 767px) {
   .semana { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .semana-dia { padding: 7px 6px; align-items: center; }
@@ -1398,7 +1394,7 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 /* ============================================================
    LOGIN / ONBOARDING
    ============================================================ */
-.login { min-height: 100dvh; display: grid; grid-template-columns: 1.1fr 1fr; position: relative; width: 100%; max-width: none; margin: 0; padding: 0 !important; }
+.login { min-height: calc(100dvh / var(--zoom, 1)); display: grid; grid-template-columns: 1.1fr 1fr; position: relative; width: 100%; max-width: none; margin: 0; padding: 0 !important; }
 .login-tema { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; z-index: 2; }
 .login-marca {
   display: flex; flex-direction: column; gap: 28px; justify-content: center;
@@ -1449,7 +1445,7 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   .login-logo-movil { display: flex; }
   .login-logo-movil .shell-logo-texto { font-size: 18px; }
 }
-.onboarding { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px !important; width: 100%; max-width: none; margin: 0; }
+.onboarding { min-height: calc(100dvh / var(--zoom, 1)); display: grid; place-items: center; padding: 24px 16px !important; width: 100%; max-width: none; margin: 0; }
 .onboarding .login-card { width: min(440px, 100%); }
 .legal-volver { align-self: flex-start; font-size: 13px; }
 .legal-cuerpo { display: flex; flex-direction: column; gap: 22px; line-height: 1.65; font-size: 14px; color: var(--text); }
@@ -1502,3 +1498,53 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 
 /* Foco con teclado: anillo del color de la app en vez del blanco del navegador */
 :where(a, button, [role="radio"], [tabindex]):focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+
+/* Escala: en monitores grandes todo se agranda en proporción (si no, la app
+   queda chiquita en el medio). --zoom corrige las alturas en vh, que el zoom
+   también agrandaría. */
+@media (min-width: 1600px) { html { --zoom: 1.1; zoom: 1.1; } }
+@media (min-width: 1850px) { html { --zoom: 1.2; zoom: 1.2; } }
+@media (min-width: 2300px) { html { --zoom: 1.4; zoom: 1.4; } }
+@media (min-width: 3000px) { html { --zoom: 1.75; zoom: 1.75; } }
+
+/* Inicio: el día (fecha, semana y agenda) en un recuadro; eventos y materias
+   al costado; el progreso abajo. En escritorio ocupa justo la pantalla, sin
+   scroll: lo que no entra scrollea adentro de cada recuadro. */
+.inicio { max-width: 1240px; }
+.inicio-arriba { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+.inicio-dia { display: flex; flex-direction: column; gap: 14px; }
+.inicio-dia-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.inicio-dia .semana-dia { background: var(--panel-2); }
+.inicio-lateral { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.inicio-lateral > .panel { display: flex; flex-direction: column; }
+.inicio-scroll { overflow-y: auto; min-height: 0; padding-right: 4px; }
+.inicio-lateral .inicio-scroll { max-height: 216px; }
+
+.materias-lista { list-style: none; display: flex; flex-direction: column; }
+.materias-lista li + li { border-top: 1px solid var(--border); }
+.materias-item { display: flex; flex-direction: column; gap: 3px; padding: 9px 0; text-decoration: none; color: inherit; }
+.materias-item:hover .materias-nombre { color: var(--accent); }
+.materias-nombre { color: var(--text-strong); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.materias-meta { font-size: 12px; color: var(--muted); }
+.materias-dias { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.materias-dia { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--panel-2); color: var(--text); }
+.materias-sin { font-size: 11.5px; color: var(--label); }
+
+@media (min-width: 1024px) {
+  .workspace:has(.inicio) { height: calc(100dvh / var(--zoom, 1)); }
+  .workspace:has(.inicio) > div:first-child { display: flex; flex-direction: column; min-height: 0; }
+  .inicio { flex: 1; min-height: 0; padding-bottom: 20px; }
+  .inicio-arriba { flex: 1; min-height: 0; }
+  .inicio-dia { min-height: 0; }
+  .inicio-dia-lista { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  .inicio-lateral { min-height: 0; }
+  .inicio-lateral > .panel { flex: 1 1 0; min-height: 0; }
+  .inicio-lateral .inicio-scroll { flex: 1; }
+  .inicio-carrera { flex-shrink: 0; }
+}
+@media (max-width: 900px) {
+  .inicio-arriba { grid-template-columns: 1fr; }
+}
+
+/* Ficha de materia: hasta 5 eventos a la vista, el resto scrollea */
+.md-panel .md-eventos { max-height: 300px; overflow-y: auto; }

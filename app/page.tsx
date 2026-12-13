@@ -14,6 +14,7 @@ import CuentaRegresiva from '../src/components/inicio/CuentaRegresiva';
 import SemanaTira from '../src/components/inicio/SemanaTira';
 import BarraCarrera from '../src/components/inicio/BarraCarrera';
 import Reloj from '../src/components/inicio/Reloj';
+import MateriasCursando from '../src/components/inicio/MateriasCursando';
 import { IconoReloj, IconoSiguiente } from '../src/components/ui/IconoCerrar';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
@@ -70,48 +71,60 @@ export default function Inicio() {
 
   return (
     <main className="pantalla inicio">
-      <header className="pantalla-cabecera">
-        <div>
-          <h1 className="inicio-fecha">{fechaLarga}{dia === hoyISO && <> - <Reloj /></>}</h1>
-          <p className="pantalla-sub">{dia === hoyISO ? resumen : <button type="button" className="ui-link" onClick={() => setElegido(null)}>Volver a hoy</button>}</p>
-        </div>
-        {todasLasCarreras?.length > 1 && (
-          <Select
-            ariaLabel="Carrera activa"
-            className="selector-carrera"
-            value={careerId}
-            onChange={setCarreraActiva}
-            options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))}
-          />
-        )}
-      </header>
-
-      <div className="inicio-grilla">
-        <section className="panel" aria-labelledby="t-hoy">
-          <h2 id="t-hoy" className="etiqueta panel-titulo">{dia === hoyISO ? 'Hoy' : 'Ese día'}</h2>
-          <HoyTimeline items={items} inhabil={inhabil} vacio={vacioDia} />
-        </section>
-
-        <section className="panel" aria-labelledby="t-cuenta">
-          <div className="panel-cabecera">
-            <h2 id="t-cuenta" className="etiqueta panel-titulo"><Link href="/eventos" className="panel-titulo-link">Eventos <IconoSiguiente size={12} /></Link></h2>
-            {examenes.length > 0 && (
-              <button type="button" className="ui-link panel-accion cuenta-exacta" aria-pressed={exacta} onClick={cambiarExacta}>
-                <IconoReloj size={14} />Cuenta regresiva
-              </button>
+      <div className="inicio-arriba">
+        <section className="panel inicio-dia" aria-labelledby="t-dia">
+          <header className="inicio-dia-cabecera">
+            <div>
+              <h1 id="t-dia" className="inicio-fecha">{fechaLarga}{dia === hoyISO && <> - <Reloj /></>}</h1>
+              <p className="pantalla-sub">{dia === hoyISO ? resumen : <button type="button" className="ui-link" onClick={() => setElegido(null)}>Volver a hoy</button>}</p>
+            </div>
+            {todasLasCarreras?.length > 1 && (
+              <Select
+                ariaLabel="Carrera activa"
+                className="selector-carrera"
+                value={careerId}
+                onChange={setCarreraActiva}
+                options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))}
+              />
             )}
+          </header>
+          <SemanaTira hoy={ahora} elegido={dia} horario={horario} eventos={eventos} onElegir={iso => setElegido(iso === hoyISO ? null : iso)} />
+          <div className="inicio-dia-lista">
+            <HoyTimeline items={items} inhabil={inhabil} vacio={vacioDia} />
           </div>
-          <CuentaRegresiva examenes={examenes} exacta={exacta} />
-          {examenes.length > 3 && <Link href="/eventos" className="panel-pie">Ver todos <IconoSiguiente size={15} /></Link>}
         </section>
+
+        <div className="inicio-lateral">
+          <section className="panel" aria-labelledby="t-cuenta">
+            <div className="panel-cabecera">
+              <h2 id="t-cuenta" className="etiqueta panel-titulo"><Link href="/eventos" className="panel-titulo-link">Eventos <IconoSiguiente size={12} /></Link></h2>
+              {examenes.length > 0 && (
+                <button type="button" className="ui-link panel-accion cuenta-exacta" aria-pressed={exacta} onClick={cambiarExacta}>
+                  <IconoReloj size={14} />Cuenta regresiva
+                </button>
+              )}
+            </div>
+            <div className="inicio-scroll">
+              <CuentaRegresiva examenes={examenes} exacta={exacta} />
+            </div>
+            {examenes.length > 3 && <Link href="/eventos" className="panel-pie">Ver todos <IconoSiguiente size={15} /></Link>}
+          </section>
+
+          <section className="panel" aria-labelledby="t-materias">
+            <div className="panel-cabecera">
+              <h2 id="t-materias" className="etiqueta panel-titulo"><Link href="/cuatrimestre" className="panel-titulo-link">Materias <IconoSiguiente size={12} /></Link></h2>
+              {cursando.length > 0 && <span className="panel-accion md-tenue num">{cursando.length}</span>}
+            </div>
+            <div className="inicio-scroll">
+              <MateriasCursando cursando={cursando} horario={horario} />
+            </div>
+          </section>
+        </div>
       </div>
 
-      <SemanaTira hoy={ahora} elegido={dia} horario={horario} eventos={eventos} onElegir={iso => setElegido(iso === hoyISO ? null : iso)} />
-
-      <section className="panel">
+      <section className="panel inicio-carrera">
         <BarraCarrera career={careerData} estados={materias} />
       </section>
     </main>
   );
 }
-
