@@ -16,7 +16,8 @@ import TimeField from '../ui/TimeField';
 import GradePicker from '../ui/GradePicker';
 import ConfirmModal from '../ConfirmModal';
 import PanelLateral from './PanelLateral';
-import IconoCerrar, { IconoLapiz, IconoMas } from '../ui/IconoCerrar';
+import IconoCerrar, { IconoLapiz, IconoMas, IconoSiguiente } from '../ui/IconoCerrar';
+import { agruparComisiones, carreraPropia } from '../../domain/services/comisiones';
 import DuracionTag from '../ui/DuracionTag';
 
 const ETIQUETA_ESTADO: Record<EstadoMateria, string> = {
@@ -30,7 +31,8 @@ interface MateriaDetalleProps {
 }
 
 export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
-  const { detalles, materias, actualizarDetalleMateria, careerData, user } = usePlan();
+  const { detalles, materias, actualizarDetalleMateria, careerData, careerId, user } = usePlan();
+  const propia = carreraPropia(careerId); // null fuera de la UTN: sin agrupar
   const materia = careerData.getSubjectById(id);
   const detalle = detalles[id];
   const eventos = [...(detalle?.eventos ?? [])].sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora ?? '').localeCompare(b.hora ?? ''));
@@ -46,6 +48,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
   const [errorHorario, setErrorHorario] = useState<string | null>(null);
   const [notaPara, setNotaPara] = useState<string | null>(null);
   const [editando, setEditando] = useState<EventoAcademico | null>(null);
+  const [abiertas, setAbiertas] = useState<string[]>([]);
   const [borrar, setBorrar] = useState<{ tipo: 'evento' | 'horario'; id: string } | null>(null);
   const [dificultad, setDificultad] = useState<{ promedio: number; total: number } | null>(null);
 
@@ -169,25 +172,40 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
             <h2 id={`md-horario-${id}`} className="etiqueta panel-titulo">Horario de cursada</h2>
             {materia.comisiones && materia.comisiones.length > 0 ? (
               <div className="md-comisiones" role="radiogroup" aria-label="Comisión">
-                {materia.comisiones.map(c => {
-                  const elegida = detalle?.comision === c.id;
+                {agruparComisiones(materia.comisiones, propia).map((g, gi) => {
+                  // La carrera propia (o todo, fuera de la UTN) a la vista; las demás plegadas,
+                  // salvo la que tenga la comisión elegida.
+                  const abierto = !propia || gi === 0 || abiertas.includes(g.carrera) || g.comisiones.some(c => c.id === detalle?.comision);
                   return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={elegida}
-                      className={`md-comision${elegida ? ' elegida' : ''}`}
-                      onClick={() => actualizarDetalleMateria(id, d => ({ ...d, comision: c.id }))}
-                    >
-                      <span className="md-comision-cab">
-                        <strong>Comisión {c.id}</strong>
-                        <span className="md-tenue">{ETIQUETA_DURACION[c.duration ?? 'A'] ?? 'Anual'}</span>
-                      </span>
-                      {c.dias.map((d, i) => (
-                        <span key={i} className="md-comision-dia"><span>{d.nombre}</span><span className="num">{d.inicio}–{d.fin}</span></span>
-                      ))}
-                    </button>
+                    <div key={g.carrera} className="md-comisiones-grupo">
+                      {propia && gi > 0 && (
+                        <button type="button" className="md-comisiones-toggle" aria-expanded={abierto}
+                          onClick={() => setAbiertas(a => (a.includes(g.carrera) ? a.filter(x => x !== g.carrera) : [...a, g.carrera]))}>
+                          <IconoSiguiente size={13} /> {g.carrera} <span className="md-tenue num">{g.comisiones.length}</span>
+                        </button>
+                      )}
+                      {abierto && g.comisiones.map(c => {
+                        const elegida = detalle?.comision === c.id;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={elegida}
+                            className={`md-comision${elegida ? ' elegida' : ''}`}
+                            onClick={() => actualizarDetalleMateria(id, d => ({ ...d, comision: c.id }))}
+                          >
+                            <span className="md-comision-cab">
+                              <strong>Comisión {c.id}</strong>
+                              <span className="md-tenue">{ETIQUETA_DURACION[c.duration ?? 'A'] ?? 'Anual'}</span>
+                            </span>
+                            {c.dias.map((d, i) => (
+                              <span key={i} className="md-comision-dia"><span>{d.nombre}</span><span className="num">{d.inicio}–{d.fin}</span></span>
+                            ))}
+                          </button>
+                        );
+                      })}
+                    </div>
                   );
                 })}
               </div>

@@ -1556,3 +1556,11 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   .sim { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: start; }
   .sim-seccion + .sim-seccion { border-left: 1px solid var(--border); padding-left: 28px; }
 }
+.md-comisiones-grupo { display: contents; }
+.md-comisiones-toggle {
+  display: flex; align-items: center; gap: 6px; padding: 6px 2px; border: none; background: none;
+  color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left;
+}
+.md-comisiones-toggle:hover { color: var(--text-strong); }
+.md-comisiones-toggle svg { transition: transform .15s; }
+.md-comisiones-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
