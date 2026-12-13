@@ -13,6 +13,7 @@ import Select from '../../src/components/ui/Select';
 import HorarioSemanal from '../../src/components/HorarioSemanal';
 import ConfirmModal from '../../src/components/ConfirmModal';
 import DuracionTag from '../../src/components/ui/DuracionTag';
+import { carreraDeComision, carreraPropia } from '../../src/domain/services/comisiones';
 
 const KEY = 'borradorCuatrimestre';
 type Cuatri = '1' | '2';
@@ -20,7 +21,8 @@ type Cuatri = '1' | '2';
 const compatible = (duration: string | undefined, cuatri: Cuatri) => !duration || duration === 'A' || duration === 'C' || duration === cuatri;
 
 export default function Cuatrimestre() {
-  const { careerData, materias, detalles, cambiarEstadoMateria, actualizarDetalleMateria } = usePlan();
+  const { careerData, careerId, materias, detalles, cambiarEstadoMateria, actualizarDetalleMateria } = usePlan();
+  const propia = carreraPropia(careerId);
   const ahora = useAhora();
   // null = el alumno todavía no tocó nada: el borrador se deriva de lo que ya
   // cursa. Lo guardado en el navegador (si hay) gana.
@@ -74,7 +76,9 @@ export default function Cuatrimestre() {
 
   const fila = (m: Materia) => {
     const incluida = m.id in borrador.elecciones;
-    const comisiones = (m.comisiones ?? []).filter(c => compatible(c.duration, borrador.cuatri));
+    // Las de tu carrera primero; las de otras carreras quedan disponibles abajo.
+    const todas = (m.comisiones ?? []).filter(c => compatible(c.duration, borrador.cuatri));
+    const comisiones = [...todas.filter(c => carreraDeComision(c.id) === propia), ...todas.filter(c => carreraDeComision(c.id) !== propia)];
     return (
       <li key={m.id} className={`cuatri-materia${incluida ? ' incluida' : ''}`}>
         <button type="button" role="checkbox" aria-checked={incluida} className="cuatri-check" onClick={() => alternar(m)}>

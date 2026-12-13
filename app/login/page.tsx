@@ -13,7 +13,7 @@ import { CARRERAS_POR_UNI, UNIVERSIDADES } from '../../src/lib/data/carreras';
 const FUNCIONES = [
   { icono: ICONOS.plan, titulo: 'Tu plan de estudios', texto: 'Marcá lo que aprobaste y cursás, y mirá qué materias destrabás.' },
   { icono: ICONOS.horario, titulo: 'Tu semana', texto: 'Horarios por comisión y lo que tenés hoy, de un vistazo.' },
-  { icono: ICONOS.examenes, titulo: 'Exámenes y finales', texto: 'Parciales, entregas y mesas de final con cuenta regresiva.' },
+  { icono: ICONOS.examenes, titulo: 'Eventos', texto: 'Parciales, entregas y mesas de final con cuenta regresiva.' },
   { icono: ICONOS.cuatrimestre, titulo: 'Armá tu cuatrimestre', texto: 'Elegí qué cursar y detectá choques de horario antes de anotarte.' },
 ];
 
@@ -129,7 +129,7 @@ export default function LoginPage() {
             <span className="shell-logo-acento">Académico</span>
           </span>
         </div>
-        <p className="login-lema">El copiloto de tu cursada: plan, horarios y exámenes en un solo lugar.</p>
+        <p className="login-lema">El copiloto de tu cursada: plan, horarios y eventos en un solo lugar.</p>
 
         <ul className="login-funciones">
           {FUNCIONES.map(f => (

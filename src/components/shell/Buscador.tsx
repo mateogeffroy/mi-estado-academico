@@ -11,7 +11,7 @@ import { ETIQUETA_TIPO } from '../../domain/services/eventos';
 import { nombreLimpio } from '../../domain/services/agenda';
 import { ICONOS, SECCIONES } from './navegacion';
 
-const ETIQUETA_GRUPO: Record<ItemBusqueda['tipo'], string> = { seccion: 'Sección', materia: 'Materia', examen: 'Examen' };
+const ETIQUETA_GRUPO: Record<ItemBusqueda['tipo'], string> = { seccion: 'Sección', materia: 'Materia', examen: 'Evento' };
 
 export function useAtajoBuscar(abrir: () => void) {
   useEffect(() => {
@@ -67,7 +67,7 @@ export default function Buscador({ abierto, onCerrar }: { abierto: boolean; onCe
         <input
           autoFocus
           value={q}
-          placeholder="Buscá una materia, un examen o una sección"
+          placeholder="Buscá una materia, un evento o una sección"
           aria-label="Buscar"
           role="combobox"
           aria-expanded="true"

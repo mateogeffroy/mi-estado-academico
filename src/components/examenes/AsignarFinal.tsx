@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import { usePlan } from '../../context/PlanContext';
 import { eventosRepository } from '../../infrastructure/repositorios';
-import { actualizarEvento, agregarEvento } from '../../application/useCases/gestionarEventos';
+import { actualizarEvento, agregarEvento, borrarEvento } from '../../application/useCases/gestionarEventos';
 import { getInhabiles } from '../../lib/data/calendario';
 import { mesasDeFinal } from '../../domain/services/finales';
 import { fechaISO, parseFechaLocal } from '../../domain/services/agenda';
 import { diasHasta } from '../../domain/services/examenes';
 import Select from '../ui/Select';
 import DateField, { formatearFechaCorta } from '../ui/DateField';
-import { IconoCheck } from '../ui/IconoCerrar';
+import IconoCerrar, { IconoCheck } from '../ui/IconoCerrar';
+import ConfirmModal from '../ConfirmModal';
 
 const OTRA = 'otra';
 
@@ -30,6 +31,7 @@ export default function AsignarFinal({ materiaId }: { materiaId: string }) {
   const [otra, setOtra] = useState(fechaISO(hoy));
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [desanotar, setDesanotar] = useState(false);
 
   if (anotado && !editando) {
     const dias = diasHasta(anotado.fecha, hoy);
@@ -42,6 +44,21 @@ export default function AsignarFinal({ materiaId }: { materiaId: string }) {
           <span className="af-cuenta">{dias === 0 ? 'Es hoy' : `Faltan ${dias} ${dias === 1 ? 'día' : 'días'}`}</span>
         </span>
         <button type="button" className="boton secundario" onClick={() => { setEleccion(anotado.fecha); setEditando(true); }}>Cambiar</button>
+        <button type="button" className="ui-icon-btn" aria-label="Desanotarme del final" onClick={() => setDesanotar(true)}><IconoCerrar size={16} /></button>
+        <ConfirmModal
+          isOpen={desanotar}
+          title="Desanotarte del final"
+          message={`¿Seguro? Se borra el final del ${fechaLarga} y deja de aparecer en Eventos.`}
+          confirmText="Sí, desanotarme"
+          isDanger
+          onConfirm={async () => {
+            setDesanotar(false);
+            if (!user) return;
+            await borrarEvento(user.id, anotado.id, eventosRepository);
+            await actualizarDetalleMateria(materiaId, d => ({ ...d, eventos: (d.eventos ?? []).filter(e => e.id !== anotado.id) }));
+          }}
+          onCancel={() => setDesanotar(false)}
+        />
       </div>
     );
   }

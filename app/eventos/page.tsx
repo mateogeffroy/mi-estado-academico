@@ -22,7 +22,7 @@ function agruparPorSemana(examenes: ExamenProximo[], hoy: Date) {
   return grupos.filter(g => g.items.length);
 }
 
-export default function Examenes() {
+export default function Eventos() {
   const ahora = useAhora();
   const { careerData, materias } = usePlan();
   const { cursando, eventos, nombreDe } = useCursada();
@@ -37,18 +37,18 @@ export default function Examenes() {
     <main className="pantalla">
       <header className="pantalla-cabecera">
         <div>
-          <h1 className="logo">Mis <span>exámenes</span></h1>
+          <h1 className="logo">Mis <span>eventos</span></h1>
           <p className="pantalla-sub">
-            {examenes.length ? <>Próximo en <span className="num">{examenes[0].dias === 0 ? 'hoy' : `${examenes[0].dias} días`}</span>: {examenes[0].materia}</> : 'Sin exámenes por delante'}
+            {examenes.length ? <>Próximo en <span className="num">{examenes[0].dias === 0 ? 'hoy' : `${examenes[0].dias} días`}</span>: {examenes[0].materia}</> : 'Sin eventos por delante'}
           </p>
         </div>
-        <button type="button" className="boton" onClick={() => setAgregando(true)}><IconoMas /> Agregar examen</button>
+        <button type="button" className="boton" onClick={() => setAgregando(true)}><IconoMas /> Agregar evento</button>
       </header>
 
       {agregando && (
-        <PanelLateral ariaLabel="Agregar examen" onCerrar={cerrarForm}>
+        <PanelLateral ariaLabel="Agregar evento" onCerrar={cerrarForm}>
           <div className="md">
-            <h2 className="md-titulo">Agregar examen</h2>
+            <h2 className="md-titulo">Agregar evento</h2>
             {opcionesMateria.length ? (
               <FormEvento materias={opcionesMateria} onListo={cerrarForm} />
             ) : (

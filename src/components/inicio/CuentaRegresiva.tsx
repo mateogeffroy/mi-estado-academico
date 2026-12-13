@@ -18,13 +18,13 @@ interface CuentaRegresivaProps {
   exacta?: boolean;
 }
 
-export default function CuentaRegresiva({ examenes, limite = 4, exacta = false }: CuentaRegresivaProps) {
+export default function CuentaRegresiva({ examenes, limite = 3, exacta = false }: CuentaRegresivaProps) {
   const ahora = useAhora(exacta ? 1000 : 60_000);
   if (examenes.length === 0) {
     return (
       <div className="vacio">
-        <p>No tenés exámenes cargados.</p>
-        <Link href="/examenes" className="ui-link">Agregar un examen</Link>
+        <p>No tenés eventos cargados.</p>
+        <Link href="/eventos" className="ui-link">Agregar un evento</Link>
       </div>
     );
   }

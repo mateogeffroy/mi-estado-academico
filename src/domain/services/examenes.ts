@@ -1,5 +1,4 @@
 import { EventoAcademico } from '../entities/Progreso';
-import { esExamen } from './eventos';
 import { parseFechaLocal } from './agenda';
 
 export interface ExamenProximo {
@@ -22,7 +21,6 @@ export function proximosExamenes(
   hoy: Date
 ): ExamenProximo[] {
   return eventos
-    .filter(e => esExamen(e.tipo))
     .map(e => ({ evento: e, materia: nombreDe(e.materiaId), dias: diasHasta(e.fecha, hoy) }))
     .filter(e => e.dias >= 0)
     .sort((a, b) => a.dias - b.dias || (a.evento.hora ?? '99').localeCompare(b.evento.hora ?? '99'));

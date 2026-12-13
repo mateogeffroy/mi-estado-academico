@@ -2,7 +2,6 @@
 
 import { BloqueClase, Dia, DIAS, fechaISO } from '../../domain/services/agenda';
 import { EventoAcademico } from '../../domain/entities/Progreso';
-import { esExamen } from '../../domain/services/eventos';
 
 interface SemanaTiraProps {
   hoy: Date;
@@ -25,7 +24,7 @@ export default function SemanaTira({ hoy, elegido, horario, eventos, onElegir }:
       {diasDeLaSemana(hoy, horario).map((d, i) => {
         const iso = fechaISO(d);
         const clases = horario[DIAS[i]].length;
-        const examen = eventos.find(e => e.fecha === iso && esExamen(e.tipo));
+        const examen = eventos.find(e => e.fecha === iso);
         return (
           <button
             key={iso}
@@ -37,7 +36,7 @@ export default function SemanaTira({ hoy, elegido, horario, eventos, onElegir }:
           >
             <span className="semana-nombre">{DIAS[i].slice(0, 3)} <span className="num">{d.getDate()}</span></span>
             <span className={`semana-info${examen ? ' examen' : ''}`}>
-              {examen ? examen.nombre || 'Examen' : clases ? <><span className="num">{clases}</span> {clases === 1 ? 'clase' : 'clases'}</> : 'Libre'}
+              {examen ? examen.nombre || 'Evento' : clases ? <><span className="num">{clases}</span> {clases === 1 ? 'clase' : 'clases'}</> : 'Libre'}
             </span>
           </button>
         );

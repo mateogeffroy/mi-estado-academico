@@ -13,7 +13,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 import Select from '../../src/components/ui/Select';
 import PanelLateral from '../../src/components/materia/PanelLateral';
 import { IconoMas } from '../../src/components/ui/IconoCerrar';
-import { proyectarEgreso } from '../../src/domain/services/proyeccion';
+import { proyectarEgreso, ritmoReal } from '../../src/domain/services/proyeccion';
 import { CARRERAS_POR_UNI, UNIVERSIDADES, nombreCarrera } from '../../src/lib/data/carreras';
 
 export default function PerfilPage() {
@@ -22,7 +22,10 @@ export default function PerfilPage() {
   const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera } = usePlan();
   const { ALL } = careerData;
   const restantes = Math.max(stats.totalMaterias - stats.aprobadas, 0);
-  const egreso = restantes > 0 ? proyectarEgreso(restantes, stats.cursando, new Date()) : null;
+  // Ritmo real (aprobadas por cuatrimestre en el último año); sin años cargados, las que cursás.
+  const real = ritmoReal(ALL.filter(m => materias[m.id] === 'aprobada' && !m.isElectivePlaceholder).map(m => detalles[m.id]?.anioAprobada), new Date());
+  const ritmo = real ?? stats.cursando;
+  const egreso = restantes > 0 ? proyectarEgreso(restantes, ritmo, new Date()) : null;
 
   const [isMounted, setIsMounted] = useState(false);
   const [chartWidth, setChartWidth] = useState(0);
@@ -221,7 +224,7 @@ export default function PerfilPage() {
             </div>
             <p className="perfil-proyeccion">
               {egreso
-                ? <>Si mantenés este ritmo (<span className="num">{stats.cursando}</span> por cuatrimestre), te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</>
+                ? <>Si mantenés {real ? 'tu ritmo del último año' : 'este ritmo'} (<span className="num">{Number(ritmo.toFixed(1)).toLocaleString('es-AR')}</span> {real ? 'aprobadas' : 'materias'} por cuatrimestre), te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</>
                 : restantes === 0 ? '¡Ya aprobaste todas las materias del plan!' : <>Elegí qué cursar en <Link href="/cuatrimestre" className="ui-link">Cuatrimestre</Link> para ver cuándo te recibís.</>}
             </p>
           </section>
@@ -391,11 +394,10 @@ export default function PerfilPage() {
           materiaName={selectedMateria?.name || ''} 
           initialNota={selectedMateria ? detalles[selectedMateria?.id]?.notaFinal : null}
           initialDificultad={selectedMateria ? detalles[selectedMateria?.id]?.dificultad : null}
-          onSubmit={(nota, dificultad) => { 
+          initialAnio={selectedMateria ? detalles[selectedMateria.id]?.anioAprobada : null}
+          onSubmit={(nota, dificultad, anio) => { 
             if (selectedMateria) { 
-              actualizarDetalleMateria(selectedMateria.id, { 
-                ...detalles[selectedMateria.id], notaFinal: nota, dificultad: dificultad 
-              }); 
+              actualizarDetalleMateria(selectedMateria.id, d => ({ ...d, notaFinal: nota, dificultad, anioAprobada: anio })); 
             } 
           }}
         />
