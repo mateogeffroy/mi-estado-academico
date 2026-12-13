@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { proyectarEgreso } from './proyeccion';
+import { proyectarEgreso, ritmoReal } from './proyeccion';
 
 const dic = new Date(2026, 11, 9); // 2º cuatrimestre de 2026
 
@@ -20,5 +20,17 @@ describe('proyectarEgreso', () => {
 
   it('sin ritmo no hay proyección', () => {
     expect(proyectarEgreso(10, 0, dic)).toBeNull();
+  });
+});
+
+describe('ritmoReal', () => {
+  it('aprobadas del año pasado y el actual por cuatrimestre transcurrido', () => {
+    // dic 2026: 2025 completo + 2 cuatrimestres de 2026 = 4
+    expect(ritmoReal([2026, 2026, 2025, 2025, 2025, 2024, null], dic)).toBe(5 / 4);
+    // abril 2026: 2025 completo + el 1º en curso = 3
+    expect(ritmoReal([2026, 2025, 2025], new Date(2026, 3, 1))).toBe(1);
+  });
+  it('sin años cargados no hay ritmo real', () => {
+    expect(ritmoReal([null, undefined, 2020], dic)).toBeNull();
   });
 });

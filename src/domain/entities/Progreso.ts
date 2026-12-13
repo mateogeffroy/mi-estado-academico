@@ -28,10 +28,11 @@ export interface DetalleMateria {
   comision: string | null;
   horariosCustom: HorarioCustom[];
   eventos: EventoAcademico[];
+  anioAprobada?: number | null; // año en que se aprobó; se pone solo al marcarla y se puede corregir
 }
 
 export function detalleVacio(): DetalleMateria {
-  return { notaFinal: null, dificultad: null, comision: null, horariosCustom: [], eventos: [] };
+  return { notaFinal: null, dificultad: null, comision: null, horariosCustom: [], eventos: [], anioAprobada: null };
 }
 
 // materiaId -> estado

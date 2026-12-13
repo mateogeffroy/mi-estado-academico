@@ -166,11 +166,13 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   const cambiarEstadoMateria = async (id: string, accion: AccionMateria) => {
     try {
       await Sentry.startSpan({ name: 'usecase.cambiarEstadoMateria', op: 'usecase', attributes: { materiaId: id, accion } }, async () => {
-        const { materias: nuevasMaterias, stats: nuevasStats } = await cambiarEstadoMateriaUseCase(
+        const { materias: nuevasMaterias, stats: nuevasStats, detalles: nuevosDetalles } = await cambiarEstadoMateriaUseCase(
           user!.id, id, accion, materiasRef.current, detallesRef.current, careerData, progresoRepository
         );
         materiasRef.current = nuevasMaterias;
         setMaterias(nuevasMaterias);
+        detallesRef.current = nuevosDetalles;
+        setDetalles(nuevosDetalles);
         setStats(nuevasStats);
       });
     } catch (e) {

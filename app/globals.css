@@ -854,7 +854,7 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   padding: 6px;
   animation: ui-pop 0.15s var(--ease);
 }
-.ui-listbox { list-style: none; max-height: 260px; overflow-y: auto; }
+.ui-listbox { list-style: none; max-height: 196px; overflow-y: auto; }
 .ui-option { padding: 8px 10px; border-radius: 6px; cursor: pointer; color: var(--text); }
 .ui-option.activo { background: var(--panel-2); color: var(--text-strong); }
 .ui-option.elegido { font-weight: 600; color: var(--text-strong); }
@@ -1497,7 +1497,7 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .panel-titulo-link:hover { color: var(--text-strong); }
 
 /* Foco con teclado: anillo del color de la app en vez del blanco del navegador */
-:where(a, button, [role="radio"], [tabindex]):focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+:where(a, button, [role="radio"], [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
 
 /* Escala: en monitores grandes todo se agranda en proporción (si no, la app
    queda chiquita en el medio). --zoom corrige las alturas en vh, que el zoom
@@ -1548,3 +1548,11 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 
 /* Ficha de materia: hasta 5 eventos a la vista, el resto scrollea */
 .md-panel .md-eventos { max-height: 300px; overflow-y: auto; }
+
+/* Simulador "¿Qué destrabo?": en escritorio, lo que elegís a la izquierda y
+   lo que destrabás a la derecha, para verlo de una sola vez */
+.panel-lateral:has(> .md > .sim) { width: min(920px, 100%); }
+@media (min-width: 768px) {
+  .sim { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: start; }
+  .sim-seccion + .sim-seccion { border-left: 1px solid var(--border); padding-left: 28px; }
+}

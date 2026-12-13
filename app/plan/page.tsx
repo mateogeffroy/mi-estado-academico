@@ -741,9 +741,10 @@ export default function PlanDeEstudios() {
           materiaName={selectedSubject?.name || ''}
           initialNota={selectedSubject ? detalles[selectedSubject.id]?.notaFinal : null}
           initialDificultad={selectedSubject ? detalles[selectedSubject.id]?.dificultad : null}
-          onSubmit={(nota, dificultad) => {
+          initialAnio={selectedSubject ? detalles[selectedSubject.id]?.anioAprobada : null}
+          onSubmit={(nota, dificultad, anio) => {
             if (selectedSubject) {
-              actualizarDetalleMateria(selectedSubject.id, { ...detalles[selectedSubject.id], notaFinal: nota, dificultad });
+              actualizarDetalleMateria(selectedSubject.id, d => ({ ...d, notaFinal: nota, dificultad, anioAprobada: anio }));
             }
           }}
         />

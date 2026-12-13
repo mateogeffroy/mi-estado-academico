@@ -33,17 +33,25 @@ export async function cambiarEstadoMateria(
   materias: MateriasEstado,
   detalles: DetallesMaterias,
   careerData: CareerData,
-  progresoRepository: ProgresoRepository
-): Promise<ResultadoProgreso> {
+  progresoRepository: ProgresoRepository,
+  hoy: Date = new Date()
+): Promise<ResultadoProgreso & { detalles: DetallesMaterias }> {
   const actual = materias[materiaId] || 'available';
   const nuevoEstado = siguienteEstado(actual, accion);
 
   const materiasEvaluadas = evaluarCorrelatividades({ ...materias, [materiaId]: nuevoEstado }, careerData);
   const stats = calcularEstadisticas(materiasEvaluadas, detalles, careerData);
 
-  await progresoRepository.guardarMateria(userId, materiaId, materiasEvaluadas[materiaId], detalles[materiaId] ?? detalleVacio());
+  // Al aprobarla se anota el año (si ya tenía uno, se respeta); si deja de
+  // estar aprobada, se borra. Alimenta la proyección de egreso.
+  const previo = detalles[materiaId] ?? detalleVacio();
+  const detalle: DetalleMateria = {
+    ...previo,
+    anioAprobada: materiasEvaluadas[materiaId] === 'aprobada' ? (previo.anioAprobada ?? hoy.getFullYear()) : null,
+  };
+  await progresoRepository.guardarMateria(userId, materiaId, materiasEvaluadas[materiaId], detalle);
 
-  return { materias: materiasEvaluadas, stats };
+  return { materias: materiasEvaluadas, stats, detalles: { ...detalles, [materiaId]: detalle } };
 }
 
 // Actualiza el detalle de una materia (nota, dificultad, comisión, horarios
