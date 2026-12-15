@@ -50,6 +50,12 @@ export default function PerfilPage() {
   // tabs por año del plan de estudios.
   const [historialTab, setHistorialTab] = useState<'lista' | 'grafico'>('lista');
   const [ordenHistorial, setOrdenHistorial] = useState<'nivel' | 'aprobacion'>('nivel');
+  const [ascendente, setAscendente] = useState(true);
+  // Tocar el criterio activo invierte el sentido; uno nuevo arranca en su sentido natural.
+  const ordenarPor = (criterio: 'nivel' | 'aprobacion') => {
+    if (criterio === ordenHistorial) setAscendente(!ascendente);
+    else { setOrdenHistorial(criterio); setAscendente(criterio === 'nivel'); }
+  };
 
   useEffect(() => {
     setIsMounted(true);
@@ -133,9 +139,16 @@ export default function PerfilPage() {
     return numA - numB;
   });
 
-  // Por aprobación: la más reciente primero; mismo año, por nivel (sort estable); sin año, al final.
-  const anioDe = (id: string) => detalles[id]?.anioAprobada ?? 0;
-  const historialLista = ordenHistorial === 'nivel' ? aprobadasOrdenadas : [...aprobadasOrdenadas].sort((a, b) => anioDe(b.id) - anioDe(a.id));
+  // Por aprobación: mismo año, por nivel (sort estable); sin año, siempre al final.
+  const anioDe = (id: string) => detalles[id]?.anioAprobada;
+  const historialLista = ordenHistorial === 'nivel'
+    ? (ascendente ? aprobadasOrdenadas : [...aprobadasOrdenadas].reverse())
+    : [...aprobadasOrdenadas].sort((a, b) => {
+        const x = anioDe(a.id), y = anioDe(b.id);
+        if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1);
+        return ascendente ? x - y : y - x;
+      });
+  const flecha = ascendente ? '↑' : '↓';
 
   const materiasConNota = aprobadasOrdenadas.filter(m => detalles[m.id]?.notaFinal != null);
   let sumaAcumulada = 0;
@@ -338,8 +351,8 @@ export default function PerfilPage() {
                 {historialTab === 'lista' && aprobadasOrdenadas.length > 1 && (
                   <div className="historial-orden" role="group" aria-label="Ordenar materias">
                     <span>Ordenar por</span>
-                    <button type="button" className={`historial-tab ${ordenHistorial === 'nivel' ? 'active' : ''}`} aria-pressed={ordenHistorial === 'nivel'} onClick={() => setOrdenHistorial('nivel')}>Nivel</button>
-                    <button type="button" className={`historial-tab ${ordenHistorial === 'aprobacion' ? 'active' : ''}`} aria-pressed={ordenHistorial === 'aprobacion'} onClick={() => setOrdenHistorial('aprobacion')}>Aprobación</button>
+                    <button type="button" className={`historial-tab ${ordenHistorial === 'nivel' ? 'active' : ''}`} aria-pressed={ordenHistorial === 'nivel'} onClick={() => ordenarPor('nivel')}>Nivel{ordenHistorial === 'nivel' && ` ${flecha}`}</button>
+                    <button type="button" className={`historial-tab ${ordenHistorial === 'aprobacion' ? 'active' : ''}`} aria-pressed={ordenHistorial === 'aprobacion'} onClick={() => ordenarPor('aprobacion')}>Aprobación{ordenHistorial === 'aprobacion' && ` ${flecha}`}</button>
                   </div>
                 )}
               </div>
