@@ -157,7 +157,7 @@ export default function Cuatrimestre() {
         <section className="panel cuatri-lista" aria-labelledby="t-materias">
           <h2 id="t-materias" className="etiqueta panel-titulo">Podés cursar</h2>
           {candidatas.length === 0 ? (
-            <div className="vacio"><p>No hay materias disponibles: revisá tu plan.</p><Link href="/plan" className="ui-link">Ir al plan</Link></div>
+            <div className="vacio"><p>No hay materias disponibles: revisá tu plan.</p><Link href="/plan" className="boton secundario">Ir al plan</Link></div>
           ) : (
             <ul>
               {grupos.map(([nivel, { obligatorias, electivas }]) => (

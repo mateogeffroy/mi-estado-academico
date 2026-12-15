@@ -49,6 +49,7 @@ export default function PerfilPage() {
   // por separado. Ahora es una sola sección con tabs, mismo patrón que las
   // tabs por año del plan de estudios.
   const [historialTab, setHistorialTab] = useState<'lista' | 'grafico'>('lista');
+  const [ordenHistorial, setOrdenHistorial] = useState<'nivel' | 'aprobacion'>('nivel');
 
   useEffect(() => {
     setIsMounted(true);
@@ -132,6 +133,10 @@ export default function PerfilPage() {
     return numA - numB;
   });
 
+  // Por aprobación: la más reciente primero; mismo año, por nivel (sort estable); sin año, al final.
+  const anioDe = (id: string) => detalles[id]?.anioAprobada ?? 0;
+  const historialLista = ordenHistorial === 'nivel' ? aprobadasOrdenadas : [...aprobadasOrdenadas].sort((a, b) => anioDe(b.id) - anioDe(a.id));
+
   const materiasConNota = aprobadasOrdenadas.filter(m => detalles[m.id]?.notaFinal != null);
   let sumaAcumulada = 0;
   
@@ -180,6 +185,9 @@ export default function PerfilPage() {
         .historial-promedio-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
         .historial-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
         .historial-tab { padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-weight: bold; font-size: 0.85rem; cursor: pointer; transition: all 0.15s; }
+        .historial-orden { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+        .historial-orden .historial-tab { padding: 6px 12px; font-size: 0.8rem; }
+        .historial-anio { flex-shrink: 0; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--aprobada); background: color-mix(in srgb, var(--aprobada) 12%, transparent); white-space: nowrap; }
         .historial-tab.active { border-color: var(--cursando); color: var(--cursando); background: color-mix(in srgb, var(--cursando) 10%, transparent); }
       `}</style>
 
@@ -327,6 +335,13 @@ export default function PerfilPage() {
                 >
                   Evolución
                 </button>
+                {historialTab === 'lista' && aprobadasOrdenadas.length > 1 && (
+                  <div className="historial-orden" role="group" aria-label="Ordenar materias">
+                    <span>Ordenar por</span>
+                    <button type="button" className={`historial-tab ${ordenHistorial === 'nivel' ? 'active' : ''}`} aria-pressed={ordenHistorial === 'nivel'} onClick={() => setOrdenHistorial('nivel')}>Nivel</button>
+                    <button type="button" className={`historial-tab ${ordenHistorial === 'aprobacion' ? 'active' : ''}`} aria-pressed={ordenHistorial === 'aprobacion'} onClick={() => setOrdenHistorial('aprobacion')}>Aprobación</button>
+                  </div>
+                )}
               </div>
 
               {historialTab === 'lista' ? (
@@ -334,7 +349,7 @@ export default function PerfilPage() {
                   <p style={{ color: 'var(--muted)', textAlign: 'center', fontStyle: 'italic', padding: '20px' }}>Todavía no tenés materias aprobadas en esta carrera.</p>
                 ) : (
                   <div style={{ maxHeight: '400px', overflowY: 'auto', paddingRight: '5px' }} className="custom-scrollbar">
-                    {aprobadasOrdenadas.map(m => (
+                    {historialLista.map(m => (
                       <div key={m.id} className="list-row" style={{ cursor: 'pointer', padding: '12px', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} onClick={() => { setSelectedMateria({ id: m.id, name: m.name }); setIsGradeModalOpen(true); }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 0 }}>
                           <span style={{ color: 'var(--muted)', fontSize: '0.75rem', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>Nivel {m.level || '-'}</span>
@@ -342,6 +357,7 @@ export default function PerfilPage() {
                           <span style={{ color: detalles[m.id]?.notaFinal ? 'var(--aprobada)' : 'var(--muted)', fontSize: '0.9rem', fontWeight: 'bold', flexShrink: 0, fontVariantNumeric: 'tabular-nums', paddingLeft: '4px' }}>
                             {detalles[m.id]?.notaFinal ? `Nota: ${detalles[m.id].notaFinal}` : 'Sin nota'}
                           </span>
+                          {!!detalles[m.id]?.anioAprobada && <span className="historial-anio">Aprobada <span className="num">{detalles[m.id].anioAprobada}</span></span>}
                         </div>
                         {!!detalles[m.id]?.dificultad && (
                           <div className="stars-container" style={{ display: 'flex', gap: '2px', marginLeft: '15px', flexShrink: 0 }}>
