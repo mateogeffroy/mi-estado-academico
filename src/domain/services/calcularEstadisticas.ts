@@ -19,7 +19,7 @@ export function calcularEstadisticas(
 
   const aprobadas = ALL.filter((s) => materias[s.id] === 'aprobada' && !s.isElectivePlaceholder).length;
   const cursadas = ALL.filter((s) => materias[s.id] === 'cursada' && !s.isElectivePlaceholder).length;
-  const cursando = ALL.filter((s) => materias[s.id] === 'cursando' && !s.isElectivePlaceholder).length;
+  const cursando = ALL.filter((s) => !s.isElectivePlaceholder && (materias[s.id] === 'cursando' || (materias[s.id] === 'cursada' && !!detalles[s.id]?.recursando))).length;
 
   const total = core.length + electivas.filter((s) => ['cursada', 'aprobada'].includes(materias[s.id])).length;
   const porcentaje = total > 0 ? Math.round((aprobadas / total) * 100) : 0;

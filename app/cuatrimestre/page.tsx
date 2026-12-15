@@ -14,6 +14,9 @@ import HorarioSemanal from '../../src/components/HorarioSemanal';
 import ConfirmModal from '../../src/components/ConfirmModal';
 import DuracionTag from '../../src/components/ui/DuracionTag';
 import { carreraDeComision, carreraPropia } from '../../src/domain/services/comisiones';
+import { horasElectivas, horasSemanales } from '../../src/domain/services/electivas';
+import { simularDestrabe } from '../../src/domain/services/simularDestrabe';
+import { proyectarEgreso } from '../../src/domain/services/proyeccion';
 
 const KEY = 'borradorCuatrimestre';
 type Cuatri = '1' | '2';
@@ -21,7 +24,7 @@ type Cuatri = '1' | '2';
 const compatible = (duration: string | undefined, cuatri: Cuatri) => !duration || duration === 'A' || duration === 'C' || duration === cuatri;
 
 export default function Cuatrimestre() {
-  const { careerData, careerId, materias, detalles, cambiarEstadoMateria, actualizarDetalleMateria } = usePlan();
+  const { careerData, careerId, materias, detalles, stats, cambiarEstadoMateria, actualizarDetalleMateria } = usePlan();
   const propia = carreraPropia(careerId);
   const ahora = useAhora();
   // null = el alumno todavía no tocó nada: el borrador se deriva de lo que ya
@@ -35,13 +38,17 @@ export default function Cuatrimestre() {
   const [listo, setListo] = useState(false);
 
   const candidatas = careerData.ALL.filter(
-    m => !m.isElectivePlaceholder && (materias[m.id] === 'available' || materias[m.id] === 'cursando')
+    m => !m.isElectivePlaceholder && ['available', 'cursando', 'cursada'].includes(materias[m.id])
   );
+  // Cursadas sin final: se pueden recursar (p. ej. para promocionar). Siguen
+  // 'cursada' para no romper correlatividades; se marcan con recursando.
+  const recursando = (id: string) => materias[id] === 'cursada' && !!detalles[id]?.recursando;
+  const paraRecursar = candidatas.filter(m => materias[m.id] === 'cursada');
 
   const borrador: Borrador = guardado ?? {
     cuatri: getCuatrimestreActual(),
     elecciones: Object.fromEntries(
-      careerData.ALL.filter(m => materias[m.id] === 'cursando' && !m.isElectivePlaceholder).map(m => [m.id, detalles[m.id]?.comision ?? null])
+      careerData.ALL.filter(m => !m.isElectivePlaceholder && (materias[m.id] === 'cursando' || recursando(m.id))).map(m => [m.id, detalles[m.id]?.comision ?? null])
     ),
   };
 
@@ -59,7 +66,7 @@ export default function Cuatrimestre() {
   // Agrupadas por nivel; las electivas toman el nivel de ELECTIVAS.
   const nivelElectiva = new Map(Object.entries(careerData.ELECTIVAS ?? {}).flatMap(([n, ms]) => ms.map(m => [m.id, Number(n)] as const)));
   const porNivel = new Map<number, { obligatorias: Materia[]; electivas: Materia[] }>();
-  for (const m of candidatas) {
+  for (const m of candidatas.filter(m => materias[m.id] !== 'cursada')) {
     const nivel = nivelElectiva.get(m.id) ?? m.level ?? 0;
     const g = porNivel.get(nivel) ?? { obligatorias: [], electivas: [] };
     (nivelElectiva.has(m.id) ? g.electivas : g.obligatorias).push(m);
@@ -83,9 +90,14 @@ export default function Cuatrimestre() {
       <li key={m.id} className={`cuatri-materia${incluida ? ' incluida' : ''}`}>
         <button type="button" role="checkbox" aria-checked={incluida} className="cuatri-check" onClick={() => alternar(m)}>
           <span className="cuatri-caja" aria-hidden="true">{incluida ? '✓' : ''}</span>
+          {m.num && <span className="cuatri-num num">{m.num}</span>}
           <span className="cuatri-nombre">{nombreLimpio(m.name)}</span>
-          <DuracionTag duration={m.duration} />
-          {materias[m.id] === 'cursando' && <span className="md-tenue">cursando</span>}
+          <span className="cuatri-datos">
+            {horasSemanales(m.hours) && <span className="num md-tenue">{horasSemanales(m.hours)} hs</span>}
+            <DuracionTag duration={m.duration} />
+            {materias[m.id] === 'cursando' && <span className="cuatri-estado">cursando</span>}
+            {recursando(m.id) && <span className="cuatri-estado">recursando</span>}
+          </span>
         </button>
         {incluida && (
           m.comisiones?.length ? (
@@ -109,6 +121,18 @@ export default function Cuatrimestre() {
   };
 
   const elegidas = careerData.ALL.filter(m => m.id in borrador.elecciones);
+  const ids = new Set(elegidas.map(m => m.id));
+
+  // Resumen: carga semanal, egreso si se aprueba todo a este ritmo, qué destraba y electivas.
+  const horasSemana = elegidas.reduce((n, m) => n + (horasSemanales(m.hours) ?? 0), 0);
+  const actual = getCuatrimestreActual(ahora);
+  // El egreso se cuenta desde el cuatrimestre que se arma (puede ser el que viene).
+  const desde = borrador.cuatri === actual ? ahora : borrador.cuatri === '1' ? new Date(ahora.getFullYear() + 1, 2, 1) : new Date(ahora.getFullYear(), 7, 1);
+  const restantes = Math.max(stats.totalMaterias - stats.aprobadas, 0);
+  const egreso = restantes > 0 ? proyectarEgreso(restantes, elegidas.length, desde) : null;
+  const destrabadas = simularDestrabe(materias, Object.fromEntries(elegidas.map(m => [m.id, 'aprobada' as const])), careerData);
+  const electivas = horasElectivas(careerData, materias, ids);
+  const horasDe = new Map(electivas.map(h => [h.nivel, h]));
   const detallesSimulados = useMemo(() => {
     const d = { ...detalles };
     for (const [id, comision] of Object.entries(borrador.elecciones)) {
@@ -126,8 +150,13 @@ export default function Cuatrimestre() {
     setConfirmando(false);
     setGuardando(true);
     for (const m of elegidas) {
-      if (materias[m.id] !== 'cursando') await cambiarEstadoMateria(m.id, 'set_cursando');
       const comision = borrador.elecciones[m.id];
+      if (materias[m.id] === 'cursada') {
+        // Recursar: no se toca el estado (rompería correlativas), solo la marca.
+        if (!recursando(m.id) || comision !== detalles[m.id]?.comision) await actualizarDetalleMateria(m.id, { ...detallesSimulados[m.id], comision, recursando: true });
+        continue;
+      }
+      if (materias[m.id] !== 'cursando') await cambiarEstadoMateria(m.id, 'set_cursando');
       if (comision && comision !== detalles[m.id]?.comision) await actualizarDetalleMateria(m.id, { ...detallesSimulados[m.id], comision });
     }
     localStorage.removeItem(KEY);
@@ -169,13 +198,22 @@ export default function Cuatrimestre() {
                       <button type="button" aria-expanded={abierto(nivel)} onClick={() => setAbiertas(a => ({ ...a, [nivel]: !abierto(nivel) }))}>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
                         Electivas{nivel ? ` de ${nivel}° nivel` : ''}
-                        {bloqueCompleto(nivel) && <span className="md-tenue">· completas</span>}
+                        {horasDe.has(nivel)
+                          ? <span className="md-tenue num">· {horasDe.get(nivel)!.aprobadas}/{horasDe.get(nivel)!.objetivo} hs{bloqueCompleto(nivel) ? ' · completas' : ''}</span>
+                          : bloqueCompleto(nivel) && <span className="md-tenue">· completas</span>}
                       </button>
                     </li>
                   )}
                   {abierto(nivel) && electivas.map(fila)}
                 </Fragment>
               ))}
+              {paraRecursar.length > 0 && (
+                <>
+                  <li className="cuatri-nivel etiqueta">Para recursar</li>
+                  <li className="cuatri-ayuda">Cursadas sin final. Siguen contando como cursadas para las correlativas.</li>
+                  {paraRecursar.map(fila)}
+                </>
+              )}
             </ul>
           )}
         </section>
@@ -183,7 +221,7 @@ export default function Cuatrimestre() {
         <section className="panel cuatri-vista" aria-labelledby="t-vista">
           <div className="panel-cabecera">
             <h2 id="t-vista" className="etiqueta panel-titulo">Cómo queda tu semana</h2>
-            <span className="num md-tenue">{elegidas.length} {elegidas.length === 1 ? 'materia' : 'materias'}</span>
+            <span className="num md-tenue">{elegidas.length} {elegidas.length === 1 ? 'materia' : 'materias'}{horasSemana > 0 && ` · ${horasSemana} hs/sem`}</span>
           </div>
           <div className="horario-panel">
             <HorarioSemanal horario={horario} lunes={lunes} conflictos={enConflicto} />
@@ -198,6 +236,41 @@ export default function Cuatrimestre() {
             </ul>
           )}
           {sinComision.length > 0 && <p className="vacio-sub">Falta elegir comisión en: {sinComision.map(m => nombreLimpio(m.name)).join(', ')}.</p>}
+          {elegidas.length > 0 && (
+            <div className="cuatri-resumen">
+              <div>
+                <h3 className="etiqueta">Si aprobás todo</h3>
+                {egreso
+                  ? <p>A <span className="num">{elegidas.length}</span> {elegidas.length === 1 ? 'materia' : 'materias'} por cuatrimestre te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</p>
+                  : <p>Con esto terminás el plan.</p>}
+                {destrabadas.length > 0 && (
+                  <p className="md-tenue">Destrabás: {destrabadas.slice(0, 6).map(d => nombreLimpio(d.materia.name)).join(', ')}{destrabadas.length > 6 && ` y ${destrabadas.length - 6} más`}.</p>
+                )}
+              </div>
+              {electivas.length > 0 && (
+                <div>
+                  <h3 className="etiqueta">Horas electivas</h3>
+                  <ul className="cuatri-electivas">
+                    {electivas.map(h => {
+                      const pct = (n: number) => `${Math.min(n / h.objetivo, 1) * 100}%`;
+                      return (
+                        <li key={h.nivel}>
+                          <span className="num">{h.nivel}°</span>
+                          <span className="cuatri-barra" aria-hidden="true">
+                            <span className="b-aprobada" style={{ width: pct(h.aprobadas) }} />
+                            <span className="b-curso" style={{ width: pct(h.enCurso) }} />
+                            <span className="b-borrador" style={{ width: pct(h.borrador) }} />
+                          </span>
+                          <span className="num">{h.aprobadas + h.enCurso}/{h.objetivo} hs{h.borrador > 0 && <span className="md-tenue"> (+{h.borrador})</span>}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="vacio-sub">Verde: aprobadas · amarillo: cursando o sin final · celeste: en este borrador.</p>
+                </div>
+              )}
+            </div>
+          )}
           <div className="cuatri-acciones">
             {listo && <span className="nota-resultado bien">¡Listo! Tu cuatrimestre quedó guardado.</span>}
             <button type="button" className="boton" disabled={!elegidas.length || guardando} onClick={() => setConfirmando(true)}>
@@ -211,7 +284,7 @@ export default function Cuatrimestre() {
       <ConfirmModal
         isOpen={confirmando}
         title="Confirmar cuatrimestre"
-        message={`Vas a marcar ${elegidas.length} ${elegidas.length === 1 ? 'materia' : 'materias'} como "cursando" con las comisiones elegidas.${pares.length ? ' Ojo: hay horarios que se superponen.' : ''} Las que destildaste no se modifican.`}
+        message={`Vas a marcar ${elegidas.length} ${elegidas.length === 1 ? 'materia' : 'materias'} como "cursando" (las cursadas, como recursando) con las comisiones elegidas.${pares.length ? ' Ojo: hay horarios que se superponen.' : ''} Las que destildaste no se modifican.`}
         confirmText="Confirmar"
         onConfirm={confirmar}
         onCancel={() => setConfirmando(false)}

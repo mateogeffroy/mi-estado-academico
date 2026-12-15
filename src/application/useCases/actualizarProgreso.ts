@@ -48,6 +48,8 @@ export async function cambiarEstadoMateria(
   const detalle: DetalleMateria = {
     ...previo,
     anioAprobada: materiasEvaluadas[materiaId] === 'aprobada' ? (previo.anioAprobada ?? hoy.getFullYear()) : null,
+    // Recursar solo tiene sentido mientras siga cursada: al aprobarla o quitarla, se apaga.
+    recursando: materiasEvaluadas[materiaId] === 'cursada' && !!previo.recursando,
   };
   await progresoRepository.guardarMateria(userId, materiaId, materiasEvaluadas[materiaId], detalle);
 
