@@ -41,6 +41,9 @@ export interface CareerInfo {
   tituloIntermedio: string;
   tituloFinal: string;
   creditosTotales: number;
+  // Título intermedio: obligatorias y electivas hasta este nivel (incluye el
+  // seminario si lo hay). Sin el dato, no se calcula qué falta para ese título.
+  intermedioHastaNivel?: number;
 }
 
 export interface CareerData {

@@ -1289,8 +1289,6 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .buscador-vacio { padding: 14px 10px; color: var(--muted); }
 
 /* Cuatrimestre */
-.cuatri-grilla { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 16px; align-items: start; }
-.cuatri-lista ul { list-style: none; display: flex; flex-direction: column; }
 .cuatri-materia { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
 .cuatri-materia + .cuatri-materia { border-top: 1px solid var(--border); }
 .cuatri-check { display: flex; align-items: center; gap: 10px; border: none; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
@@ -1298,17 +1296,6 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-materia.incluida .cuatri-caja { background: var(--ink); border-color: var(--ink); }
 .cuatri-nombre { flex: 1; font-weight: 500; }
 .cuatri-materia.incluida .cuatri-nombre { color: var(--text-strong); font-weight: 600; }
-.cuatri-nivel { padding: 14px 0 4px; list-style: none; }
-.cuatri-nivel:first-child { padding-top: 0; }
-.cuatri-nivel-electivas { padding-top: 8px; }
-.cuatri-nivel-electivas button {
-  display: inline-flex; align-items: center; gap: 6px; border: none; background: none; padding: 2px 0; cursor: pointer;
-  font: inherit; font-size: 11.5px; font-style: italic; color: var(--label);
-}
-.cuatri-nivel-electivas button:hover { color: var(--text); }
-.cuatri-nivel-electivas svg { transition: transform 0.15s var(--ease); }
-.cuatri-nivel-electivas button[aria-expanded="true"] svg { transform: rotate(90deg); }
-.cuatri-nivel + .cuatri-materia { border-top: 0; }
 .duracion-tag {
   flex-shrink: 0; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
   color: var(--tag); background: color-mix(in srgb, var(--tag) 14%, transparent);
@@ -1324,18 +1311,33 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-datos { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; }
 .cuatri-estado { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .cuatri-ayuda { list-style: none; font-size: 12px; color: var(--label); padding-bottom: 4px; }
-.cuatri-resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13.5px; }
-.cuatri-resumen > div { display: flex; flex-direction: column; gap: 6px; }
+.cuatri-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; font-size: 13.5px; }
+.cuatri-resumen > .panel { display: flex; flex-direction: column; gap: 8px; }
 .cuatri-resumen strong { color: var(--text-strong); }
 .cuatri-electivas { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-.cuatri-electivas li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; }
+.cuatri-electivas li { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 8px; font-size: 12.5px; }
+/* Wizard: paso 1 (elegir) y paso 2 (ver). */
+.cuatri-paso1 { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.cuatri-form { display: flex; flex-direction: column; gap: 22px; }
+.cuatri-bloque ul { list-style: none; display: flex; flex-direction: column; }
+.cuatri-bloque-titulo { font-size: 15px; font-weight: 700; color: var(--text-strong); padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+.cuatri-electivas-caja { margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel-2); padding: 0 12px; }
+.cuatri-electivas-cab { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; border: none; background: none; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.cuatri-electivas-cab svg { flex-shrink: 0; transition: transform 0.15s var(--ease); }
+.cuatri-electivas-cab[aria-expanded="true"] svg { transform: rotate(90deg); }
+.cuatri-electivas-titulo { font-weight: 600; color: var(--text-strong); }
+.cuatri-electivas-caja.abierta { padding-bottom: 4px; }
+.cuatri-electivas-caja .cuatri-materia:first-child { border-top: 1px solid var(--border); }
+.cuatri-completas { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; color: var(--estado-aprobada); background: color-mix(in srgb, var(--estado-aprobada) 16%, transparent); }
+.cuatri-horas { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 180px; font-size: 12.5px; }
+.cuatri-horas .cuatri-barra { flex: 1; }
+.cuatri-pie { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0 4px; margin-top: 8px; border-top: 1px solid var(--border); background: var(--panel); }
 .cuatri-barra { display: flex; height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
 .cuatri-barra .b-aprobada { background: var(--estado-aprobada); }
 .cuatri-barra .b-curso { background: var(--estado-cursada); }
 .cuatri-barra .b-borrador { background: var(--accent); opacity: 0.7; }
 @media (max-width: 900px) { .cuatri-resumen { grid-template-columns: 1fr; } }
 .cuatri-acciones { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
-@media (max-width: 900px) { .cuatri-grilla { grid-template-columns: 1fr; } }
 
 /* Perfil y Pro */
 .perfil-resumen { display: flex; flex-direction: column; gap: 14px; }
