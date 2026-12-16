@@ -48,4 +48,9 @@ describe('faltantes y títulos', () => {
     expect(faltantes(cuatro, { ...estados, D: 'cursando' })).toContain('2º nivel (5 materias, 2 cursando)');
     expect(titulos(career, { ...estados }, { final: null, intermedio: null }).map(t => t.nombre)).toEqual(['Analista', 'Ingeniero']);
   });
+
+  it('marca el título como "solo finales" cuando ya se cursó todo', () => {
+    const t = titulos(career, { A: 'cursada', SEM: 'cursada', B: 'cursando', C: 'available' }, { final: null, intermedio: null });
+    expect(t.map(x => x.soloFinales)).toEqual([true, false]);
+  });
 });

@@ -1363,6 +1363,13 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-entra { color: var(--estado-aprobada); font-weight: 600; }
 .cuatri-resumen-item { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
 .cuatri-resumen { display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+/* Resumen de carrera: modal ancho, títulos en una columna y el cuatrimestre en la otra. */
+.panel-lateral:has(.cuatri-resumen) { width: min(900px, 100%); }
+@media (min-width: 768px) {
+  .cuatri-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 28px; align-items: start; }
+  .cuatri-resumen-item { padding: 0; border: none; }
+  .cuatri-resumen-item + .cuatri-resumen-item { border-left: 1px solid var(--border); padding-left: 28px; }
+}
 .cuatri-barra-inferior {
   position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   margin: 0 -4px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0;

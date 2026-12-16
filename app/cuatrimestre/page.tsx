@@ -227,7 +227,12 @@ export default function Cuatrimestre() {
       {porTitulo.map(t => (
         <div key={t.nombre} className="cuatri-resumen-item">
           <h3 className="etiqueta">{t.nombre}</h3>
-          {t.faltan.length === 0 ? <p>¡Ya lo tenés!</p> : (
+          {t.faltan.length === 0 ? <p>¡Ya lo tenés!</p> : t.soloFinales ? (
+            <>
+              <p>Ya cursaste todo: solo te {t.faltan.length === 1 ? 'falta un final' : <>faltan <span className="num">{t.faltan.length}</span> finales</>}.</p>
+              <p className="md-tenue">{t.faltan.map(f => f.replace(/^final de /, '')).join(', ')}.</p>
+            </>
+          ) : (
             <>
               <p>
                 {t.egreso

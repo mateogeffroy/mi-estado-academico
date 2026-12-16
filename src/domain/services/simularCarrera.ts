@@ -3,7 +3,8 @@ import { MateriasEstado } from '../entities/Progreso';
 import { evaluarCorrelatividades } from './evaluarCorrelatividades';
 
 export interface Cuatri { anio: number; cuatri: 1 | 2 }
-export interface Titulo { nombre: string; faltan: string[]; egreso: Cuatri | null }
+// soloFinales: ya cursó todo lo que pide el título y solo debe finales.
+export interface Titulo { nombre: string; faltan: string[]; egreso: Cuatri | null; soloFinales: boolean }
 
 const siguiente = ({ anio, cuatri }: Cuatri): Cuatri => (cuatri === 1 ? { anio, cuatri: 2 } : { anio: anio + 1, cuatri: 1 });
 const antes = (a: Cuatri, b: Cuatri) => a.anio * 2 + a.cuatri < b.anio * 2 + b.cuatri;
@@ -152,7 +153,12 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
 export function titulos(career: CareerData, estadosHoy: MateriasEstado, sim: { final: Cuatri | null; intermedio: Cuatri | null }): Titulo[] {
   const { tituloIntermedio, tituloFinal, intermedioHastaNivel } = career.careerInfo;
   const out: Titulo[] = [];
-  if (intermedioHastaNivel && tituloIntermedio) out.push({ nombre: tituloIntermedio, faltan: faltantes(career, estadosHoy, intermedioHastaNivel), egreso: sim.intermedio });
-  out.push({ nombre: tituloFinal, faltan: faltantes(career, estadosHoy), egreso: sim.final });
+  const soloFinales = (hasta?: number) => {
+    const plan = planDe(career, hasta);
+    return plan.obligatorias.every(m => estadosHoy[m.id] === 'aprobada' || estadosHoy[m.id] === 'cursada')
+      && plan.electivas.every(e => horas(e.opciones, estadosHoy, st => st === 'aprobada') >= e.objetivo);
+  };
+  if (intermedioHastaNivel && tituloIntermedio) out.push({ nombre: tituloIntermedio, faltan: faltantes(career, estadosHoy, intermedioHastaNivel), egreso: sim.intermedio, soloFinales: soloFinales(intermedioHastaNivel) });
+  out.push({ nombre: tituloFinal, faltan: faltantes(career, estadosHoy), egreso: sim.final, soloFinales: soloFinales() });
   return out;
 }
