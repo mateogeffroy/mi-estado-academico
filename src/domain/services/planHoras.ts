@@ -9,12 +9,12 @@ import { horasSemanales } from './electivas';
 // careerInfo.horasSinCorrelativas.
 //
 // Horas anuales de una materia: las semanales si es anual; la mitad si es de
-// un cuatrimestre (6 hs/sem en un cuatrimestre = 3 anuales). Las electivas no
-// cuentan, y tampoco lo que no tiene carga semanal (p. ej. la PPS).
+// un cuatrimestre (6 hs/sem en un cuatrimestre = 3 anuales). No cuentan las
+// electivas, lo que ya estás cursando ni lo que no tiene carga semanal (la PPS).
 export function horasPorRegularizar(career: CareerData, estados: MateriasEstado): number {
   return career.ALL
     .filter(m => !m.isElectivePlaceholder && m.annualHours === undefined)
-    .filter(m => estados[m.id] !== 'cursada' && estados[m.id] !== 'aprobada')
+    .filter(m => !['cursando', 'cursada', 'aprobada'].includes(estados[m.id] ?? ''))
     .reduce((n, m) => {
       const semanales = horasSemanales(m.hours) ?? 0;
       return n + (dictado(m) === 'A' ? semanales : semanales / 2);
