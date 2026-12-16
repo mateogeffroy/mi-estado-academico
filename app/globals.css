@@ -1324,6 +1324,11 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 /* La columna del plan entra justo dos tarjetas del tamaño de /plan (200px + 10px de separación). */
 @media (min-width: 901px) { .cuatri-unica { grid-template-columns: 440px minmax(0, 1fr); } }
 .cuatri-unica > .panel { padding: 14px 12px; }
+/* Dos tarjetas por fila siempre, como el Plan en el celular: no dependen del
+   ancho fijo de escritorio (200px), que con la barra de scroll no entraba. */
+.cuatri-panel-materias { scrollbar-gutter: stable; }
+.cuatri-panel-materias .subject-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.cuatri-panel-materias .subject-card { width: 100%; }
 .cuatri .hs { min-width: 480px; }
 .cuatri-panel-materias .year-tabs-row { gap: 8px; }
 .cuatri-panel-materias .year-tabs { margin-left: 0; }
