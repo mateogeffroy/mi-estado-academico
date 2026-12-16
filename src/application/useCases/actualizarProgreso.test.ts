@@ -158,6 +158,14 @@ describe('cambiarEstadoMateria con una cursada que se recursa', () => {
     expect(r.detalles.A.recursando).toBe(false);
   });
 
+  it('desmarcarla la devuelve a cursada; desmarcar una cursada común la borra', async () => {
+    const r = await cambiarEstadoMateria('u', 'A', 'set_available', { A: 'cursada' }, recursando(), careerDeMuestra(), progresoRepositoryFake());
+    expect(r.materias.A).toBe('cursada');
+    expect(r.detalles.A.recursando).toBe(false);
+    const r2 = await cambiarEstadoMateria('u', 'A', 'set_available', r.materias, r.detalles, careerDeMuestra(), progresoRepositoryFake());
+    expect(r2.materias.A).toBe('available');
+  });
+
   it('aprobarla también le saca la marca', async () => {
     const repo = progresoRepositoryFake();
     const r = await cambiarEstadoMateria('u', 'A', 'set_aprobada', { A: 'cursada' }, recursando(), careerDeMuestra(), repo);
