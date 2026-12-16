@@ -18,7 +18,7 @@ export function calcularEstadisticas(
   const electivas = ALL.filter((s) => s.annualHours !== undefined);
 
   const aprobadas = ALL.filter((s) => materias[s.id] === 'aprobada' && !s.isElectivePlaceholder).length;
-  const cursadas = ALL.filter((s) => materias[s.id] === 'cursada' && !s.isElectivePlaceholder).length;
+  const cursadas = ALL.filter((s) => materias[s.id] === 'cursada' && !s.isElectivePlaceholder && !detalles[s.id]?.recursando).length;
   const cursando = ALL.filter((s) => !s.isElectivePlaceholder && (materias[s.id] === 'cursando' || (materias[s.id] === 'cursada' && !!detalles[s.id]?.recursando))).length;
 
   const total = core.length + electivas.filter((s) => ['cursada', 'aprobada'].includes(materias[s.id])).length;

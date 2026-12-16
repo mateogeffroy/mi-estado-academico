@@ -139,3 +139,28 @@ describe('reiniciarProgreso', () => {
     expect(eventosRepository.borrarTodo).toHaveBeenCalledWith('u1');
   });
 });
+
+describe('cambiarEstadoMateria con una cursada que se recursa', () => {
+  const recursando = (): DetallesMaterias => ({ A: { ...detalleVacio(), recursando: true } });
+
+  it('marcarla cursando no la pasa a cursando (rompería correlativas) y conserva la marca', async () => {
+    const repo = progresoRepositoryFake();
+    const r = await cambiarEstadoMateria('u', 'A', 'set_cursando', { A: 'cursada', B: 'available' }, recursando(), careerDeMuestra(), repo);
+    expect(r.materias.A).toBe('cursada');
+    expect(r.materias.B).toBe('available');
+    expect(r.detalles.A.recursando).toBe(true);
+  });
+
+  it('marcarla cursada le saca la marca', async () => {
+    const repo = progresoRepositoryFake();
+    const r = await cambiarEstadoMateria('u', 'A', 'set_cursada', { A: 'cursada' }, recursando(), careerDeMuestra(), repo);
+    expect(r.materias.A).toBe('cursada');
+    expect(r.detalles.A.recursando).toBe(false);
+  });
+
+  it('aprobarla también le saca la marca', async () => {
+    const repo = progresoRepositoryFake();
+    const r = await cambiarEstadoMateria('u', 'A', 'set_aprobada', { A: 'cursada' }, recursando(), careerDeMuestra(), repo);
+    expect(r.detalles.A.recursando).toBe(false);
+  });
+});

@@ -67,7 +67,8 @@ export default function PlanDeEstudios() {
   const closeModal = () => setModalConfig(prev => ({ ...prev, isOpen: false }));
 
   const obtenerEstado = (subject: any): EstadoMateria => {
-    let estado = materias[subject.id];
+    // Una cursada que se recursa se ve como cursando (ver estadosVisibles).
+    let estado = materias[subject.id] === 'cursada' && detalles[subject.id]?.recursando ? 'cursando' : materias[subject.id];
     if (!estado) estado = (subject.level === 1 || subject.isElective || subject.isElectivePlaceholder) ? 'available' : 'disabled';
     return estado;
   };

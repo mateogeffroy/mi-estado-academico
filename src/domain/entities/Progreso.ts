@@ -38,6 +38,14 @@ export function detalleVacio(): DetalleMateria {
 
 // materiaId -> estado
 export type MateriasEstado = Record<string, EstadoMateria>;
+
+// Lo que ve el alumno: una cursada que se está recursando se muestra como
+// "cursando". Solo para pantalla; las correlativas siguen usando el estado real.
+export function estadosVisibles(materias: MateriasEstado, detalles: Record<string, { recursando?: boolean } | undefined>): MateriasEstado {
+  const out = { ...materias };
+  for (const [id, e] of Object.entries(materias)) if (e === 'cursada' && detalles[id]?.recursando) out[id] = 'cursando';
+  return out;
+}
 // materiaId -> detalle
 export type DetallesMaterias = Record<string, DetalleMateria>;
 
