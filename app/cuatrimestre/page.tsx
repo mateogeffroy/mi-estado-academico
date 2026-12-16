@@ -12,14 +12,14 @@ import { detalleVacio } from '../../src/domain/entities/Progreso';
 import Select from '../../src/components/ui/Select';
 import HorarioSemanal from '../../src/components/HorarioSemanal';
 import ConfirmModal from '../../src/components/ConfirmModal';
-import DuracionTag from '../../src/components/ui/DuracionTag';
 import { carreraDeComision, carreraPropia } from '../../src/domain/services/comisiones';
-import { HorasNivel, horasElectivas, horasSemanales } from '../../src/domain/services/electivas';
+import { HorasNivel, horasElectivas } from '../../src/domain/services/electivas';
 import { simularDestrabe } from '../../src/domain/services/simularDestrabe';
-import { dictado, simularCarrera, titulos } from '../../src/domain/services/simularCarrera';
+import { simularCarrera, titulos } from '../../src/domain/services/simularCarrera';
 import PanelLateral from '../../src/components/materia/PanelLateral';
 import MateriaDetailModal from '../../src/components/MateriaDetailModal';
 import ComisionesMateria, { diasDe } from '../../src/components/materia/ComisionesMateria';
+import PlanAnios from '../../src/components/plan/PlanAnios';
 
 const KEY = 'borradorCuatrimestre';
 type Cuatri = '1' | '2';
@@ -83,27 +83,6 @@ export default function Cuatrimestre() {
   // comisiones del todo, la oferta no está cargada y se carga el horario a mano).
   const noSeDicta = (m: Materia) => !!m.comisiones?.length && comisionesDe(m).length === 0;
 
-  // Agrupadas por nivel; las electivas toman el nivel de ELECTIVAS. Las que no
-  // se dictan este cuatrimestre y las cursadas (para recursar) van aparte.
-  const nivelElectiva = new Map(Object.entries(careerData.ELECTIVAS ?? {}).flatMap(([n, ms]) => ms.map(m => [m.id, Number(n)] as const)));
-  const noDisponibles = candidatas.filter(m => noSeDicta(m) && !(m.id in borrador.elecciones));
-  const paraRecursar = candidatas.filter(m => materias[m.id] === 'cursada' && !noDisponibles.includes(m));
-  const porNivel = new Map<number, { obligatorias: Materia[]; electivas: Materia[] }>();
-  for (const m of candidatas.filter(m => materias[m.id] !== 'cursada' && !noDisponibles.includes(m))) {
-    const nivel = nivelElectiva.get(m.id) ?? m.level ?? 0;
-    const g = porNivel.get(nivel) ?? { obligatorias: [], electivas: [] };
-    (nivelElectiva.has(m.id) ? g.electivas : g.obligatorias).push(m);
-    porNivel.set(nivel, g);
-  }
-  const grupos = [...porNivel].sort(([a], [b]) => a - b);
-  // Las electivas de un nivel arrancan desplegadas mientras falten horas en
-  // ese nivel (o si ya elegiste alguna); completas, quedan plegadas en una línea.
-  const [abiertas, setAbiertas] = useState<Record<number, boolean>>({});
-  const bloqueCompleto = (nivel: number) =>
-    careerData.ALL.some(m => m.isElectivePlaceholder && m.level === nivel && materias[m.id] === 'aprobada');
-  const abierto = (nivel: number) =>
-    abiertas[nivel] ?? (!bloqueCompleto(nivel) || (porNivel.get(nivel)?.electivas.some(m => m.id in borrador.elecciones) ?? false));
-
   const elegidas = careerData.ALL.filter(m => m.id in borrador.elecciones);
   const ids = new Set(elegidas.map(m => m.id));
   const detallesSimulados = useMemo(() => {
@@ -149,7 +128,6 @@ export default function Cuatrimestre() {
   const tituloFinal = porTitulo[porTitulo.length - 1];
   const destrabadas = simularDestrabe(materias, Object.fromEntries(elegidas.map(m => [m.id, 'aprobada' as const])), careerData);
   const electivas = horasElectivas(careerData, materias, ids);
-  const horasDe = new Map(electivas.map(h => [h.nivel, h]));
 
   const confirmar = async () => {
     setConfirmando(false);
@@ -196,22 +174,16 @@ export default function Cuatrimestre() {
     if (!m.comisiones?.length) return 'Horario a mano';
     return noSeDicta(m) ? `No se dicta en el ${borrador.cuatri}º` : 'Elegí comisión';
   };
-  const tarjeta = (m: Materia) => {
-    const incluida = m.id in borrador.elecciones;
-    const choca = incluida && DIAS.some(d => horario[d].some(b => b.materiaId === m.id && enConflicto.has(b.id)));
-    return (
-      <div key={m.id} className={`subject-card ${estadoVisible(m.id)} cuatri-tarjeta${incluida ? ' incluida' : ''}`}>
-        <button type="button" className="cuatri-tarjeta-abrir" onClick={() => setAbierta(m.id)} aria-label={`Ver ${nombreLimpio(m.name)} y sus comisiones`}>
-          <span className="subject-num">{m.num}</span>
-          <span className="subject-name">{nombreLimpio(m.name)}</span>
-          <span className="cuatri-tarjeta-tags"><DuracionTag duration={dictado(m)} />{horasSemanales(m.hours) && <span className="subject-hours">{horasSemanales(m.hours)} hs</span>}</span>
-          {incluida && <span className={`cuatri-tarjeta-comision${choca ? ' choca' : ''}`}>{choca && '¡Se pisa! · '}{textoComision(m)}</span>}
-        </button>
-        <button type="button" role="checkbox" aria-checked={incluida} aria-label={`Cursar ${nombreLimpio(m.name)}`} className="cuatri-tarjeta-check" onClick={() => alternar(m)}>
-          {incluida ? '✓' : ''}
-        </button>
-      </div>
-    );
+  // Cómo se marca en el plan lo que está en el borrador: borde de acento y la comisión abajo.
+  const claseTarjeta = (m: Materia) => {
+    if (!(m.id in borrador.elecciones)) return noSeDicta(m) ? 'no-se-dicta' : '';
+    const choca = DIAS.some(d => horario[d].some(b => b.materiaId === m.id && enConflicto.has(b.id)));
+    return `en-borrador${choca ? ' choca' : ''}`;
+  };
+  const extraTarjeta = (m: Materia) => {
+    if (m.id in borrador.elecciones) return <div className="tarjeta-comision">{textoComision(m)}</div>;
+    if (noSeDicta(m)) return <div className="tarjeta-comision">No se dicta en el {borrador.cuatri}º</div>;
+    return null;
   };
 
   // Columna de comisiones de la ficha: las que entran primero, las que chocan al final con el motivo.
@@ -223,11 +195,8 @@ export default function Cuatrimestre() {
     const choquesPorId = new Map(evaluadas.map(e => [e.c.id, e.choques]));
     return (
       <>
-        <button type="button" role="checkbox" aria-checked={incluida} className={`cuatri-cursar${incluida ? ' incluida' : ''}`} onClick={() => alternar(m)}>
-          <span className="cuatri-caja" aria-hidden="true">{incluida ? '✓' : ''}</span>
-          Cursarla en el {borrador.cuatri}º cuatrimestre {anioDelCuatri(borrador.cuatri, ahora)}
-        </button>
-        <div className="md-segunda-titulo">Comisiones y horarios</div>
+        <div className="md-segunda-titulo">Comisiones · {borrador.cuatri}º cuatrimestre {anioDelCuatri(borrador.cuatri, ahora)}</div>
+        <p className="md-tenue md-segunda-ayuda">{incluida ? 'Está en tu cuatrimestre. Tocá otra comisión para cambiarla.' : 'Tocá una comisión para sumarla a tu cuatrimestre.'}</p>
         {m.comisiones?.length ? (
           evaluadas.length ? (
             <ComisionesMateria
@@ -243,8 +212,12 @@ export default function Cuatrimestre() {
             />
           ) : <p className="vacio-sub">No se dicta en el {borrador.cuatri}º cuatrimestre.</p>
         ) : (
-          <p className="vacio-sub">No hay comisiones cargadas. <Link href={`/materia/${m.id}`} className="ui-link">{detalles[m.id]?.horariosCustom?.length ? 'Editar el horario a mano' : 'Cargar el horario a mano'}</Link></p>
+          <>
+            <p className="vacio-sub">No hay comisiones cargadas. <Link href={`/materia/${m.id}`} className="ui-link">{detalles[m.id]?.horariosCustom?.length ? 'Editar el horario a mano' : 'Cargar el horario a mano'}</Link></p>
+            {!incluida && <button type="button" className="boton" onClick={() => alternar(m)}>Cursarla sin horario</button>}
+          </>
         )}
+        {incluida && <button type="button" className="boton secundario md-quitar" onClick={() => { alternar(m); setAbierta(null); }}>Quitar del cuatrimestre</button>}
       </>
     );
   };
@@ -310,48 +283,13 @@ export default function Cuatrimestre() {
           {candidatas.length === 0 ? (
             <div className="vacio"><p>No hay materias disponibles: revisá tu plan.</p><Link href="/plan" className="boton secundario">Ir al plan</Link></div>
           ) : (
-            <div className="cuatri-form">
-              {grupos.map(([nivel, { obligatorias, electivas: electivasNivel }]) => (
-                <details key={nivel} className="cuatri-bloque cuatri-nivel" open>
-                  <summary className="cuatri-bloque-titulo">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-                    {nivel ? `${nivel}° nivel` : 'Ingreso'}
-                    <span className="cuatri-nivel-cuenta num">{[...obligatorias, ...electivasNivel].filter(m => ids.has(m.id)).length} elegidas</span>
-                  </summary>
-                  {obligatorias.length > 0 && <div className="subject-grid">{obligatorias.map(tarjeta)}</div>}
-                  {electivasNivel.length > 0 && (
-                    <div className={`cuatri-electivas-caja${abierto(nivel) ? ' abierta' : ''}`}>
-                      <button type="button" className="cuatri-electivas-cab" aria-expanded={abierto(nivel)} onClick={() => setAbiertas(a => ({ ...a, [nivel]: !abierto(nivel) }))}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-                        <span className="cuatri-electivas-titulo">Electivas</span>
-                        {bloqueCompleto(nivel) && <span className="cuatri-completas">completas</span>}
-                        {horasDe.has(nivel) && barraHoras(horasDe.get(nivel)!)}
-                      </button>
-                      {abierto(nivel) && <div className="subject-grid">{electivasNivel.map(tarjeta)}</div>}
-                    </div>
-                  )}
-                </details>
-              ))}
-              {paraRecursar.length > 0 && (
-                <section className="cuatri-bloque" aria-label="Para recursar">
-                  <h2 className="cuatri-bloque-titulo">Para recursar</h2>
-                  <p className="cuatri-ayuda">Cursadas sin final. Siguen contando como cursadas para las correlativas.</p>
-                  <div className="subject-grid">{paraRecursar.map(tarjeta)}</div>
-                </section>
-              )}
-              {noDisponibles.length > 0 && (
-                <details className="cuatri-bloque cuatri-no-disponibles">
-                  <summary className="cuatri-bloque-titulo">No se dictan en el {borrador.cuatri}º cuatrimestre ({noDisponibles.length})</summary>
-                  <div className="subject-grid">{noDisponibles.map(m => (
-                    <div key={m.id} className="subject-card disabled">
-                      <div className="subject-num">{m.num}</div>
-                      <div className="subject-name">{nombreLimpio(m.name)}</div>
-                      <span className="cuatri-tarjeta-tags"><DuracionTag duration={dictado(m)} /></span>
-                    </div>
-                  ))}</div>
-                </details>
-              )}
-            </div>
+            <PlanAnios
+              storageKey="cuatri_ultima_tab"
+              visible={(_, estado) => estado !== 'aprobada' && estado !== 'disabled'}
+              onMateria={m => setAbierta(m.id)}
+              clase={claseTarjeta}
+              extra={extraTarjeta}
+            />
           )}
         </section>
 

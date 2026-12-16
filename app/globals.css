@@ -1300,7 +1300,6 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .buscador-vacio { padding: 14px 10px; color: var(--muted); }
 
 /* Cuatrimestre */
-.cuatri-caja { width: 18px; height: 18px; flex-shrink: 0; border-radius: 5px; border: 1.5px solid var(--label); display: grid; place-items: center; font-size: 12px; color: var(--on-ink); transition: background 0.12s var(--ease); }
 .duracion-tag {
   flex-shrink: 0; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
   color: var(--tag); background: color-mix(in srgb, var(--tag) 14%, transparent);
@@ -1309,30 +1308,33 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .duracion-tag.c-2 { --tag: var(--cuatri-2); }
 .duracion-tag.c-a { --tag: var(--cuatri-a); }
 .cuatri-conflictos { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--urgent); }
-.cuatri-ayuda { list-style: none; font-size: 12px; color: var(--label); padding-bottom: 4px; }
 .cuatri-resumen strong { color: var(--text-strong); }
 .cuatri-electivas { list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .cuatri-electivas li { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 8px; font-size: 12.5px; }
 /* Wizard: paso 1 (elegir) y paso 2 (ver). */
-.cuatri-form { display: flex; flex-direction: column; gap: 22px; }
-.cuatri-bloque ul { list-style: none; display: flex; flex-direction: column; }
-.cuatri-bloque-titulo { font-size: 15px; font-weight: 700; color: var(--text-strong); padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
-.cuatri-electivas-caja { margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel-2); padding: 0 12px; }
-.cuatri-electivas-cab { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; border: none; background: none; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
-.cuatri-electivas-cab svg { flex-shrink: 0; transition: transform 0.15s var(--ease); }
-.cuatri-electivas-cab[aria-expanded="true"] svg { transform: rotate(90deg); }
 .cuatri-electivas-titulo { font-weight: 600; color: var(--text-strong); }
-.cuatri-electivas-caja.abierta { padding-bottom: 4px; }
-.cuatri-completas { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; color: var(--estado-aprobada); background: color-mix(in srgb, var(--estado-aprobada) 16%, transparent); }
 .cuatri-horas { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: 1 1 120px; min-width: 0; max-width: 240px; font-size: 12.5px; }
 .cuatri-horas .cuatri-barra { flex: 1; min-width: 40px; }
 .cuatri-horas > .num { white-space: nowrap; }
-.cuatri-electivas-cab { min-width: 0; flex-wrap: wrap; }
 /* Pantalla única: materias a la izquierda, semana a la derecha, barra fija abajo. */
 .cuatri { padding-bottom: 0; }
 /* La lista mide lo mismo que la semana: no aporta alto a la fila (height: 0)
    y se estira a la altura que marca la grilla; lo que sobra, scrollea adentro. */
-.cuatri-unica { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; align-items: stretch; }
+.cuatri-unica { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch; }
+/* La columna del plan entra justo dos tarjetas del tamaño de /plan (200px + 10px de separación). */
+@media (min-width: 901px) { .cuatri-unica { grid-template-columns: 440px minmax(0, 1fr); } }
+.cuatri-unica > .panel { padding: 14px 12px; }
+.cuatri .hs { min-width: 480px; }
+.cuatri-panel-materias .year-tabs-row { gap: 8px; }
+.cuatri-panel-materias .year-tabs { margin-left: 0; }
+/* Tarjetas en el borrador: borde de acento y la comisión abajo; las que chocan, en naranja. */
+.subject-card.en-borrador { box-shadow: 0 0 0 2px var(--accent); }
+.subject-card.en-borrador.choca { box-shadow: 0 0 0 2px var(--urgent); }
+.subject-card.no-se-dicta { opacity: 0.5; }
+.tarjeta-comision { margin-top: 6px; padding: 6px 20px 0 0; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); font-size: 0.68rem; font-weight: 600; }
+.subject-card.choca .tarjeta-comision::before { content: '¡Se pisa! · '; }
+.md-segunda-ayuda { margin: -4px 0 2px; font-size: 0.82rem; }
+.md-quitar { align-self: flex-start; margin-top: 6px; }
 .cuatri-panel-materias { height: 0; min-height: 100%; overflow-y: auto; }
 .cuatri-panel-semana { display: flex; flex-direction: column; gap: 10px; }
 .cuatri-panel-semana .horario-panel { padding: 0; }
@@ -1340,17 +1342,6 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-comision.fija { cursor: default; }
 .cuatri-comision.fija:hover { border-color: var(--border); }
 /* Tarjetas de Cuatrimestre: las del Plan con un casillero en la esquina. */
-.cuatri-unica .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; width: 100%; }
-.cuatri-unica .subject-card { width: auto; }
-.cuatri-tarjeta { padding: 0; }
-.cuatri-tarjeta-abrir { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; height: 100%; padding: 10px 36px 10px 14px; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.cuatri-tarjeta-check { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid currentColor; background: none; color: inherit; opacity: 0.7; display: grid; place-items: center; font-size: 12px; font-weight: 800; cursor: pointer; }
-.cuatri-tarjeta.incluida { box-shadow: 0 0 0 2px var(--accent); }
-.cuatri-tarjeta.incluida .cuatri-tarjeta-check { background: var(--accent); border-color: var(--accent); color: #fff; opacity: 1; }
-.cuatri-tarjeta-tags { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-.cuatri-tarjeta-tags .subject-hours { margin-top: 0; }
-.cuatri-tarjeta-comision { margin-top: 6px; font-size: 0.68rem; font-weight: 600; opacity: 0.85; }
-.cuatri-tarjeta-comision.choca { color: var(--urgent); opacity: 1; }
 /* Ficha de materia con segunda columna (comisiones y horarios). */
 .panel-lateral:has(.md-dos) { width: min(860px, 100%); }
 .md-segunda { display: flex; flex-direction: column; gap: 10px; }
@@ -1360,9 +1351,6 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   .md-segunda { border-left: 1px solid var(--border); padding-left: 28px; }
 }
 @media (max-width: 767px) { .md-segunda { margin-top: 24px; } }
-.cuatri-cursar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: none; font: inherit; font-weight: 700; font-size: 0.85rem; color: var(--text-strong); cursor: pointer; text-align: left; }
-.cuatri-cursar.incluida { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.cuatri-cursar.incluida .cuatri-caja { background: var(--accent); border-color: var(--accent); color: #fff; }
 .cuatri-comision { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--panel); font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer; text-align: left; }
 .cuatri-comision:hover { border-color: var(--label); }
 .cuatri-comision.elegida { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -1380,19 +1368,12 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-barra-acciones { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .cuatri-tabs { display: none; }
 @media (max-width: 900px) {
-  .cuatri-unica { grid-template-columns: 1fr; }
   .cuatri-panel-materias { height: auto; min-height: 0; }
   .cuatri-tabs { display: flex; gap: 6px; }
   .cuatri-tabs button { flex: 1; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: none; font: inherit; font-weight: 600; color: var(--muted); }
   .cuatri-tabs button[aria-selected="true"] { color: var(--text-strong); border-color: var(--accent); }
   .cuatri[data-vista="materias"] .cuatri-panel-semana, .cuatri[data-vista="semana"] .cuatri-panel-materias { display: none; }
 }
-.cuatri-nivel > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-.cuatri-nivel > summary::-webkit-details-marker { display: none; }
-.cuatri-nivel > summary svg { transition: transform 0.15s var(--ease); color: var(--muted); }
-.cuatri-nivel[open] > summary svg { transform: rotate(90deg); }
-.cuatri-nivel-cuenta { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }
-.cuatri-no-disponibles summary { cursor: pointer; color: var(--muted); font-weight: 600; }
 .cuatri-choques { color: var(--urgent); font-weight: 600; }
 .cuatri-barra { display: flex; height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
 .cuatri-barra .b-aprobada { background: var(--estado-aprobada); }
@@ -1648,3 +1629,61 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .md-comisiones-toggle:hover { color: var(--text-strong); }
 .md-comisiones-toggle svg { transition: transform .15s; }
 .md-comisiones-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+/* Plan por años (PlanAnios): lo usan /plan y /cuatrimestre. */
+/* Tabs por año: un solo año visible a la vez en vez del acordeón
+   anterior con todos apilados (o "Todos" para verlos todos juntos
+   como antes). Menos scroll, foco en lo que importa ahora; los
+   chips ya muestran el progreso de cada año sin tener que abrirlo. */
+.year-tabs-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+/* Año activo a la izquierda; las tabs de navegación quedan a la
+   derecha, más chicas, como selector secundario. */
+.year-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; margin-left: auto; min-width: 0; }
+.year-tabs-summary { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.year-tabs-summary .year-panel-title { white-space: nowrap; }
+.year-tab {
+  flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--disabled-border);
+  background: var(--panel); cursor: pointer; transition: all 0.15s;
+  font: inherit; text-align: left; color: var(--disabled-text);
+}
+.year-tab:focus-visible { outline: 2px solid var(--cursando); outline-offset: 2px; }
+.year-tab .tab-label { font-weight: 800; font-size: 0.7rem; white-space: nowrap; color: inherit; }
+.year-tab .tab-frac { font-family: var(--font-mono); font-size: 0.62rem; opacity: 0.8; white-space: nowrap; color: inherit; }
+/* progreso: azul característico de la app, completo: verde, vacío: gris (default de arriba) */
+.year-tab.progreso { border-color: var(--cursando); color: var(--cursando); background: color-mix(in srgb, var(--cursando) 8%, var(--panel)); }
+.year-tab.completo { border-color: var(--aprobada); color: var(--aprobada); background: color-mix(in srgb, var(--aprobada) 8%, var(--panel)); }
+.year-tab.todos-tab { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+/* Selección: glow sutil en vez de otro color, para no pisar el color de estado */
+.year-tab.active { box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent); }
+
+.year-panel { animation: fadeIn 0.2s ease-out; }
+.year-panel-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.year-panel-title { font-size: 1.2rem; font-weight: 800; margin: 0; }
+.year-chip { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.year-chip.complete { background: rgba(34, 197, 94, 0.12); color: var(--aprobada); }
+.year-chip.active { background: color-mix(in srgb, var(--cursando) 12%, transparent); color: var(--cursando); }
+.year-chip.locked { background: var(--disabled); color: var(--disabled-text); }
+.year-lock-note { display: flex; align-items: flex-start; gap: 6px; font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+.year-lock-note svg { flex-shrink: 0; margin-top: 1px; }
+
+.subject-card:hover, .subject-card.aprobada:hover, .subject-card.cursada:hover, .subject-card.available:hover { transform: none !important; }
+.subject-card.highlight-blocked { border-color: var(--danger) !important; box-shadow: 0 0 15px rgba(239, 68, 68, 0.6) !important; animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; z-index: 50; }
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+.subject-status-icon { position: absolute; bottom: 10px; right: 10px; opacity: 0.8; }
+
+.electiva-toggle-card .electiva-chevron { transition: transform 0.25s ease; }
+.electiva-toggle-card.open .electiva-chevron { transform: rotate(180deg); }
+.electiva-toggle-card.open { border-color: var(--cursando) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--cursando) 30%, transparent); }
+
+.electivas-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(.4,0,.2,1); margin-top: 12px; }
+.electivas-panel.open { grid-template-rows: 1fr; }
+.electivas-panel-inner { overflow: hidden; min-height: 0; }
+.electivas-req-note { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+.electivas-empty { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+
