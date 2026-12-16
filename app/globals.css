@@ -1331,6 +1331,9 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-completas { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; color: var(--estado-aprobada); background: color-mix(in srgb, var(--estado-aprobada) 16%, transparent); }
 .cuatri-horas { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 180px; font-size: 12.5px; }
 .cuatri-horas .cuatri-barra { flex: 1; }
+.cuatri-materia.no-disponible .cuatri-check { cursor: default; opacity: 0.55; }
+.cuatri-no-disponibles summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+.cuatri-choques { color: var(--urgent); font-weight: 600; }
 .cuatri-pie { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0 4px; margin-top: 8px; border-top: 1px solid var(--border); background: var(--panel); }
 .cuatri-barra { display: flex; height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
 .cuatri-barra .b-aprobada { background: var(--estado-aprobada); }

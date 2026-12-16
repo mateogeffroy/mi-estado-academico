@@ -7,7 +7,7 @@ import { ETIQUETA_TIPO } from '../domain/services/eventos';
 
 interface HorarioSemanalProps {
   horario: Record<Dia, BloqueClase[]>;
-  lunes: Date; // semana mostrada
+  lunes?: Date; // semana mostrada; sin ella (un plan a futuro) solo se ven los nombres de los días
   ahora?: Date;
   eventos?: EventoAcademico[];
   conflictos?: Set<string>; // ids de bloques que se superponen
@@ -34,12 +34,12 @@ export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], co
       <div className="hs-cabecera">
         <span />
         {conClase.map(d => {
-          const fecha = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + DIAS.indexOf(d));
-          const iso = fechaISO(fecha);
-          const delDia = eventos.filter(e => e.fecha === iso);
+          const fecha = lunes && new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + DIAS.indexOf(d));
+          const iso = fecha ? fechaISO(fecha) : null;
+          const delDia = iso ? eventos.filter(e => e.fecha === iso) : [];
           return (
-            <div key={d} className={`hs-dia${iso === hoyISO ? ' hoy' : ''}`}>
-              <span>{d.slice(0, 3)} <span className="num">{fecha.getDate()}</span></span>
+            <div key={d} className={`hs-dia${iso && iso === hoyISO ? ' hoy' : ''}`}>
+              <span>{d.slice(0, 3)}{fecha && <> <span className="num">{fecha.getDate()}</span></>}</span>
               {delDia.map(e => (
                 <Link key={e.id} href={`/materia/${e.materiaId}`} className={`hs-evento ${e.tipo}`}>{ETIQUETA_TIPO[e.tipo]}{e.hora ? ` ${e.hora}` : ''}</Link>
               ))}
@@ -54,8 +54,8 @@ export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], co
           ))}
         </div>
         {conClase.map(d => {
-          const fecha = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + DIAS.indexOf(d));
-          const esHoy = fechaISO(fecha) === hoyISO;
+          const fecha = lunes && new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + DIAS.indexOf(d));
+          const esHoy = !!fecha && fechaISO(fecha) === hoyISO;
           return (
             <div key={d} className={`hs-col${esHoy ? ' hoy' : ''}`}>
               {horas.map(h => <span key={h} className="hs-linea" style={{ top: (h * 60 - desde) * PX_POR_MIN }} />)}
