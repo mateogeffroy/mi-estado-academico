@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePlan } from '../../src/context/PlanContext';
 import { useAhora } from '../../src/context/useCursada';
 import { anioDelCuatri, cuatriParaArmar } from '../../src/lib/data/calendario';
-import { BloqueClase, construirHorarioSemanal, cuatriDelDia, DIAS, nombreLimpio } from '../../src/domain/services/agenda';
+import { BloqueClase, construirHorarioSemanal, DIAS, nombreLimpio } from '../../src/domain/services/agenda';
 import { Borrador, choquesDe, conflictos, unirPares } from '../../src/domain/services/cuatrimestre';
 import { Comision, Materia } from '../../src/domain/entities/Materia';
 import { detalleVacio } from '../../src/domain/entities/Progreso';
@@ -18,17 +18,16 @@ import { HorasNivel, horasElectivas, horasSemanales } from '../../src/domain/ser
 import { simularDestrabe } from '../../src/domain/services/simularDestrabe';
 import { dictado, simularCarrera, titulos } from '../../src/domain/services/simularCarrera';
 import PanelLateral from '../../src/components/materia/PanelLateral';
+import MateriaDetailModal from '../../src/components/MateriaDetailModal';
+import ComisionesMateria, { diasDe } from '../../src/components/materia/ComisionesMateria';
 
 const KEY = 'borradorCuatrimestre';
 type Cuatri = '1' | '2';
 
-// Una comisión anual queda elegida para los dos cuatrimestres (el horario la muestra en ambos).
-const DURACION_CORTA: Record<string, string> = { '1': '1C', '2': '2C', A: 'Anual', C: '1C y 2C' };
-
 const compatible = (duration: string | undefined, cuatri: Cuatri) => !duration || duration === 'A' || duration === 'C' || duration === cuatri;
 const aMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 
-// Una sola pantalla: materias y comisiones a la izquierda, la semana a la
+// Una sola pantalla: materias (tarjetas como en el Plan) a la izquierda, la semana a la
 // derecha (se actualiza con cada clic) y una barra fija abajo con el resumen.
 export default function Cuatrimestre() {
   const { careerData, careerId, materias, detalles, cambiarEstadoMateria, actualizarDetalleMateria } = usePlan();
@@ -43,7 +42,7 @@ export default function Cuatrimestre() {
   const [confirmando, setConfirmando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [listo, setListo] = useState(false);
-  // Una sola materia abierta a la vez: sus comisiones se ven en la lista y punteadas en la semana.
+  // Materia con la ficha abierta (modal con sus comisiones al costado).
   const [abierta, setAbierta] = useState<string | null>(null);
   const [verResumen, setVerResumen] = useState(false);
   const [vistaMovil, setVistaMovil] = useState<'materias' | 'semana'>('materias');
@@ -70,13 +69,7 @@ export default function Cuatrimestre() {
   };
   const sinMateria = (id: string) => Object.fromEntries(Object.entries(borrador.elecciones).filter(([k]) => k !== id));
   const alternar = (m: Materia) => {
-    if (m.id in borrador.elecciones) {
-      actualizar({ ...borrador, elecciones: sinMateria(m.id) });
-      if (abierta === m.id) setAbierta(null);
-    } else {
-      actualizar({ ...borrador, elecciones: { ...borrador.elecciones, [m.id]: detalles[m.id]?.comision ?? null } });
-      setAbierta(m.id);
-    }
+    actualizar({ ...borrador, elecciones: m.id in borrador.elecciones ? sinMateria(m.id) : { ...borrador.elecciones, [m.id]: detalles[m.id]?.comision ?? null } });
   };
   const elegirComision = (materiaId: string, comision: string) =>
     actualizar({ ...borrador, elecciones: { ...borrador.elecciones, [materiaId]: comision } });
@@ -142,9 +135,6 @@ export default function Cuatrimestre() {
     ...((c.duration ?? 'A') === 'A' ? choquesDe(bloquesDe(m, c, otroCuatri), bloquesOtro).map(x => ({ ...x, otro: true })) : []),
   ];
   const materiaAbierta = abierta ? careerData.ALL.find(m => m.id === abierta) : undefined;
-  const opciones = materiaAbierta
-    ? comisionesDe(materiaAbierta).filter(c => c.id !== borrador.elecciones[materiaAbierta.id]).flatMap(c => bloquesDe(materiaAbierta, c, borrador.cuatri))
-    : [];
 
   // Resumen: cuándo terminás cada título, qué destraba y electivas. Se simula
   // desde el cuatrimestre que se arma (en el receso, el del año que viene),
@@ -182,7 +172,6 @@ export default function Cuatrimestre() {
 
   const fechaCorta = (c: { anio: number; cuatri: 1 | 2 }) => <span className="num">{c.cuatri}C {c.anio}</span>;
   const fecha = (c: { anio: number; cuatri: 1 | 2 }) => <><span className="num">{c.cuatri}</span>º cuatrimestre de <span className="num">{c.anio}</span></>;
-  const diasDe = (c: Comision) => c.dias.map(d => `${d.nombre.slice(0, 3)} ${d.inicio}–${d.fin}${cuatriDelDia(d.nombre) ? ` (${cuatriDelDia(d.nombre)}C)` : ''}`).join(', ');
 
   // Horas electivas de un nivel: verde aprobadas, amarillo en curso, celeste en el borrador.
   const barraHoras = (h: HorasNivel) => {
@@ -199,69 +188,64 @@ export default function Cuatrimestre() {
     );
   };
 
-  const fila = (m: Materia) => {
+  // Recursando se ve como cursando, igual que en el Plan.
+  const estadoVisible = (id: string) => (recursando(id) ? 'cursando' : materias[id]);
+  const textoComision = (m: Materia) => {
+    const c = comisionesDe(m).find(x => x.id === borrador.elecciones[m.id]);
+    if (c) return `${c.id} · ${diasDe(c)}`;
+    if (!m.comisiones?.length) return 'Horario a mano';
+    return noSeDicta(m) ? `No se dicta en el ${borrador.cuatri}º` : 'Elegí comisión';
+  };
+  const tarjeta = (m: Materia) => {
     const incluida = m.id in borrador.elecciones;
-    const esAbierta = abierta === m.id;
-    const comisiones = comisionesDe(m);
-    const elegida = borrador.elecciones[m.id];
-    // Las que entran primero; las que chocan, al final y con el motivo.
-    const evaluadas = comisiones
+    const choca = incluida && DIAS.some(d => horario[d].some(b => b.materiaId === m.id && enConflicto.has(b.id)));
+    return (
+      <div key={m.id} className={`subject-card ${estadoVisible(m.id)} cuatri-tarjeta${incluida ? ' incluida' : ''}`}>
+        <button type="button" className="cuatri-tarjeta-abrir" onClick={() => setAbierta(m.id)} aria-label={`Ver ${nombreLimpio(m.name)} y sus comisiones`}>
+          <span className="subject-num">{m.num}</span>
+          <span className="subject-name">{nombreLimpio(m.name)}</span>
+          <span className="cuatri-tarjeta-tags"><DuracionTag duration={dictado(m)} />{horasSemanales(m.hours) && <span className="subject-hours">{horasSemanales(m.hours)} hs</span>}</span>
+          {incluida && <span className={`cuatri-tarjeta-comision${choca ? ' choca' : ''}`}>{choca && '¡Se pisa! · '}{textoComision(m)}</span>}
+        </button>
+        <button type="button" role="checkbox" aria-checked={incluida} aria-label={`Cursar ${nombreLimpio(m.name)}`} className="cuatri-tarjeta-check" onClick={() => alternar(m)}>
+          {incluida ? '✓' : ''}
+        </button>
+      </div>
+    );
+  };
+
+  // Columna de comisiones de la ficha: las que entran primero, las que chocan al final con el motivo.
+  const segundaColumna = (m: Materia) => {
+    const incluida = m.id in borrador.elecciones;
+    const evaluadas = comisionesDe(m)
       .map(c => ({ c, choques: choquesDeComision(m, c) }))
       .sort((a, b) => Number(a.choques.length > 0) - Number(b.choques.length > 0));
-    const comisionElegida = comisiones.find(c => c.id === elegida);
-    const choqueElegida = incluida && comisionElegida ? choquesDeComision(m, comisionElegida).length > 0 : false;
+    const choquesPorId = new Map(evaluadas.map(e => [e.c.id, e.choques]));
     return (
-      <li key={m.id} className={`cuatri-materia${incluida ? ' incluida' : ''}${esAbierta ? ' abierta' : ''}`}>
-        <div className="cuatri-fila">
-          <button type="button" role="checkbox" aria-checked={incluida} aria-label={`Cursar ${nombreLimpio(m.name)}`} className="cuatri-caja-btn" onClick={() => alternar(m)}>
-            <span className="cuatri-caja" aria-hidden="true">{incluida ? '✓' : ''}</span>
-          </button>
-          <button type="button" className="cuatri-check" aria-expanded={esAbierta} onClick={() => setAbierta(esAbierta ? null : m.id)}>
-            {m.num && <span className="cuatri-num num">{m.num}</span>}
-            <span className="cuatri-nombre">
-              {nombreLimpio(m.name)}
-              {incluida && (
-                <span className="cuatri-elegida">
-                  {choqueElegida && <span className="cuatri-choques">se pisa · </span>}
-                  {comisionElegida ? `${comisionElegida.id} · ${diasDe(comisionElegida)}` : m.comisiones?.length ? (noSeDicta(m) ? `No se dicta en el ${borrador.cuatri}º cuatrimestre` : 'Elegí comisión') : 'Horario cargado a mano'}
-                </span>
-              )}
-            </span>
-            <span className="cuatri-datos">
-              {horasSemanales(m.hours) && <span className="num md-tenue">{horasSemanales(m.hours)} hs</span>}
-              <DuracionTag duration={dictado(m)} />
-              {materias[m.id] === 'cursando' && <span className="cuatri-estado">en curso ahora</span>}
-              {recursando(m.id) && <span className="cuatri-estado">recursando ahora</span>}
-            </span>
-          </button>
-        </div>
-        {esAbierta && (
-          m.comisiones?.length ? (
-            evaluadas.length ? (
-              <ul className="cuatri-comisiones" role="radiogroup" aria-label={`Comisión de ${nombreLimpio(m.name)}`}>
-                {evaluadas.map(({ c, choques }) => (
-                  <li key={c.id}>
-                    <button type="button" role="radio" aria-checked={c.id === elegida} className={`cuatri-comision${c.id === elegida ? ' elegida' : ''}`} onClick={() => elegirComision(m.id, c.id)}>
-                      <span className="cuatri-comision-cab">
-                        <strong>{c.id}</strong>
-                        <span className="md-tenue">{DURACION_CORTA[c.duration ?? 'A'] ?? 'Anual'}</span>
-                        {choques.length
-                          ? <span className="cuatri-choques">se pisa con {choques[0].con}, {choques[0].dia.slice(0, 3)} {choques[0].inicio}–{choques[0].fin}{'otro' in choques[0] ? ` (en el ${choques[0].cuatri}C)` : ''}{choques.length > 1 && ` y ${choques.length - 1} más`}</span>
-                          : <span className="cuatri-entra">entra</span>}
-                      </span>
-                      <span className="num md-tenue">{diasDe(c)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="vacio-sub cuatri-sub">No se dicta en el {borrador.cuatri}º cuatrimestre: destildala o cambiá de cuatrimestre.</p>
-          ) : (
-            <Link href={`/materia/${m.id}`} className="ui-link cuatri-cargar">
-              {detalles[m.id]?.horariosCustom?.length ? 'Editar horario cargado a mano' : 'Cargar horario a mano'}
-            </Link>
-          )
+      <>
+        <button type="button" role="checkbox" aria-checked={incluida} className={`cuatri-cursar${incluida ? ' incluida' : ''}`} onClick={() => alternar(m)}>
+          <span className="cuatri-caja" aria-hidden="true">{incluida ? '✓' : ''}</span>
+          Cursarla en el {borrador.cuatri}º cuatrimestre {anioDelCuatri(borrador.cuatri, ahora)}
+        </button>
+        <div className="md-segunda-titulo">Comisiones y horarios</div>
+        {m.comisiones?.length ? (
+          evaluadas.length ? (
+            <ComisionesMateria
+              comisiones={evaluadas.map(e => e.c)}
+              elegida={borrador.elecciones[m.id]}
+              onElegir={id => elegirComision(m.id, id)}
+              aviso={c => {
+                const ch = choquesPorId.get(c.id) ?? [];
+                return ch.length
+                  ? <span className="cuatri-choques">se pisa con {ch[0].con}, {ch[0].dia.slice(0, 3)} {ch[0].inicio}–{ch[0].fin}{'otro' in ch[0] ? ` (en el ${ch[0].cuatri}C)` : ''}{ch.length > 1 && ` y ${ch.length - 1} más`}</span>
+                  : <span className="cuatri-entra">entra</span>;
+              }}
+            />
+          ) : <p className="vacio-sub">No se dicta en el {borrador.cuatri}º cuatrimestre.</p>
+        ) : (
+          <p className="vacio-sub">No hay comisiones cargadas. <Link href={`/materia/${m.id}`} className="ui-link">{detalles[m.id]?.horariosCustom?.length ? 'Editar el horario a mano' : 'Cargar el horario a mano'}</Link></p>
         )}
-      </li>
+      </>
     );
   };
 
@@ -334,7 +318,7 @@ export default function Cuatrimestre() {
                     {nivel ? `${nivel}° nivel` : 'Ingreso'}
                     <span className="cuatri-nivel-cuenta num">{[...obligatorias, ...electivasNivel].filter(m => ids.has(m.id)).length} elegidas</span>
                   </summary>
-                  {obligatorias.length > 0 && <ul>{obligatorias.map(fila)}</ul>}
+                  {obligatorias.length > 0 && <div className="subject-grid">{obligatorias.map(tarjeta)}</div>}
                   {electivasNivel.length > 0 && (
                     <div className={`cuatri-electivas-caja${abierto(nivel) ? ' abierta' : ''}`}>
                       <button type="button" className="cuatri-electivas-cab" aria-expanded={abierto(nivel)} onClick={() => setAbiertas(a => ({ ...a, [nivel]: !abierto(nivel) }))}>
@@ -343,7 +327,7 @@ export default function Cuatrimestre() {
                         {bloqueCompleto(nivel) && <span className="cuatri-completas">completas</span>}
                         {horasDe.has(nivel) && barraHoras(horasDe.get(nivel)!)}
                       </button>
-                      {abierto(nivel) && <ul>{electivasNivel.map(fila)}</ul>}
+                      {abierto(nivel) && <div className="subject-grid">{electivasNivel.map(tarjeta)}</div>}
                     </div>
                   )}
                 </details>
@@ -352,21 +336,19 @@ export default function Cuatrimestre() {
                 <section className="cuatri-bloque" aria-label="Para recursar">
                   <h2 className="cuatri-bloque-titulo">Para recursar</h2>
                   <p className="cuatri-ayuda">Cursadas sin final. Siguen contando como cursadas para las correlativas.</p>
-                  <ul>{paraRecursar.map(fila)}</ul>
+                  <div className="subject-grid">{paraRecursar.map(tarjeta)}</div>
                 </section>
               )}
               {noDisponibles.length > 0 && (
                 <details className="cuatri-bloque cuatri-no-disponibles">
                   <summary className="cuatri-bloque-titulo">No se dictan en el {borrador.cuatri}º cuatrimestre ({noDisponibles.length})</summary>
-                  <ul>{noDisponibles.map(m => (
-                    <li key={m.id} className="cuatri-materia no-disponible">
-                      <span className="cuatri-check">
-                        {m.num && <span className="cuatri-num num">{m.num}</span>}
-                        <span className="cuatri-nombre">{nombreLimpio(m.name)}</span>
-                        <span className="cuatri-datos"><DuracionTag duration={dictado(m)} /></span>
-                      </span>
-                    </li>
-                  ))}</ul>
+                  <div className="subject-grid">{noDisponibles.map(m => (
+                    <div key={m.id} className="subject-card disabled">
+                      <div className="subject-num">{m.num}</div>
+                      <div className="subject-name">{nombreLimpio(m.name)}</div>
+                      <span className="cuatri-tarjeta-tags"><DuracionTag duration={dictado(m)} /></span>
+                    </div>
+                  ))}</div>
                 </details>
               )}
             </div>
@@ -376,15 +358,12 @@ export default function Cuatrimestre() {
         <section className="panel cuatri-panel-semana" aria-labelledby="t-semana">
           <div className="panel-cabecera">
             <h2 id="t-semana" className="etiqueta panel-titulo">Tu semana · {borrador.cuatri}º cuatrimestre</h2>
-            {materiaAbierta && opciones.length > 0 && <span className="md-tenue">Tocá un bloque punteado para elegir la comisión de {nombreLimpio(materiaAbierta.name)}</span>}
           </div>
           <div className="horario-panel">
             <HorarioSemanal
               horario={horario}
               conflictos={enConflicto}
               alto={380}
-              opciones={opciones}
-              onElegirOpcion={o => o.comision && elegirComision(o.materiaId, o.comision)}
             />
           </div>
           {pares.length > 0 && (
@@ -416,6 +395,18 @@ export default function Cuatrimestre() {
           </button>
         </span>
       </div>
+
+      <MateriaDetailModal
+        isOpen={!!materiaAbierta}
+        onClose={() => setAbierta(null)}
+        subject={materiaAbierta ?? null}
+        estadoActual={materiaAbierta ? estadoVisible(materiaAbierta.id) : 'available'}
+        materias={materias}
+        detalles={detalles}
+        careerData={careerData}
+        onCambiarEstado={accion => materiaAbierta && cambiarEstadoMateria(materiaAbierta.id, accion)}
+        segunda={materiaAbierta && segundaColumna(materiaAbierta)}
+      />
 
       {verResumen && (
         <PanelLateral ariaLabel="Cómo te deja en la carrera" onCerrar={() => setVerResumen(false)}>

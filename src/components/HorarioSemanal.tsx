@@ -14,9 +14,6 @@ interface HorarioSemanalProps {
   eventos?: EventoAcademico[];
   conflictos?: Set<string>; // ids de bloques que se superponen
   alto?: number; // px disponibles para la grilla: la escala se ajusta para no scrollear
-  // Comisiones posibles de la materia abierta: bloques punteados que se eligen tocándolos.
-  opciones?: BloqueClase[];
-  onElegirOpcion?: (b: BloqueClase) => void;
 }
 
 const aMin = (hhmm: string) => {
@@ -24,10 +21,9 @@ const aMin = (hhmm: string) => {
   return h * 60 + m;
 };
 
-export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], conflictos, alto: altoDisponible = 420, opciones = [], onElegirOpcion }: HorarioSemanalProps) {
-  const conClase = DIAS.filter((d, i) => i < 5 || horario[d].length > 0 || opciones.some(o => o.dia === d));
-  // Las franjas salen de lo elegido más las opciones de la materia abierta.
-  const bloques = [...conClase.flatMap(d => horario[d]), ...opciones].map(b => ({ inicio: aMin(b.inicio), fin: aMin(b.fin) }));
+export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], conflictos, alto: altoDisponible = 420 }: HorarioSemanalProps) {
+  const conClase = DIAS.filter((d, i) => i < 5 || horario[d].length > 0);
+  const bloques = conClase.flatMap(d => horario[d]).map(b => ({ inicio: aMin(b.inicio), fin: aMin(b.fin) }));
   // Solo las franjas con clases; las horas libres todos los días se pliegan.
   // "Todo" muestra el día completo.
   const [todo, setTodo] = useState(false);
@@ -96,19 +92,6 @@ export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], co
                   </Link>
                 );
               })}
-              {opciones.filter(o => o.dia === d).map(o => (
-                <button
-                  key={`op-${o.id}`}
-                  type="button"
-                  className="hs-bloque hs-opcion"
-                  style={{ top: y(aMin(o.inicio)), height: y(aMin(o.fin)) - y(aMin(o.inicio)) - 2 }}
-                  onClick={() => onElegirOpcion?.(o)}
-                  aria-label={`Elegir comisión ${o.comision} de ${o.materia}, ${o.dia} ${o.inicio} a ${o.fin}`}
-                >
-                  <span className="hs-bloque-nombre">{o.comision}</span>
-                  <span className="hs-bloque-hora num">{o.inicio}–{o.fin}</span>
-                </button>
-              ))}
               {esHoy && pos(minAhora) !== null && (
                 <span className="hs-ahora" style={{ top: pos(minAhora)! }} aria-label="Ahora" />
               )}

@@ -10,6 +10,8 @@ import ConfirmModal from '../../src/components/ConfirmModal';
 import SimuladorDestrabe from '../../src/components/plan/SimuladorDestrabe';
 import PanelLateral from '../../src/components/materia/PanelLateral';
 import MateriaDetailModal from '../../src/components/MateriaDetailModal';
+import ComisionesMateria from '../../src/components/materia/ComisionesMateria';
+import { carreraDeComision, carreraPropia } from '../../src/domain/services/comisiones';
 import GradeModal from '../../src/components/GradeModal';
 import Select from '../../src/components/ui/Select';
 import { NOMBRES_CARRERAS } from '../../src/lib/data/registry';
@@ -734,6 +736,15 @@ export default function PlanDeEstudios() {
           careerData={careerData}
           onCambiarEstado={(accion) => selectedSubject && ejecutarCambioEstado(selectedSubject.id, accion)}
           onEditarNota={() => setIsGradeModalOpen(true)}
+          segunda={selectedSubject?.comisiones?.length ? (
+            <>
+              <div className="md-segunda-titulo">Comisiones y horarios</div>
+              <ComisionesMateria
+                comisiones={[...selectedSubject.comisiones].sort((a, b) => Number(carreraDeComision(b.id) === carreraPropia(careerId)) - Number(carreraDeComision(a.id) === carreraPropia(careerId)))}
+                elegida={detalles[selectedSubject.id]?.comision}
+              />
+            </>
+          ) : undefined}
         />
 
         <GradeModal
