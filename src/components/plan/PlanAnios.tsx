@@ -100,7 +100,8 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
   // Resumen del año activo (título, estado, marcar todas) para mostrarlo en
   // la misma fila que las tabs, a la derecha. No aplica en "Todos", donde
   // cada bloque ya trae el suyo propio.
-  const summaryLevel = activeLevel === 'todos' ? null : activeLevel;
+  // En "Todos" la fila de pestañas lleva el título del primer año; el resto trae el suyo.
+  const summaryLevel = activeLevel === 'todos' ? (niveles[0] ?? null) : activeLevel;
   const summaryCards = summaryLevel !== null ? cardsDeNivel(summaryLevel) : [];
   const summaryStatus = summaryLevel !== null ? nivelStatus(summaryLevel) : 'active';
   const summaryAprobadas = summaryCards.filter((s: any) => obtenerEstado(s) === 'aprobada').length;
@@ -432,7 +433,7 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
         <div className="plan-anios-cuerpo">
           {activeLevel === 'todos' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
-              {niveles.map((lvl) => renderYearBlock(lvl))}
+              {niveles.map((lvl, i) => renderYearBlock(lvl, i > 0))}
             </div>
           ) : (
             renderYearBlock(activeLevel, false)
