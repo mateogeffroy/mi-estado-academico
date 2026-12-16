@@ -20,6 +20,7 @@ import PanelLateral from '../../src/components/materia/PanelLateral';
 import MateriaDetailModal from '../../src/components/MateriaDetailModal';
 import ComisionesMateria, { diasDe } from '../../src/components/materia/ComisionesMateria';
 import PlanAnios from '../../src/components/plan/PlanAnios';
+import { horasPorRegularizar } from '../../src/domain/services/planHoras';
 
 const KEY = 'borradorCuatrimestre';
 type Cuatri = '1' | '2';
@@ -128,6 +129,10 @@ export default function Cuatrimestre() {
   const tituloFinal = porTitulo[porTitulo.length - 1];
   const destrabadas = simularDestrabe(materias, Object.fromEntries(elegidas.map(m => [m.id, 'aprobada' as const])), careerData);
   const electivas = horasElectivas(careerData, materias, ids);
+  // Plan de horas: si hoy no te alcanza pero regularizando lo elegido sí, se avisa.
+  const limiteHoras = careerData.careerInfo.horasSinCorrelativas;
+  const horasDespues = horasPorRegularizar(careerData, { ...materias, ...Object.fromEntries(elegidas.map(m => [m.id, 'cursada' as const])) });
+  const entraAlPlanHoras = limiteHoras !== undefined && horasPorRegularizar(careerData, materias) >= limiteHoras && horasDespues < limiteHoras;
 
   const confirmar = async () => {
     setConfirmando(false);
@@ -246,6 +251,7 @@ export default function Cuatrimestre() {
       ))}
       <div className="cuatri-resumen-item">
         <h3 className="etiqueta">Este cuatrimestre</h3>
+        {entraAlPlanHoras && <p className="aviso-plan-horas">Si regularizás lo elegido, te quedan <span className="num">{horasDespues.toLocaleString('es-AR')}</span> horas por regularizar: entrás al plan de {limiteHoras} hs y el cuatrimestre siguiente podés anotarte sin correlativas.</p>}
         {destrabadas.length > 0
           ? <p>Si aprobás todo, destrabás: {destrabadas.slice(0, 6).map(d => nombreLimpio(d.materia.name)).join(', ')}{destrabadas.length > 6 && ` y ${destrabadas.length - 6} más`}.</p>
           : <p className="md-tenue">No destraba materias nuevas.</p>}

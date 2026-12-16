@@ -7,6 +7,7 @@ export const careerInfo = {
   plan: 'Ord. 1028 (2008)',
   tituloIntermedio: 'Técnico Universitario en Química',
   tituloFinal: 'Ingeniero/a Químico/a',
+  horasSinCorrelativas: 30, // plan de 30 hs de la UTN-FRLP
   creditosTotales: 35 
 };
 

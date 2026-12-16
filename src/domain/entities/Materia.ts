@@ -44,6 +44,9 @@ export interface CareerInfo {
   // Título intermedio: obligatorias y electivas hasta este nivel (incluye el
   // seminario si lo hay). Sin el dato, no se calcula qué falta para ese título.
   intermedioHastaNivel?: number;
+  // Regla de la facultad: con menos de estas horas cátedra anuales por
+  // regularizar se cursa sin correlativas (UTN-FRLP: 30). Ver planHoras.ts.
+  horasSinCorrelativas?: number;
 }
 
 export interface CareerData {

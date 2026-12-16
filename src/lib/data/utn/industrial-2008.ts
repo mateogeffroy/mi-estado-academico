@@ -7,6 +7,7 @@ export const careerInfo = {
   plan: 'Ord. 1114',
   tituloIntermedio: 'No posee',
   tituloFinal: 'Ingeniero/a Industrial',
+  horasSinCorrelativas: 30, // plan de 30 hs de la UTN-FRLP
   creditosTotales: 42 
 };
 

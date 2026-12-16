@@ -7,6 +7,7 @@ export const careerInfo = {
   plan: 'Ord. 1027',
   tituloIntermedio: 'No posee',
   tituloFinal: 'Ingeniero/a Mecánico/a',
+  horasSinCorrelativas: 30, // plan de 30 hs de la UTN-FRLP
   creditosTotales: 39 
 };
 

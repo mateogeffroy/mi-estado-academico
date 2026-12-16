@@ -5,6 +5,7 @@ import { ReactNode, useState } from 'react';
 import { usePlan } from '../../context/PlanContext';
 import { Materia } from '../../domain/entities/Materia';
 import { EstadoMateria } from '../../domain/entities/Progreso';
+import AvisoPlanHoras from './AvisoPlanHoras';
 
 type ActiveLevel = number | 'todos';
 
@@ -371,6 +372,7 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
 
   return (
     <>
+      <AvisoPlanHoras career={careerData} estados={materias} />
 
         <div className="plan-anios-tabs">
           <div className="year-tabs-row">
