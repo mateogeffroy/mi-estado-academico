@@ -328,8 +328,12 @@ export default function Cuatrimestre() {
           ) : (
             <div className="cuatri-form">
               {grupos.map(([nivel, { obligatorias, electivas: electivasNivel }]) => (
-                <section key={nivel} className="cuatri-bloque" aria-label={nivel ? `${nivel}° nivel` : 'Ingreso'}>
-                  <h2 className="cuatri-bloque-titulo">{nivel ? `${nivel}° nivel` : 'Ingreso'}</h2>
+                <details key={nivel} className="cuatri-bloque cuatri-nivel" open>
+                  <summary className="cuatri-bloque-titulo">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                    {nivel ? `${nivel}° nivel` : 'Ingreso'}
+                    <span className="cuatri-nivel-cuenta num">{[...obligatorias, ...electivasNivel].filter(m => ids.has(m.id)).length} elegidas</span>
+                  </summary>
                   {obligatorias.length > 0 && <ul>{obligatorias.map(fila)}</ul>}
                   {electivasNivel.length > 0 && (
                     <div className={`cuatri-electivas-caja${abierto(nivel) ? ' abierta' : ''}`}>
@@ -342,7 +346,7 @@ export default function Cuatrimestre() {
                       {abierto(nivel) && <ul>{electivasNivel.map(fila)}</ul>}
                     </div>
                   )}
-                </section>
+                </details>
               ))}
               {paraRecursar.length > 0 && (
                 <section className="cuatri-bloque" aria-label="Para recursar">
