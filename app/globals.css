@@ -1341,9 +1341,11 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-horas .cuatri-barra { flex: 1; }
 /* Pantalla única: materias a la izquierda, semana a la derecha, barra fija abajo. */
 .cuatri { padding-bottom: 0; }
-.cuatri-unica { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; align-items: start; }
-.cuatri-panel-materias { max-height: calc(100dvh / var(--zoom, 1) - 230px); overflow-y: auto; }
-.cuatri-panel-semana { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 16px; }
+/* La lista mide lo mismo que la semana: no aporta alto a la fila (height: 0)
+   y se estira a la altura que marca la grilla; lo que sobra, scrollea adentro. */
+.cuatri-unica { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; align-items: stretch; }
+.cuatri-panel-materias { height: 0; min-height: 100%; overflow-y: auto; }
+.cuatri-panel-semana { display: flex; flex-direction: column; gap: 10px; }
 .cuatri-panel-semana .horario-panel { padding: 0; }
 .cuatri-fila { display: flex; align-items: flex-start; gap: 10px; }
 .cuatri-caja-btn { border: none; background: none; padding: 2px 0 0; cursor: pointer; }
@@ -1372,12 +1374,11 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 .cuatri-tabs { display: none; }
 @media (max-width: 900px) {
   .cuatri-unica { grid-template-columns: 1fr; }
-  .cuatri-panel-materias { max-height: none; }
+  .cuatri-panel-materias { height: auto; min-height: 0; }
   .cuatri-tabs { display: flex; gap: 6px; }
   .cuatri-tabs button { flex: 1; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: none; font: inherit; font-weight: 600; color: var(--muted); }
   .cuatri-tabs button[aria-selected="true"] { color: var(--text-strong); border-color: var(--accent); }
   .cuatri[data-vista="materias"] .cuatri-panel-semana, .cuatri[data-vista="semana"] .cuatri-panel-materias { display: none; }
-  .cuatri-panel-semana { position: static; }
 }
 .cuatri-materia.no-disponible .cuatri-check { cursor: default; opacity: 0.55; }
 .cuatri-no-disponibles summary { cursor: pointer; color: var(--muted); font-weight: 600; }
