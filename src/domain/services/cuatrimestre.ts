@@ -19,6 +19,31 @@ export function conflictos(bloques: BloqueClase[]): [BloqueClase, BloqueClase][]
   return pares;
 }
 
+// Con qué se pisa una comisión candidata: cada bloque suyo contra los ya
+// elegidos de otras materias, con el tramo exacto que se superpone.
+export interface Choque { con: string; dia: BloqueClase['dia']; inicio: string; fin: string; cuatri: BloqueClase['cuatrimestre'] }
+export function choquesDe(candidata: BloqueClase[], elegidos: BloqueClase[]): Choque[] {
+  const out: Choque[] = [];
+  for (const a of candidata) {
+    for (const b of elegidos) {
+      if (a.materiaId === b.materiaId || !seSuperponen(a, b)) continue;
+      out.push({ con: b.materia, dia: a.dia, inicio: a.inicio > b.inicio ? a.inicio : b.inicio, fin: a.fin < b.fin ? a.fin : b.fin, cuatri: a.cuatrimestre === 'A' ? b.cuatrimestre : a.cuatrimestre });
+    }
+  }
+  return out;
+}
+
+// Pares en choque sin repetir (una anual aparece en los dos cuatrimestres).
+export function unirPares(...listas: [BloqueClase, BloqueClase][][]): [BloqueClase, BloqueClase][] {
+  const vistos = new Set<string>();
+  return listas.flat().filter(([a, b]) => {
+    const k = [a.id, b.id].sort().join('|');
+    if (vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  });
+}
+
 export interface Borrador {
   cuatri: '1' | '2';
   elecciones: Record<string, string | null>; // materiaId -> comisionId (null = horario cargado a mano)

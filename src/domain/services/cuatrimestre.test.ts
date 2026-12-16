@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { conflictos, seSuperponen } from './cuatrimestre';
+import { choquesDe, conflictos, seSuperponen, unirPares } from './cuatrimestre';
 import { BloqueClase } from './agenda';
 
 const b = (o: Partial<BloqueClase>): BloqueClase => ({
@@ -33,5 +33,23 @@ describe('conflictos', () => {
 
   it('ignora dos bloques de la misma materia', () => {
     expect(conflictos([b({ id: '1', materiaId: 'm' }), b({ id: '2', materiaId: 'm', inicio: '09:00' })])).toEqual([]);
+  });
+});
+
+describe('choquesDe', () => {
+  it('dice con qué materia y en qué tramo se pisa la comisión candidata', () => {
+    const cand = [b({ id: 'c1', materiaId: 'asi', materia: 'ASI', dia: 'Viernes', inicio: '21:00', fin: '23:30', cuatrimestre: '2' })];
+    const elegidos = [
+      b({ id: 'e1', materiaId: 'ind', materia: 'Industria 4.0', dia: 'Viernes', inicio: '18:00', fin: '22:30', cuatrimestre: 'A' }),
+      b({ id: 'e2', materiaId: 'asi', materia: 'ASI', dia: 'Viernes', inicio: '21:00', fin: '23:30' }),
+    ];
+    expect(choquesDe(cand, elegidos)).toEqual([{ con: 'Industria 4.0', dia: 'Viernes', inicio: '21:00', fin: '22:30', cuatri: '2' }]);
+  });
+});
+
+describe('unirPares', () => {
+  it('no repite un choque que aparece en los dos cuatrimestres', () => {
+    const x = b({ id: 'x', materiaId: 'a' }), y = b({ id: 'y', materiaId: 'b' });
+    expect(unirPares([[x, y]], [[y, x]])).toHaveLength(1);
   });
 });
