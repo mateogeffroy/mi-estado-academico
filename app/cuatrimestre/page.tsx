@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePlan } from '../../src/context/PlanContext';
 import { useAhora } from '../../src/context/useCursada';
 import { anioDelCuatri, cuatriParaArmar } from '../../src/lib/data/calendario';
-import { construirHorarioSemanal, DIAS, nombreLimpio } from '../../src/domain/services/agenda';
+import { construirHorarioSemanal, cuatriDelDia, DIAS, nombreLimpio } from '../../src/domain/services/agenda';
 import { Borrador, conflictos } from '../../src/domain/services/cuatrimestre';
 import { Materia } from '../../src/domain/entities/Materia';
 import { detalleVacio } from '../../src/domain/entities/Progreso';
@@ -115,7 +115,7 @@ export default function Cuatrimestre() {
                 placeholder="Elegí comisión"
                 value={borrador.elecciones[m.id]}
                 onChange={c => actualizar({ ...borrador, elecciones: { ...borrador.elecciones, [m.id]: c } })}
-                options={comisiones.map(c => ({ value: c.id, label: `${c.id} · ${DURACION_CORTA[c.duration ?? 'A'] ?? 'Anual'} · ${c.dias.map(d => `${d.nombre.slice(0, 3)} ${d.inicio}`).join(', ')}` }))}
+                options={comisiones.map(c => ({ value: c.id, label: `${c.id} · ${DURACION_CORTA[c.duration ?? 'A'] ?? 'Anual'} · ${c.dias.map(d => `${d.nombre.slice(0, 3)} ${d.inicio}${cuatriDelDia(d.nombre) ? ` (${cuatriDelDia(d.nombre)}C)` : ''}`).join(', ')}` }))}
               />
             ) : <span className="vacio-sub">Sin comisiones este cuatrimestre</span>
           ) : (
