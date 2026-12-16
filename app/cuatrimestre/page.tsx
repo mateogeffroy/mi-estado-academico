@@ -22,6 +22,9 @@ import PanelLateral from '../../src/components/materia/PanelLateral';
 const KEY = 'borradorCuatrimestre';
 type Cuatri = '1' | '2';
 
+// Una comisión anual queda elegida para los dos cuatrimestres (el horario la muestra en ambos).
+const DURACION_CORTA: Record<string, string> = { '1': '1C', '2': '2C', A: 'Anual', C: '1C y 2C' };
+
 const compatible = (duration: string | undefined, cuatri: Cuatri) => !duration || duration === 'A' || duration === 'C' || duration === cuatri;
 
 export default function Cuatrimestre() {
@@ -112,7 +115,7 @@ export default function Cuatrimestre() {
                 placeholder="Elegí comisión"
                 value={borrador.elecciones[m.id]}
                 onChange={c => actualizar({ ...borrador, elecciones: { ...borrador.elecciones, [m.id]: c } })}
-                options={comisiones.map(c => ({ value: c.id, label: `${c.id} · ${c.dias.map(d => `${d.nombre.slice(0, 3)} ${d.inicio}`).join(', ')}` }))}
+                options={comisiones.map(c => ({ value: c.id, label: `${c.id} · ${DURACION_CORTA[c.duration ?? 'A'] ?? 'Anual'} · ${c.dias.map(d => `${d.nombre.slice(0, 3)} ${d.inicio}`).join(', ')}` }))}
               />
             ) : <span className="vacio-sub">Sin comisiones este cuatrimestre</span>
           ) : (
