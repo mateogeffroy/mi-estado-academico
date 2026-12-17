@@ -7,7 +7,6 @@ export const careerInfo = {
   plan: '2023',
   tituloIntermedio: 'No posee',
   tituloFinal: 'Ingeniero/a Civil',
-  horasSinCorrelativas: 30, // plan de 30 hs de la UTN-FRLP
   creditosTotales: 41 
 };
 

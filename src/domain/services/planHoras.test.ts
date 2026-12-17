@@ -1,24 +1,32 @@
 import { describe, it, expect } from 'vitest';
-import { horasPorRegularizar } from './planHoras';
+import { horasPorCursar, umbralPlanHoras } from './planHoras';
 import { evaluarCorrelatividades } from './evaluarCorrelatividades';
 import { CareerData, Materia } from '../entities/Materia';
 
-const m = (id: string, hours: string, duration: '1' | '2' | 'A', correlCursada: string[] = []) =>
-  ({ id, name: id, hours, duration, level: 1, correlCursada, correlAprobada: [] }) as Materia;
-const career = (limite?: number) => ({
-  careerInfo: { horasSinCorrelativas: limite },
-  ALL: [m('A', '6 hs/sem', '1'), m('B', '4 hs/sem', 'A', ['A']), m('C', '4 hs/sem', '2', ['B']), { id: 'E', name: 'E', annualHours: 5 } as Materia],
+const m = (id: string, hours: string, level: number, correlCursada: string[] = []) =>
+  ({ id, name: id, hours, level, correlCursada, correlAprobada: [] }) as Materia;
+const E1 = { id: 'E1', name: 'E1', annualHours: 3 } as Materia;
+const career = (activa = true) => ({
+  careerInfo: { sinCorrelativasPorHoras: activa },
+  ALL: [m('A', '6 hs/sem', 1), m('B', '4 hs/sem', 2, ['A']), m('C', '4 hs/sem', 2, ['B']), { id: 'P2', name: 'P2', level: 2, isElectivePlaceholder: true, targetHours: 5 } as Materia, E1],
+  ELECTIVAS: { 2: [E1] },
 }) as unknown as CareerData;
 
 describe('plan de horas', () => {
-  it('suma las horas anuales del plan de lo que falta regularizar, sin electivas ni lo que se está cursando', () => {
-    expect(horasPorRegularizar(career(30), {})).toBe(6 + 4 + 4);
-    expect(horasPorRegularizar(career(30), { A: 'cursada', B: 'cursando' })).toBe(4);
+  it('el umbral son las horas del último nivel con sus electivas', () => {
+    expect(umbralPlanHoras(career())).toBe(4 + 4 + 5);
+    expect(umbralPlanHoras(career(false))).toBeNull();
   });
 
-  it('con menos horas que el límite, nada queda bloqueado por correlativas', () => {
-    expect(evaluarCorrelatividades({}, career(30)).C).toBe('available');
-    expect(evaluarCorrelatividades({}, career(14)).C).toBe('disabled');
+  it('cuenta lo que falta cursar: obligatorias sin empezar y horas electivas sin cubrir', () => {
+    expect(horasPorCursar(career(), {})).toBe(6 + 4 + 4 + 5);
+    expect(horasPorCursar(career(), { A: 'cursada', B: 'cursando', E1: 'cursando' })).toBe(4 + 2);
+  });
+
+  it('por debajo del umbral no rige ninguna correlatividad', () => {
+    expect(evaluarCorrelatividades({ A: 'cursada', E1: 'cursada' }, career()).C).toBe('available');
+    expect(evaluarCorrelatividades({ A: 'cursada' }, career()).C).toBe('disabled'); // 13 no es menos que 13
     expect(evaluarCorrelatividades({}, career()).C).toBe('disabled');
+    expect(evaluarCorrelatividades({ A: 'cursada' }, career(false)).C).toBe('disabled');
   });
 });
