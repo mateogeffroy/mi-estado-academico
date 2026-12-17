@@ -73,7 +73,17 @@ export interface Simulacion {
   pasos: Paso[];
   sinCorrelativasDesde: Cuatri | null; // desde cuándo rige la regla de horas (ver planHoras.ts)
 }
+// Cómo se elige qué cursar cada cuatrimestre: un puntaje por materia.
+// altura: largo de la cadena de correlativas que tiene detrás (camino crítico);
+// electiva: empuje (o freno) a las electivas, p. ej. para activar la regla de horas;
+// restringida: empuje a lo que se dicta en un solo cuatrimestre o es anual;
+// nivel: preferir los niveles bajos; azar + semilla: desempate aleatorio reproducible.
+export interface Pesos { altura: number; electiva: number; restringida: number; nivel: number; azar: number; semilla: number }
+// El orden clásico: obligatorias por nivel, después electivas (las de más horas primero).
+export const PESOS_POR_NIVEL: Pesos = { altura: 0, electiva: -100, restringida: 0, nivel: 1, azar: 0, semilla: 1 };
+
 export interface OpcionesSimulacion {
+  pesos?: Pesos;
   // La materia no puede arrancar antes de ese cuatrimestre (para medir cuánto pesa atrasarla).
   noAntes?: Record<string, Cuatri>;
   // Finales pendientes que se rinden recién al terminar ese cuatrimestre (por defecto, antes de empezar).
@@ -81,8 +91,8 @@ export interface OpcionesSimulacion {
 }
 
 // Lo que se mide en horas totales y no en carga semanal (la PPS, "200Hrs") no
-// ocupa lugar entre las materias del cuatrimestre.
-const sinCupo = (m: Materia) => /^\d+\s*hrs?$/i.test(m.hours ?? '');
+// es cursada: se da por hecho aparte y no aparece en el camino.
+export const sinCupo = (m: Materia) => /^\d+\s*hrs?$/i.test(m.hours ?? '');
 
 // Simula la carrera cuatrimestre a cuatrimestre desde `inicio`:
 // - el primero se cursa lo del borrador que se dicte en ese cuatrimestre (y,
@@ -102,13 +112,29 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
   const hastaNivel = career.careerInfo.intermedioHastaNivel;
   const intermedio = hastaNivel ? planDe(career, hastaNivel) : null;
   const enBorrador = new Set(borrador);
-  const { noAntes = {}, finalEn = {} } = opciones;
+  const { noAntes = {}, finalEn = {}, pesos = PESOS_POR_NIVEL } = opciones;
 
   let estados: MateriasEstado = { ...estadosHoy };
   for (const [id, e] of Object.entries(estados)) {
     if ((e === 'cursando' || e === 'cursada') && !enBorrador.has(id) && !finalEn[id]) estados[id] = 'aprobada';
   }
+  for (const m of career.ALL) if (sinCupo(m)) estados[m.id] = 'aprobada';
   estados = evaluarCorrelatividades(estados, career);
+
+  // Camino crítico: cuántos cuatrimestres de correlativas pendientes cuelgan de cada materia.
+  const altura = alturas(career, estados);
+  const azar = mulberry32(pesos.semilla);
+  const electivaDe = new Map(final.electivas.flatMap(e => e.opciones.map(m => [m.id, e] as const)));
+  const faltaElectiva = (m: Materia) => {
+    const e = electivaDe.get(m.id);
+    return !!e && horas(e.opciones, estados, s => s === 'aprobada' || s === 'cursando') < e.objetivo;
+  };
+  const puntaje = (m: Materia) =>
+    (altura.get(m.id) ?? 1) * pesos.altura
+    + (electivaDe.has(m.id) ? pesos.electiva + (m.annualHours ?? 0) * 0.01 : 0)
+    + (dictado(m) !== 'C' ? pesos.restringida : 0)
+    - (m.level ?? 0) * pesos.nivel
+    + azar() * pesos.azar;
 
   const res: Simulacion = { final: null, intermedio: null, pasos: [], sinCorrelativasDesde: aplicaPlanHoras(career, estados) ? inicio : null };
   const anterior = (c: Cuatri): Cuatri => (c.cuatri === 2 ? { anio: c.anio, cuatri: 1 } : { anio: c.anio - 1, cuatri: 2 });
@@ -131,7 +157,7 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
       estados[m.id] = 'cursando';
       pendientesBorrador.delete(m.id);
     };
-    const libres = () => tope - enCurso.filter(c => !sinCupo(c.m)).length;
+    const libres = () => tope - enCurso.length;
     const seDicta = (m: Materia) => {
       const d = dictado(m);
       return d === 'C' || (d === 'A' ? actual.cuatri === 1 : Number(d) === actual.cuatri);
@@ -151,17 +177,16 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
       const sePuede = (m: Materia) => estados[m.id] === 'available' && seDicta(m) && permitido(m);
       for (const id of pendientesBorrador) {
         const m = porId.get(id);
-        if (m && sePuede(m) && (sinCupo(m) || libres() > 0)) elegir(m);
+        if (m && sePuede(m) && libres() > 0) elegir(m);
       }
-      const candidatas = final.obligatorias.filter(sePuede).sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
-      for (const m of candidatas) if (sinCupo(m) || libres() > 0) elegir(m);
-      for (const e of final.electivas) {
-        let tiene = horas(e.opciones, estados, s => s === 'aprobada' || s === 'cursando');
-        for (const m of [...e.opciones].filter(sePuede).sort((a, b) => (b.annualHours ?? 0) - (a.annualHours ?? 0))) {
-          if (tiene >= e.objetivo || libres() <= 0) break;
-          elegir(m);
-          tiene += m.annualHours ?? 0;
-        }
+      // Obligatorias y electivas compiten por el mismo lugar, según el puntaje.
+      const candidatas = [...final.obligatorias.filter(sePuede), ...[...electivaDe.keys()].map(id => porId.get(id)!).filter(m => m && sePuede(m) && faltaElectiva(m))]
+        .map(m => ({ m, p: puntaje(m) }))
+        .sort((a, b) => b.p - a.p);
+      for (const { m } of candidatas) {
+        if (libres() <= 0) break;
+        if (electivaDe.has(m.id) && !faltaElectiva(m)) continue;
+        elegir(m);
       }
     }
     if (paso.inicia.length) res.pasos.push(paso);
@@ -191,6 +216,69 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
     actual = siguiente(actual);
   }
   return res;
+}
+
+// Generador pseudoaleatorio con semilla: el mismo resultado en cada render.
+function mulberry32(semilla: number) {
+  let a = semilla >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Largo (en cuatrimestres) de la cadena de correlativas pendientes que arranca en cada materia.
+function alturas(career: CareerData, estados: MateriasEstado): Map<string, number> {
+  const pendientes = career.ALL.filter(m => !m.isElectivePlaceholder && estados[m.id] !== 'aprobada');
+  const dependientes = new Map<string, Materia[]>();
+  for (const m of pendientes) {
+    for (const id of [...(m.correlCursada ?? []), ...(m.correlAprobada ?? [])]) dependientes.set(id, [...(dependientes.get(id) ?? []), m]);
+  }
+  const memo = new Map<string, number>();
+  const h = (m: Materia, visitando = new Set<string>()): number => {
+    if (memo.has(m.id)) return memo.get(m.id)!;
+    if (visitando.has(m.id)) return 0;
+    visitando.add(m.id);
+    const propio = dictado(m) === 'A' ? 2 : 1;
+    const resto = Math.max(0, ...(dependientes.get(m.id) ?? []).map(d => h(d, visitando)));
+    memo.set(m.id, propio + resto);
+    return propio + resto;
+  };
+  for (const m of pendientes) h(m);
+  return memo;
+}
+
+const idx = (c: Cuatri | null) => (c ? c.anio * 2 + c.cuatri : Infinity);
+
+// Motor de búsqueda: prueba muchas formas de elegir qué cursar (pesos fijos
+// pensados + combinaciones al azar reproducibles) y se queda con la que te
+// recibe antes; a igual fecha, la que antes te da el título intermedio y
+// reparte la carga más pareja.
+export function optimizarCarrera(career: CareerData, estados: MateriasEstado, borrador: string[], inicio: Cuatri, tope: number, fijas: OpcionesSimulacion = {}, intentos = 40): { sim: Simulacion; pesos: Pesos } {
+  const r = mulberry32(2027);
+  const candidatos: Pesos[] = [
+    PESOS_POR_NIVEL,
+    { altura: 1, electiva: 0, restringida: 0.5, nivel: 0, azar: 0, semilla: 1 },
+    { altura: 1, electiva: 3, restringida: 0.5, nivel: 0, azar: 0, semilla: 1 },
+    { altura: 1, electiva: 10, restringida: 0.5, nivel: 0, azar: 0, semilla: 1 },
+    { altura: 1, electiva: -3, restringida: 0.5, nivel: 0, azar: 0, semilla: 1 },
+    ...Array.from({ length: intentos }, (_, i) => ({
+      altura: r() * 2, electiva: r() * 8 - 3, restringida: r(), nivel: r(), azar: 0.3 + r() * 1.5, semilla: i + 2,
+    })),
+  ];
+  const clave = (s: Simulacion) => [idx(s.final), idx(s.intermedio), s.pasos.reduce((n, p) => n + p.inicia.length ** 2, 0)];
+  let mejor: { sim: Simulacion; pesos: Pesos } | null = null;
+  for (const pesos of candidatos) {
+    const sim = simularCarrera(career, estados, borrador, inicio, tope, { ...fijas, pesos });
+    if (!mejor) { mejor = { sim, pesos }; continue; }
+    const a = clave(sim), b = clave(mejor.sim);
+    const i = a.findIndex((v, k) => v !== b[k]);
+    if (i >= 0 && a[i] < b[i]) mejor = { sim, pesos };
+  }
+  return mejor!;
 }
 
 export function titulos(career: CareerData, estadosHoy: MateriasEstado, sim: { final: Cuatri | null; intermedio: Cuatri | null }): Titulo[] {

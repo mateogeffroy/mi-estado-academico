@@ -1,12 +1,18 @@
 import { CareerData, Materia } from '../entities/Materia';
 import { MateriasEstado } from '../entities/Progreso';
-import { antes, Cuatri, OpcionesSimulacion, siguiente, simularCarrera, Simulacion } from './simularCarrera';
+import { antes, Cuatri, OpcionesSimulacion, optimizarCarrera, Pesos, PESOS_POR_NIVEL, siguiente, simularCarrera, Simulacion } from './simularCarrera';
 
 export type Prioridad = 1 | 2 | 3;
 // atraso: cuántos cuatrimestres se corre la recibida si esto se atrasa uno.
 export interface Item { materia: Materia; prioridad: Prioridad; atraso: number; inicio?: Cuatri; termina?: Cuatri }
+// Electivas de un nivel: horas que pide, las que ya tenés (cursadas o aprobadas) y cuándo cursar el resto.
+export interface ElectivasNivel { nivel: number; objetivo: number; hechas: number; plan: { materia: Materia; cuatri: Cuatri }[] }
 export interface Roadmap {
   sim: Simulacion;
+  pesos: Pesos;
+  // El camino de siempre (obligatorias por nivel, electivas al final), para comparar.
+  porNivel: Simulacion;
+  electivas: ElectivasNivel[];
   cursadas: Item[];   // en el orden del camino
   finales: Item[];    // finales pendientes (materias cursadas)
 }
@@ -20,9 +26,10 @@ const indice = (c: Cuatri | null) => (c ? c.anio * 2 + c.cuatri : Infinity);
 // margen; 3 = flexible.
 // `fijas`: restricciones fijas (p. ej. en el plan ideal, ninguna materia antes de su año).
 export function armarRoadmap(career: CareerData, estados: MateriasEstado, borrador: string[], inicio: Cuatri, tope: number, fijas: OpcionesSimulacion = {}): Roadmap {
+  // El mejor camino que encuentra el motor; los atrasos se miden con esa misma forma de elegir.
+  const { sim, pesos } = optimizarCarrera(career, estados, borrador, inicio, tope, fijas);
   const simular = (o: OpcionesSimulacion = {}) =>
-    simularCarrera(career, estados, borrador, inicio, tope, { noAntes: { ...fijas.noAntes, ...o.noAntes }, finalEn: { ...fijas.finalEn, ...o.finalEn } });
-  const sim = simular();
+    simularCarrera(career, estados, borrador, inicio, tope, { pesos, noAntes: { ...fijas.noAntes, ...o.noAntes }, finalEn: { ...fijas.finalEn, ...o.finalEn } });
   const base = indice(sim.final);
   const atraso = (o: OpcionesSimulacion) => {
     const otro = indice(simular(o).final);
@@ -53,7 +60,21 @@ export function armarRoadmap(career: CareerData, estados: MateriasEstado, borrad
     })
     .sort((x, y) => x.prioridad - y.prioridad);
 
-  return { sim, cursadas, finales };
+  const electivas: ElectivasNivel[] = career.ALL
+    .filter(p => p.isElectivePlaceholder && p.targetHours && p.level)
+    .map(p => {
+      const opciones = career.ELECTIVAS?.[p.level!] ?? [];
+      const ids = new Set(opciones.map(m => m.id));
+      return {
+        nivel: p.level!,
+        objetivo: p.targetHours!,
+        hechas: opciones.filter(m => estados[m.id] === 'aprobada' || estados[m.id] === 'cursada').reduce((n, m) => n + (m.annualHours ?? 0), 0),
+        plan: sim.pasos.flatMap(ps => ps.inicia.filter(x => ids.has(x.materia.id)).map(x => ({ materia: x.materia, cuatri: ps.cuatri }))),
+      };
+    });
+  const porNivel = simularCarrera(career, estados, borrador, inicio, tope, { ...fijas, pesos: PESOS_POR_NIVEL });
+
+  return { sim, pesos, porNivel, electivas, cursadas, finales };
 }
 
 export { antes };

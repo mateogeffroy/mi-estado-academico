@@ -171,7 +171,7 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
       const isCardColored = estadoActual === 'aprobada' || estadoActual === 'cursada' || estadoActual === 'cursando';
 
       const duracionesSet = new Set<string>();
-      if (estadoActual !== 'disabled') {
+      {
         if (subject.duration === 'C') {
           duracionesSet.add('1');
           duracionesSet.add('2');
@@ -191,7 +191,7 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
 
       const duracionesUnicas = Array.from(duracionesSet);
 
-      if (duracionesUnicas.length === 0 && !subject.isOutdated && estadoActual !== 'disabled') {
+      if (duracionesUnicas.length === 0 && !subject.isOutdated) {
         duracionesUnicas.push('A');
       }
 
@@ -199,7 +199,7 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
 
       if (duracionesUnicas.length > 0 || hasTrackBadges) {
         durationBadges = (
-          <div style={{ marginTop: '6px', marginBottom: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          <div className="subject-duraciones" style={{ marginTop: '6px', marginBottom: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {duracionesUnicas.sort().map(dur => {
               let label = 'Anual';
               let pillBg = 'var(--cuatri-a)';
