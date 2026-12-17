@@ -11,6 +11,7 @@ import { armarRoadmap, Item, Prioridad } from '../../src/domain/services/roadmap
 import { Cuatri, optimizarCarrera, titulos } from '../../src/domain/services/simularCarrera';
 import { MateriasEstado } from '../../src/domain/entities/Progreso';
 import DuracionTag from '../../src/components/ui/DuracionTag';
+import { diasDe } from '../../src/components/materia/ComisionesMateria';
 import { dictado } from '../../src/domain/services/dictado';
 
 type Vista = 'estado' | 'libre' | 'ideal';
@@ -46,6 +47,11 @@ export default function Roadmap() {
   }, [materias, careerData]);
   const estadosUsados = respetar ? materias : libres;
   const borradorUsado = respetar ? borrador : [];
+  // Las comisiones que ya elegiste para lo anotado se respetan; el resto lo elige el motor sin que se pisen.
+  const comisionesAlumno = useMemo(
+    () => (respetar ? Object.fromEntries(borrador.flatMap(id => (detalles[id]?.comision ? [[id, detalles[id].comision!]] : []))) : {}),
+    [respetar, borrador, detalles]
+  );
 
   const roadmap = useMemo(() => {
     if (vista === 'ideal') {
@@ -56,19 +62,19 @@ export default function Roadmap() {
       const noAntes = Object.fromEntries(careerData.ALL.map(m => [m.id, { anio: Math.max(1, nivelElectiva.get(m.id) ?? m.level ?? 1), cuatri: 1 as const }]));
       return armarRoadmap(careerData, vacio, [], { anio: 1, cuatri: 1 }, 99, { noAntes });
     }
-    return armarRoadmap(careerData, estadosUsados, borradorUsado, inicio, ritmo);
+    return armarRoadmap(careerData, estadosUsados, borradorUsado, inicio, ritmo, { comisiones: comisionesAlumno });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vista, careerData, estadosUsados, borradorUsado, ritmo, inicio.anio, inicio.cuatri]);
+  }, [vista, careerData, estadosUsados, borradorUsado, comisionesAlumno, ritmo, inicio.anio, inicio.cuatri]);
 
   // ¿Una materia más por cuatrimestre te adelanta la fecha? ¿Y dejar que el motor elija todo?
   const { conUnaMas, sinAnotado } = useMemo(() => {
     if (vista === 'ideal') return { conUnaMas: null, sinAnotado: null };
     return {
-      conUnaMas: optimizarCarrera(careerData, estadosUsados, borradorUsado, inicio, ritmo + 1).sim.final,
+      conUnaMas: optimizarCarrera(careerData, estadosUsados, borradorUsado, inicio, ritmo + 1, { comisiones: comisionesAlumno }).sim.final,
       sinAnotado: respetar && borrador.length ? optimizarCarrera(careerData, libres, [], inicio, ritmo).sim.final : null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vista, careerData, estadosUsados, borradorUsado, libres, respetar, borrador.length, ritmo, inicio.anio, inicio.cuatri]);
+  }, [vista, careerData, estadosUsados, borradorUsado, comisionesAlumno, libres, respetar, borrador.length, ritmo, inicio.anio, inicio.cuatri]);
 
   const ideal = vista === 'ideal';
   const etiqueta = (c: Cuatri) => (ideal ? `Año ${c.anio} · ${c.cuatri}º cuatri` : `${c.cuatri}º cuatri ${c.anio}`);
@@ -209,6 +215,7 @@ export default function Roadmap() {
       <ol className="rm-camino" aria-label="El camino, cuatrimestre por cuatrimestre">
         {sim.pasos.map(p => {
           const items = p.inicia.map(x => prioridadDe.get(x.materia.id)!).sort((a, b) => a.prioridad - b.prioridad);
+          const comisionDe = new Map(p.inicia.map(x => [x.materia.id, x.materia.comisiones?.find(c => c.id === x.comision)]));
           return (
             <li key={`${p.cuatri.anio}-${p.cuatri.cuatri}`} className="rm-paso">
               <div className="rm-paso-cuando">
@@ -226,6 +233,9 @@ export default function Roadmap() {
                         {motivo(i)}
                         {i.termina && i.inicio && (i.termina.anio !== i.inicio.anio || i.termina.cuatri !== i.inicio.cuatri) && ` Anual: termina en ${etiqueta(i.termina)}.`}
                       </span>
+                      {!ideal && comisionDe.get(i.materia.id) && (
+                        <span className="rm-comision">Comisión {comisionDe.get(i.materia.id)!.id} · {diasDe(comisionDe.get(i.materia.id)!)}</span>
+                      )}
                     </span>
                     <span className="rm-item-tags"><DuracionTag duration={dictado(i.materia)} /></span>
                   </li>

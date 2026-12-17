@@ -29,7 +29,7 @@ export function armarRoadmap(career: CareerData, estados: MateriasEstado, borrad
   // El mejor camino que encuentra el motor; los atrasos se miden con esa misma forma de elegir.
   const { sim, pesos } = optimizarCarrera(career, estados, borrador, inicio, tope, fijas);
   const simular = (o: OpcionesSimulacion = {}) =>
-    simularCarrera(career, estados, borrador, inicio, tope, { pesos, noAntes: { ...fijas.noAntes, ...o.noAntes }, finalEn: { ...fijas.finalEn, ...o.finalEn } });
+    simularCarrera(career, estados, borrador, inicio, tope, { pesos, comisiones: fijas.comisiones, noAntes: { ...fijas.noAntes, ...o.noAntes }, finalEn: { ...fijas.finalEn, ...o.finalEn } });
   const base = indice(sim.final);
   const atraso = (o: OpcionesSimulacion) => {
     const otro = indice(simular(o).final);

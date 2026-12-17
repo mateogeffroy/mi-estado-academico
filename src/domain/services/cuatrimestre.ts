@@ -1,4 +1,7 @@
-import { BloqueClase } from './agenda';
+import { BloqueClase, construirHorarioSemanal, DIAS } from './agenda';
+import { Comision, Materia } from '../entities/Materia';
+import { DetallesMaterias } from '../entities/Progreso';
+import { carreraDeComision } from './comisiones';
 
 const cuatrisCompatibles = (a: BloqueClase['cuatrimestre'], b: BloqueClase['cuatrimestre']) =>
   a === 'A' || b === 'A' || a === b;
@@ -47,4 +50,61 @@ export function unirPares(...listas: [BloqueClase, BloqueClase][][]): [BloqueCla
 export interface Borrador {
   cuatri: '1' | '2';
   elecciones: Record<string, string | null>; // materiaId -> comisionId (null = horario cargado a mano)
+}
+
+// ¿Se dicta esta comisión en el cuatrimestre? (sin duración o 'A'/'C': en los dos).
+export const comisionEnCuatri = (c: Comision, cuatri: '1' | '2') => !c.duration || c.duration === 'A' || c.duration === 'C' || c.duration === cuatri;
+
+// Bloques de una comisión en los dos cuatrimestres (una del 1º no tiene en el 2º).
+const cacheBloques = new WeakMap<Comision, BloqueClase[]>();
+function bloquesComision(m: Materia, c: Comision): BloqueClase[] {
+  if (!cacheBloques.has(c)) {
+    const detalles = { [m.id]: { comision: c.id } } as unknown as DetallesMaterias;
+    cacheBloques.set(c, (['1', '2'] as const).flatMap(q => {
+      const h = construirHorarioSemanal([m], detalles, q);
+      return DIAS.flatMap(d => h[d]);
+    }));
+  }
+  return cacheBloques.get(c)!;
+}
+const chocan = (a: BloqueClase[], b: BloqueClase[]) => a.some(x => b.some(y => x.materiaId !== y.materiaId && seSuperponen(x, y)));
+
+export interface Asignacion { elecciones: Record<string, string>; choques: number }
+
+// Elige una comisión por materia para que se pisen lo menos posible: busca
+// con retroceso, las materias con menos opciones primero y, a igual cantidad
+// de choques, las comisiones de la propia carrera. `fijas`: comisiones ya
+// decididas (p. ej. una anual que viene del cuatrimestre anterior). Las
+// materias sin comisiones cargadas no restringen nada.
+// ponytail: búsqueda exhaustiva con tope de nodos; alcanza para ~10 materias con pocas comisiones.
+export function asignarComisiones(materias: Materia[], cuatri: '1' | '2', fijas: Record<string, string> = {}, propia: string | null = null): Asignacion {
+  const opciones = materias
+    .filter(m => m.comisiones?.length)
+    .map(m => {
+      const todas = m.comisiones!.filter(c => (fijas[m.id] ? c.id === fijas[m.id] : comisionEnCuatri(c, cuatri)));
+      const orden = [...todas.filter(c => carreraDeComision(c.id) === propia), ...todas.filter(c => carreraDeComision(c.id) !== propia)];
+      return { m, opciones: orden.map(c => ({ id: c.id, bloques: bloquesComision(m, c) })) };
+    })
+    .filter(o => o.opciones.length)
+    .sort((a, b) => a.opciones.length - b.opciones.length);
+
+  let mejor: Asignacion = { elecciones: {}, choques: Infinity };
+  let nodos = 0;
+  const elegidas: { id: string; bloques: BloqueClase[] }[] = [];
+  const buscar = (i: number, choques: number) => {
+    if (choques >= mejor.choques || ++nodos > 20000) return;
+    if (i === opciones.length) {
+      mejor = { elecciones: Object.fromEntries(opciones.map((o, k) => [o.m.id, elegidas[k].id])), choques };
+      return;
+    }
+    for (const c of opciones[i].opciones) {
+      const nuevos = elegidas.filter(e => chocan(c.bloques, e.bloques)).length;
+      elegidas.push(c);
+      buscar(i + 1, choques + nuevos);
+      elegidas.pop();
+      if (mejor.choques === 0) return;
+    }
+  };
+  buscar(0, 0);
+  return mejor.choques === Infinity ? { elecciones: {}, choques: 0 } : mejor;
 }

@@ -3,6 +3,8 @@ import { MateriasEstado } from '../entities/Progreso';
 import { evaluarCorrelatividades } from './evaluarCorrelatividades';
 import { dictado } from './dictado';
 import { aplicaPlanHoras } from './planHoras';
+import { asignarComisiones } from './cuatrimestre';
+import { carreraPropia } from './comisiones';
 
 export interface Cuatri { anio: number; cuatri: 1 | 2 }
 // soloFinales: ya cursó todo lo que pide el título y solo debe finales.
@@ -66,7 +68,8 @@ export function faltantes(career: CareerData, estados: MateriasEstado, hastaNive
 }
 
 // Un cuatrimestre del camino simulado: qué materias arrancan (y cuándo terminan).
-export interface Paso { cuatri: Cuatri; inicia: { materia: Materia; termina: Cuatri }[] }
+// comision: la que el motor propone para que no se pise con el resto (si la materia tiene comisiones cargadas).
+export interface Paso { cuatri: Cuatri; inicia: { materia: Materia; termina: Cuatri; comision?: string }[] }
 export interface Simulacion {
   final: Cuatri | null;
   intermedio: Cuatri | null;
@@ -88,6 +91,8 @@ export interface OpcionesSimulacion {
   noAntes?: Record<string, Cuatri>;
   // Finales pendientes que se rinden recién al terminar ese cuatrimestre (por defecto, antes de empezar).
   finalEn?: Record<string, Cuatri>;
+  // Comisiones ya elegidas por el alumno (las de lo que anotó): se respetan.
+  comisiones?: Record<string, string>;
 }
 
 // Lo que se mide en horas totales y no en carga semanal (la PPS, "200Hrs") no
@@ -112,7 +117,7 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
   const hastaNivel = career.careerInfo.intermedioHastaNivel;
   const intermedio = hastaNivel ? planDe(career, hastaNivel) : null;
   const enBorrador = new Set(borrador);
-  const { noAntes = {}, finalEn = {}, pesos = PESOS_POR_NIVEL } = opciones;
+  const { noAntes = {}, finalEn = {}, pesos = PESOS_POR_NIVEL, comisiones: elegidasAlumno = {} } = opciones;
 
   let estados: MateriasEstado = { ...estadosHoy };
   for (const [id, e] of Object.entries(estados)) {
@@ -142,6 +147,9 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
 
   let actual = inicio;
   let enCurso: { m: Materia; termina: Cuatri }[] = [];
+  // Comisión de cada materia en curso: las que siguen de un cuatrimestre anterior (anuales) quedan fijas.
+  const comisionDe = new Map<string, string>();
+  const propia = career.careerInfo?.id ? carreraPropia(career.careerInfo.id) : null;
   const porId = new Map(career.ALL.map(m => [m.id, m]));
   // Del borrador, lo que todavía no se pudo empezar: va primero cuando se dicte.
   const pendientesBorrador = new Set(borrador.filter(id => estados[id] !== 'aprobada'));
@@ -156,8 +164,19 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
       paso.inicia.push({ materia: m, termina });
       estados[m.id] = 'cursando';
       pendientesBorrador.delete(m.id);
+      if (m.comisiones?.length) choquesAhora = choquesCon([]);
     };
     const libres = () => tope - enCurso.length;
+    // Horarios: entra si se le encuentra comisión sin sumar choques a lo que ya se cursa.
+    const q = String(actual.cuatri) as '1' | '2';
+    const fijas = () => Object.fromEntries(enCurso.flatMap(c => {
+      const id = elegidasAlumno[c.m.id] ?? (paso.inicia.some(x => x.materia === c.m) ? undefined : comisionDe.get(c.m.id));
+      return id ? [[c.m.id, id]] : [];
+    }));
+    const choquesCon = (extra: Materia[]) => asignarComisiones([...enCurso.map(c => c.m), ...extra], q, fijas(), propia).choques;
+    let choquesAhora = 0;
+    const entra = (m: Materia) => !m.comisiones?.length || choquesCon([m]) <= choquesAhora;
+    const rechazadas: Materia[] = [];
     const seDicta = (m: Materia) => {
       const d = dictado(m);
       return d === 'C' || (d === 'A' ? actual.cuatri === 1 : Number(d) === actual.cuatri);
@@ -177,7 +196,7 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
       const sePuede = (m: Materia) => estados[m.id] === 'available' && seDicta(m) && permitido(m);
       for (const id of pendientesBorrador) {
         const m = porId.get(id);
-        if (m && sePuede(m) && libres() > 0) elegir(m);
+        if (m && sePuede(m) && libres() > 0) { if (entra(m)) elegir(m); else rechazadas.push(m); }
       }
       // Obligatorias y electivas compiten por el mismo lugar, según el puntaje.
       const candidatas = [...final.obligatorias.filter(sePuede), ...[...electivaDe.keys()].map(id => porId.get(id)!).filter(m => m && sePuede(m) && faltaElectiva(m))]
@@ -186,7 +205,14 @@ export function simularCarrera(career: CareerData, estadosHoy: MateriasEstado, b
       for (const { m } of candidatas) {
         if (libres() <= 0) break;
         if (electivaDe.has(m.id) && !faltaElectiva(m)) continue;
-        elegir(m);
+        if (entra(m)) elegir(m); else rechazadas.push(m);
+      }
+      // Si los horarios no dejan cursar nada, se cursa igual (mejor pisarse que frenar la carrera).
+      if (!paso.inicia.length && rechazadas.length && libres() > 0) elegir(rechazadas[0]);
+      // Comisiones definitivas de lo que arranca este cuatrimestre.
+      const asignadas = asignarComisiones(enCurso.map(c => c.m), q, fijas(), propia).elecciones;
+      for (const x of paso.inicia) {
+        if (asignadas[x.materia.id]) { x.comision = asignadas[x.materia.id]; comisionDe.set(x.materia.id, x.comision); }
       }
     }
     if (paso.inicia.length) res.pasos.push(paso);
