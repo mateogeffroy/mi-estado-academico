@@ -23,10 +23,10 @@ describe('plan de horas', () => {
     expect(horasPorCursar(career(), { A: 'cursada', B: 'cursando', E1: 'cursando' })).toBe(4 + 2);
   });
 
-  it('por debajo del umbral no rige ninguna correlatividad', () => {
+  it('con lo que falta igual o por debajo del umbral no rige ninguna correlatividad', () => {
     expect(evaluarCorrelatividades({ A: 'cursada', E1: 'cursada' }, career()).C).toBe('available');
-    expect(evaluarCorrelatividades({ A: 'cursada' }, career()).C).toBe('disabled'); // 13 no es menos que 13
-    expect(evaluarCorrelatividades({}, career()).C).toBe('disabled');
+    expect(evaluarCorrelatividades({ A: 'cursada' }, career()).C).toBe('available'); // 13 <= 13
+    expect(evaluarCorrelatividades({}, career()).C).toBe('disabled'); // 19 > 13
     expect(evaluarCorrelatividades({ A: 'cursada' }, career(false)).C).toBe('disabled');
   });
 });

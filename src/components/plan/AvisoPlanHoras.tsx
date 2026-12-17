@@ -12,11 +12,11 @@ export default function AvisoPlanHoras({ career, estados }: { career: CareerData
   const umbral = umbralPlanHoras(career);
   if (umbral === null) return null;
   const horas = horasPorCursar(career, estados);
-  if (horas >= umbral) return null;
+  if (horas > umbral) return null;
   return (
     <p className="aviso-plan-horas" role="status">
       <strong>Podés cursar sin correlativas.</strong> Te quedan <span className="num">{num(horas)}</span> horas cátedra anuales por cursar,
-      menos que las <span className="num">{num(umbral)}</span> del último año: con el plan de 30 horas no rige ninguna correlatividad. Confirmalo con tu facultad antes de inscribirte.
+      {horas === umbral ? 'lo mismo que' : 'menos que'} las <span className="num">{num(umbral)}</span> del último año: con el plan de 30 horas no rige ninguna correlatividad. Confirmalo con tu facultad antes de inscribirte.
     </p>
   );
 }

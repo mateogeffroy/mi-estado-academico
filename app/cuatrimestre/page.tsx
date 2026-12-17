@@ -132,7 +132,7 @@ export default function Cuatrimestre() {
   // Plan de horas: si hoy no te alcanza pero regularizando lo elegido sí, se avisa.
   const umbralHoras = umbralPlanHoras(careerData);
   const horasDespues = horasPorCursar(careerData, { ...materias, ...Object.fromEntries(elegidas.map(m => [m.id, 'cursada' as const])) });
-  const entraAlPlanHoras = umbralHoras !== null && horasPorCursar(careerData, materias) >= umbralHoras && horasDespues < umbralHoras;
+  const entraAlPlanHoras = umbralHoras !== null && horasPorCursar(careerData, materias) > umbralHoras && horasDespues <= umbralHoras;
 
   const confirmar = async () => {
     setConfirmando(false);
@@ -251,7 +251,7 @@ export default function Cuatrimestre() {
       ))}
       <div className="cuatri-resumen-item">
         <h3 className="etiqueta">Este cuatrimestre</h3>
-        {entraAlPlanHoras && <p className="aviso-plan-horas">Con lo elegido te quedan <span className="num">{horasDespues.toLocaleString('es-AR')}</span> horas por cursar, menos que las <span className="num">{umbralHoras}</span> del último año: el cuatrimestre siguiente podés anotarte sin correlativas (plan de 30 horas).</p>}
+        {entraAlPlanHoras && <p className="aviso-plan-horas">Con lo elegido te quedan <span className="num">{horasDespues.toLocaleString('es-AR')}</span> horas por cursar, no más que las <span className="num">{umbralHoras}</span> del último año: el cuatrimestre siguiente podés anotarte sin correlativas (plan de 30 horas).</p>}
         {destrabadas.length > 0
           ? <p>Si aprobás todo, destrabás: {destrabadas.slice(0, 6).map(d => nombreLimpio(d.materia.name)).join(', ')}{destrabadas.length > 6 && ` y ${destrabadas.length - 6} más`}.</p>
           : <p className="md-tenue">No destraba materias nuevas.</p>}

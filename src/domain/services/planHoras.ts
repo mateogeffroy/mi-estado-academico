@@ -5,7 +5,7 @@ import { horasAnuales } from './electivas';
 // Regla de algunas facultades (UTN-FRLP, "plan de 30 horas"): el umbral son
 // las horas cátedra anuales del último nivel, electivas incluidas (Sistemas
 // 2023: 22 de obligatorias + 10 de electivas = 32). Si las horas que te
-// quedan por cursar son menos que eso, no rige ninguna correlatividad.
+// quedan por cursar no superan eso (menor o igual), no rige ninguna correlatividad.
 // Se activa por plan con careerInfo.sinCorrelativasPorHoras.
 //
 // Horas cátedra anuales: la unidad de la ordenanza ("carga horaria semanal,
@@ -36,5 +36,5 @@ export function horasPorCursar(career: CareerData, estados: MateriasEstado): num
 
 export function aplicaPlanHoras(career: CareerData, estados: MateriasEstado): boolean {
   const umbral = umbralPlanHoras(career);
-  return umbral !== null && horasPorCursar(career, estados) < umbral;
+  return umbral !== null && horasPorCursar(career, estados) <= umbral;
 }
