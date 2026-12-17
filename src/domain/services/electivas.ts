@@ -26,8 +26,11 @@ export function horasElectivas(career: CareerData, estados: MateriasEstado, eleg
   });
 }
 
-// "5 hs/sem", "6 hs/sem (3 hs anuales)" -> 5, 6. Sin dato semanal, null.
-export const horasSemanales = (hours?: string): number | null => {
-  const n = hours?.match(/^(\d+) hs\/sem/)?.[1];
+// Horas cátedra anuales, el enfoque de la ordenanza ("carga horaria semanal,
+// dictado anual"): "5 hs/sem" ya viene en esa unidad -> 5; las electivas
+// traen la cursada real y entre paréntesis las anuales: "6 hs/sem (3 hs anuales)" -> 3.
+// Sin dato (PPS, "Ingreso"…), null.
+export const horasAnuales = (hours?: string): number | null => {
+  const n = hours?.match(/(\d+) hs anuales/)?.[1] ?? hours?.match(/^(\d+) hs\/sem/)?.[1];
   return n ? Number(n) : null;
 };

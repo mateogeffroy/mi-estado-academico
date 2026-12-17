@@ -6,6 +6,7 @@ import { usePlan } from '../../context/PlanContext';
 import { Materia } from '../../domain/entities/Materia';
 import { EstadoMateria } from '../../domain/entities/Progreso';
 import AvisoPlanHoras from './AvisoPlanHoras';
+import { horasAnuales } from '../../domain/services/electivas';
 
 type ActiveLevel = number | 'todos';
 
@@ -118,7 +119,8 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
   const renderCard = (subject: any) => {
     const estadoActual = obtenerEstado(subject);
 
-    let displayHours = subject.hours;
+    // Enfoque anual de la ordenanza: "N hs anuales" (las electivas traen además la cursada real).
+    let displayHours = horasAnuales(subject.hours) !== null ? `${horasAnuales(subject.hours)} hs anuales` : subject.hours;
 
     const isUnlp = careerData.careerInfo.id.includes('unlp');
     if (isUnlp && ['1S', '2S', 'Ingreso'].includes(displayHours)) {

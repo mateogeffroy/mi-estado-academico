@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { horasElectivas, horasSemanales } from './electivas';
+import { horasAnuales, horasElectivas } from './electivas';
 import { CareerData, Materia } from '../entities/Materia';
 
 const e = (id: string, annualHours: number): Materia => ({ id, name: id, annualHours });
@@ -16,11 +16,12 @@ describe('horasElectivas', () => {
   });
 });
 
-describe('horasSemanales', () => {
-  it('lee el número de horas por semana', () => {
-    expect(horasSemanales('5 hs/sem')).toBe(5);
-    expect(horasSemanales('6 hs/sem (3 hs anuales)')).toBe(6);
-    expect(horasSemanales('3 hs anuales')).toBeNull();
-    expect(horasSemanales(undefined)).toBeNull();
+describe('horasAnuales', () => {
+  it('lee horas cátedra anuales: las del plan o las anuales entre paréntesis', () => {
+    expect(horasAnuales('5 hs/sem')).toBe(5);
+    expect(horasAnuales('6 hs/sem (3 hs anuales)')).toBe(3);
+    expect(horasAnuales('3 hs anuales')).toBe(3);
+    expect(horasAnuales('200Hrs')).toBeNull();
+    expect(horasAnuales(undefined)).toBeNull();
   });
 });

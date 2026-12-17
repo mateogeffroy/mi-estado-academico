@@ -11,14 +11,14 @@ const career = (limite?: number) => ({
 }) as unknown as CareerData;
 
 describe('plan de horas', () => {
-  it('suma horas anuales de lo que falta regularizar: anuales enteras, cuatrimestrales a la mitad, sin electivas ni lo que se está cursando', () => {
-    expect(horasPorRegularizar(career(30), {})).toBe(3 + 4 + 2);
-    expect(horasPorRegularizar(career(30), { A: 'cursada', B: 'cursando' })).toBe(2);
+  it('suma las horas anuales del plan de lo que falta regularizar, sin electivas ni lo que se está cursando', () => {
+    expect(horasPorRegularizar(career(30), {})).toBe(6 + 4 + 4);
+    expect(horasPorRegularizar(career(30), { A: 'cursada', B: 'cursando' })).toBe(4);
   });
 
   it('con menos horas que el límite, nada queda bloqueado por correlativas', () => {
     expect(evaluarCorrelatividades({}, career(30)).C).toBe('available');
-    expect(evaluarCorrelatividades({}, career(9)).C).toBe('disabled');
+    expect(evaluarCorrelatividades({}, career(14)).C).toBe('disabled');
     expect(evaluarCorrelatividades({}, career()).C).toBe('disabled');
   });
 });
