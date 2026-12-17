@@ -18,9 +18,9 @@ describe('plan de horas', () => {
     expect(umbralPlanHoras(career(false))).toBeNull();
   });
 
-  it('cuenta lo que falta cursar: obligatorias sin empezar y horas electivas sin cubrir', () => {
+  it('cuenta lo que falta regularizar (cursando incluidas) y horas electivas sin cubrir', () => {
     expect(horasPorCursar(career(), {})).toBe(6 + 4 + 4 + 5);
-    expect(horasPorCursar(career(), { A: 'cursada', B: 'cursando', E1: 'cursando' })).toBe(4 + 2);
+    expect(horasPorCursar(career(), { A: 'cursada', B: 'cursando', E1: 'cursada' })).toBe(4 + 4 + 2);
   });
 
   it('con lo que falta igual o por debajo del umbral no rige ninguna correlatividad', () => {

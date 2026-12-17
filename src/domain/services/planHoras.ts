@@ -13,7 +13,9 @@ import { horasAnuales } from './electivas';
 
 const obligatorias = (career: CareerData) =>
   career.ALL.filter(m => !m.isElectivePlaceholder && m.annualHours === undefined);
-const enMarcha = (estado?: string) => estado === 'cursando' || estado === 'cursada' || estado === 'aprobada';
+// Regularizada = cursada o aprobada. Lo que se está cursando todavía suma: la
+// regla se usa para anotarse en materias que aún no tienen estado.
+const regularizada = (estado?: string) => estado === 'cursada' || estado === 'aprobada';
 
 export function umbralPlanHoras(career: CareerData): number | null {
   if (!career.careerInfo?.sinCorrelativasPorHoras) return null;
@@ -23,12 +25,12 @@ export function umbralPlanHoras(career: CareerData): number | null {
     + delUltimo.filter(m => m.isElectivePlaceholder).reduce((n, m) => n + (m.targetHours ?? 0), 0);
 }
 
-// Lo que falta por cursar: obligatorias sin empezar (cursando ya no cuenta) y
-// las horas electivas de cada nivel que todavía no cubre lo cursado.
+// Lo que falta por cursar: obligatorias sin regularizar (cursando incluidas) y
+// las horas electivas de cada nivel que todavía no cubre lo regularizado.
 export function horasPorCursar(career: CareerData, estados: MateriasEstado): number {
-  const obl = obligatorias(career).filter(m => !enMarcha(estados[m.id])).reduce((n, m) => n + (horasAnuales(m.hours) ?? 0), 0);
+  const obl = obligatorias(career).filter(m => !regularizada(estados[m.id])).reduce((n, m) => n + (horasAnuales(m.hours) ?? 0), 0);
   const elec = career.ALL.filter(m => m.isElectivePlaceholder && m.targetHours).reduce((n, p) => {
-    const hechas = (career.ELECTIVAS?.[p.level ?? -1] ?? []).filter(e => enMarcha(estados[e.id])).reduce((h, e) => h + (e.annualHours ?? 0), 0);
+    const hechas = (career.ELECTIVAS?.[p.level ?? -1] ?? []).filter(e => regularizada(estados[e.id])).reduce((h, e) => h + (e.annualHours ?? 0), 0);
     return n + Math.max(0, p.targetHours! - hechas);
   }, 0);
   return obl + elec;
