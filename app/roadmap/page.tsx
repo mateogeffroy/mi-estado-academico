@@ -10,11 +10,10 @@ import { evaluarCorrelatividades } from '../../src/domain/services/evaluarCorrel
 import { armarRoadmap, Item, Prioridad } from '../../src/domain/services/roadmap';
 import { Cuatri, optimizarCarrera, titulos } from '../../src/domain/services/simularCarrera';
 import { MateriasEstado } from '../../src/domain/entities/Progreso';
+import { Materia } from '../../src/domain/entities/Materia';
 import DuracionTag from '../../src/components/ui/DuracionTag';
 import { diasDe } from '../../src/components/materia/ComisionesMateria';
 import { dictado } from '../../src/domain/services/dictado';
-
-type Vista = 'estado' | 'libre' | 'ideal';
 
 const PRIORIDAD: Record<Prioridad, { nombre: string; ayuda: string }> = {
   1: { nombre: 'Crítica', ayuda: 'Si se atrasa, se atrasa tu recibida.' },
@@ -27,9 +26,8 @@ const PRIORIDAD: Record<Prioridad, { nombre: string; ayuda: string }> = {
 export default function Roadmap() {
   const { careerData, materias, detalles } = usePlan();
   const ahora = useAhora();
-  const [vista, setVista] = useState<Vista>('estado');
 
-  // Desde tu estado: lo que cursás hoy es el primer cuatrimestre del camino.
+  // Lo anotado como cursando (y las recursadas): se compara contra el recomendado.
   const borrador = useMemo(
     () => careerData.ALL.filter(m => !m.isElectivePlaceholder && (materias[m.id] === 'cursando' || (materias[m.id] === 'cursada' && detalles[m.id]?.recursando))).map(m => m.id),
     [careerData, materias, detalles]
@@ -37,59 +35,49 @@ export default function Roadmap() {
   const cuatri = cuatriParaArmar(ahora);
   const inicio: Cuatri = { anio: anioDelCuatri(cuatri, ahora), cuatri: Number(cuatri) as 1 | 2 };
   const [ritmo, setRitmo] = useState(() => Math.max(borrador.length, 4));
-  // "Recomendado": no respeta lo anotado como cursando, el motor elige todo.
-  const respetar = vista !== 'libre';
-  // Sin respetar: lo anotado vuelve a estar libre (una recursada queda con su final).
+  // El recomendado no se ata a lo anotado: lo cursando vuelve a estar libre
+  // (una recursada queda con su final pendiente).
   const libres = useMemo(() => {
     const e: MateriasEstado = { ...materias };
     for (const id of Object.keys(e)) if (e[id] === 'cursando') e[id] = 'available';
     return evaluarCorrelatividades(e, careerData);
   }, [materias, careerData]);
-  const estadosUsados = respetar ? materias : libres;
-  const borradorUsado = respetar ? borrador : [];
-  // Las comisiones que ya elegiste para lo anotado se respetan; el resto lo elige el motor sin que se pisen.
-  const comisionesAlumno = useMemo(
-    () => (respetar ? Object.fromEntries(borrador.flatMap(id => (detalles[id]?.comision ? [[id, detalles[id].comision!]] : []))) : {}),
-    [respetar, borrador, detalles]
+
+  const roadmap = useMemo(
+    () => armarRoadmap(careerData, libres, [], inicio, ritmo),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [careerData, libres, ritmo, inicio.anio, inicio.cuatri]
   );
 
-  const roadmap = useMemo(() => {
-    if (vista === 'ideal') {
-      // Plan ideal: la carrera desde cero como la ordena el plan, cada materia
-      // en su año (las electivas, en el de su nivel) y sin tope de materias.
-      const vacio = evaluarCorrelatividades({}, careerData);
-      const nivelElectiva = new Map(Object.entries(careerData.ELECTIVAS ?? {}).flatMap(([n, ms]) => ms.map(m => [m.id, Number(n)] as const)));
-      const noAntes = Object.fromEntries(careerData.ALL.map(m => [m.id, { anio: Math.max(1, nivelElectiva.get(m.id) ?? m.level ?? 1), cuatri: 1 as const }]));
-      return armarRoadmap(careerData, vacio, [], { anio: 1, cuatri: 1 }, 99, { noAntes });
-    }
-    return armarRoadmap(careerData, estadosUsados, borradorUsado, inicio, ritmo, { comisiones: comisionesAlumno });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vista, careerData, estadosUsados, borradorUsado, comisionesAlumno, ritmo, inicio.anio, inicio.cuatri]);
-
-  // ¿Una materia más por cuatrimestre te adelanta la fecha? ¿Y dejar que el motor elija todo?
-  const { conUnaMas, sinAnotado } = useMemo(() => {
-    if (vista === 'ideal') return { conUnaMas: null, sinAnotado: null };
+  // ¿Una materia más por cuatrimestre adelanta la fecha? ¿Y con lo que anotaste, a dónde llegás?
+  const { conUnaMas, conAnotado } = useMemo(() => {
+    const comisiones = Object.fromEntries(borrador.flatMap(id => (detalles[id]?.comision ? [[id, detalles[id].comision!]] : [])));
     return {
-      conUnaMas: optimizarCarrera(careerData, estadosUsados, borradorUsado, inicio, ritmo + 1, { comisiones: comisionesAlumno }).sim.final,
-      sinAnotado: respetar && borrador.length ? optimizarCarrera(careerData, libres, [], inicio, ritmo).sim.final : null,
+      conUnaMas: optimizarCarrera(careerData, libres, [], inicio, ritmo + 1).sim.final,
+      conAnotado: borrador.length ? optimizarCarrera(careerData, materias, borrador, inicio, ritmo, { comisiones }).sim.final : null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vista, careerData, estadosUsados, borradorUsado, comisionesAlumno, libres, respetar, borrador.length, ritmo, inicio.anio, inicio.cuatri]);
+  }, [careerData, libres, materias, borrador, detalles, ritmo, inicio.anio, inicio.cuatri]);
 
-  const ideal = vista === 'ideal';
-  const etiqueta = (c: Cuatri) => (ideal ? `Año ${c.anio} · ${c.cuatri}º cuatri` : `${c.cuatri}º cuatri ${c.anio}`);
-  const fechaLarga = (c: Cuatri) => (ideal
-    ? <>el <span className="num">{c.cuatri}</span>º cuatrimestre del año <span className="num">{c.anio}</span></>
-    : <>el <span className="num">{c.cuatri}</span>º cuatrimestre de <span className="num">{c.anio}</span></>);
+  const etiqueta = (c: Cuatri) => `${c.cuatri}º cuatri ${c.anio}`;
+  const fechaLarga = (c: Cuatri) => <>el <span className="num">{c.cuatri}</span>º cuatrimestre de <span className="num">{c.anio}</span></>;
   const { sim } = roadmap;
-  const porTitulo = ideal ? [] : titulos(careerData, materias, sim);
+  const porTitulo = titulos(careerData, materias, sim);
   const intermedio = porTitulo.length > 1 ? porTitulo[0] : null;
   const prioridadDe = new Map(roadmap.cursadas.map(i => [i.materia.id, i]));
   const idx = (c: Cuatri | null) => (c ? c.anio * 2 + c.cuatri : Infinity);
   const adelanta = conUnaMas && idx(conUnaMas) < idx(sim.final);
-  const mejorSinAnotado = sinAnotado && idx(sinAnotado) < idx(sim.final);
   const ganaElectivas = idx(sim.final) < idx(roadmap.porNivel.final);
   const electivasPendientes = roadmap.electivas.filter(e => e.hechas < e.objetivo || e.plan.length);
+
+  // Lo anotado contra el primer cuatrimestre recomendado.
+  const primero = sim.pasos[0] && idx(sim.pasos[0].cuatri) === idx(inicio) ? sim.pasos[0].inicia.map(x => x.materia) : [];
+  const porId = new Map(careerData.ALL.map(m => [m.id, m]));
+  // Lo anotado que no se dicta este cuatrimestre (p. ej. una del 2º) no sobra: va más adelante.
+  const seDictaAhora = (m: Materia) => { const d = dictado(m); return d === 'C' || d === 'A' || Number(d) === inicio.cuatri; };
+  const sobran = borrador.map(id => porId.get(id)!).filter(m => seDictaAhora(m) && !primero.some(x => x.id === m.id));
+  const faltan = primero.filter(m => !borrador.includes(m.id));
+  const atrasoAnotado = conAnotado === null ? null : idx(conAnotado) - idx(sim.final);
 
   const motivo = (i: Item) => (i.prioridad === 1
     ? `Si se atrasa, te recibís ${i.atraso >= 99 ? 'mucho' : i.atraso === 1 ? 'un cuatrimestre' : `${i.atraso} cuatrimestres`} después.`
@@ -105,25 +93,18 @@ export default function Roadmap() {
           <p className="pantalla-sub">Qué cursar y en qué orden para recibirte lo antes posible.</p>
         </div>
         <div className="rm-controles">
-          <div className="rm-vistas" role="tablist" aria-label="Vista del roadmap">
-            <button type="button" role="tab" aria-selected={vista === 'estado'} onClick={() => setVista('estado')}>Desde tu estado</button>
-            {borrador.length > 0 && <button type="button" role="tab" aria-selected={vista === 'libre'} onClick={() => setVista('libre')}>Recomendado</button>}
-            <button type="button" role="tab" aria-selected={ideal} onClick={() => setVista('ideal')}>Plan ideal</button>
+          <div className="rm-ritmo" role="group" aria-label="Materias por cuatrimestre">
+            <span className="md-tenue">Materias por cuatrimestre</span>
+            <button type="button" className="ui-icon-btn" aria-label="Una materia menos" disabled={ritmo <= 1} onClick={() => setRitmo(r => r - 1)}>−</button>
+            <strong className="num" aria-live="polite">{ritmo}</strong>
+            <button type="button" className="ui-icon-btn" aria-label="Una materia más" disabled={ritmo >= 10} onClick={() => setRitmo(r => r + 1)}>+</button>
           </div>
-          {!ideal && (
-            <div className="rm-ritmo" role="group" aria-label="Materias por cuatrimestre">
-              <span className="md-tenue">Materias por cuatrimestre</span>
-              <button type="button" className="ui-icon-btn" aria-label="Una materia menos" disabled={ritmo <= 1} onClick={() => setRitmo(r => r - 1)}>−</button>
-              <strong className="num" aria-live="polite">{ritmo}</strong>
-              <button type="button" className="ui-icon-btn" aria-label="Una materia más" disabled={ritmo >= 10} onClick={() => setRitmo(r => r + 1)}>+</button>
-            </div>
-          )}
         </div>
       </header>
 
       <section className="panel rm-destino" aria-label="Cuándo te recibís">
         {sim.final ? (
-          <p className="rm-fecha">{ideal ? 'Sin atrasos, la carrera se cursa hasta' : 'Terminás de cursar en'} <strong>{fechaLarga(sim.final)}</strong>.</p>
+          <p className="rm-fecha">Por el camino más corto terminás de cursar en <strong>{fechaLarga(sim.final)}</strong>.</p>
         ) : (
           <p className="rm-fecha">Con las materias cargadas no se llega a completar la carrera: revisá las electivas disponibles.</p>
         )}
@@ -135,22 +116,33 @@ export default function Roadmap() {
                 : intermedio.egreso ? <>lo terminás de cursar en {fechaLarga(intermedio.egreso)}.</> : 'no se llega a completar.'}
             </li>
           )}
-          {!ideal && sim.sinCorrelativasDesde && (
+          {sim.sinCorrelativasDesde && (
             <li className="rm-nota-30">
               Desde {fechaLarga(sim.sinCorrelativasDesde)} no rigen correlativas: lo que te queda no supera las horas del último año (plan de 30 horas).
             </li>
           )}
-          {mejorSinAnotado && (
-            <li className="rm-nota-mejor">
-              Hay un camino mejor que lo que anotaste: terminás en {fechaLarga(sinAnotado!)}.{' '}
-              <button type="button" className="ui-link" onClick={() => setVista('libre')}>Ver el recomendado</button>
-            </li>
-          )}
-          {!respetar && <li className="md-tenue">El motor eligió todo, sin atarse a lo que anotaste como cursando.</li>}
           {adelanta && <li>Con <span className="num">{ritmo + 1}</span> por cuatrimestre terminarías en {fechaLarga(conUnaMas!)}.</li>}
-          {!ideal && <li className="md-tenue">Supone que aprobás lo que cursás y rendís los finales pendientes en las próximas mesas.</li>}
+          {<li className="md-tenue">Supone que aprobás lo que cursás y rendís los finales pendientes en las próximas mesas.</li>}
         </ul>
       </section>
+
+      {borrador.length > 0 && (
+        <section className="panel rm-bloque" aria-labelledby="t-anotado">
+          <h2 id="t-anotado" className="etiqueta panel-titulo">Lo que anotaste</h2>
+          <p className={`rm-veredicto${atrasoAnotado ? ' atrasa' : ''}`}>
+            {atrasoAnotado === null ? 'Con lo que anotaste no se llega a completar la carrera.'
+              : atrasoAnotado <= 0 ? <>Va bien: con lo que anotaste también terminás en {fechaLarga(conAnotado!)}.</>
+              : <>Con lo que anotaste terminás en {fechaLarga(conAnotado!)}: {atrasoAnotado === 1 ? 'un cuatrimestre' : <><span className="num">{atrasoAnotado}</span> cuatrimestres</>} después que por el camino recomendado.</>}
+          </p>
+          {(faltan.length > 0 || sobran.length > 0) && (
+            <ul className="rm-notas">
+              {faltan.length > 0 && <li>El recomendado para {etiqueta(inicio)} suma: {faltan.map(m => nombreLimpio(m.name)).join(', ')}.</li>}
+              {sobran.length > 0 && <li>Anotaste y no hace falta ahora: {sobran.map(m => `${nombreLimpio(m.name)}${materias[m.id] === 'cursada' ? ' (recursar)' : ''}`).join(', ')}.</li>}
+            </ul>
+          )}
+          {atrasoAnotado !== 0 && <p className="rm-notas"><Link href="/cuatrimestre" className="ui-link">Cambiar lo anotado en Cuatrimestre</Link></p>}
+        </section>
+      )}
 
       <div className="rm-leyenda" aria-label="Qué significa cada prioridad">
         {([1, 2, 3] as const).map(p => <span key={p}>{pill(p)} {PRIORIDAD[p].ayuda}</span>)}
@@ -159,7 +151,7 @@ export default function Roadmap() {
       {electivasPendientes.length > 0 && (
         <section className="panel rm-bloque" aria-labelledby="t-electivas">
           <h2 id="t-electivas" className="etiqueta panel-titulo">Electivas</h2>
-          {!ideal && ganaElectivas && (
+          {ganaElectivas && (
             <p className="rm-electivas-clave">
               Adelantar electivas te hace terminar antes: dejándolas para el final terminarías en {roadmap.porNivel.final ? fechaLarga(roadmap.porNivel.final) : 'mucho más tarde'}.
               {sim.sinCorrelativasDesde && <> Además suman para el plan de 30 horas, que rige desde {fechaLarga(sim.sinCorrelativasDesde)}.</>}
@@ -233,7 +225,7 @@ export default function Roadmap() {
                         {motivo(i)}
                         {i.termina && i.inicio && (i.termina.anio !== i.inicio.anio || i.termina.cuatri !== i.inicio.cuatri) && ` Anual: termina en ${etiqueta(i.termina)}.`}
                       </span>
-                      {!ideal && comisionDe.get(i.materia.id) && (
+                      {comisionDe.get(i.materia.id) && (
                         <span className="rm-comision">Comisión {comisionDe.get(i.materia.id)!.id} · {diasDe(comisionDe.get(i.materia.id)!)}</span>
                       )}
                     </span>
