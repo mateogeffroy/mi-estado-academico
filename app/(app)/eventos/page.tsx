@@ -2,14 +2,14 @@
 
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
-import { usePlan } from '../../src/context/PlanContext';
-import { useAhora, useCursada } from '../../src/context/useCursada';
-import { proximosExamenes, ExamenProximo } from '../../src/domain/services/examenes';
-import CuentaRegresiva from '../../src/components/inicio/CuentaRegresiva';
-import AsignarFinal from '../../src/components/examenes/AsignarFinal';
-import FormEvento from '../../src/components/examenes/FormEvento';
-import PanelLateral from '../../src/components/materia/PanelLateral';
-import { IconoMas } from '../../src/components/ui/IconoCerrar';
+import { usePlan } from '../../../src/context/PlanContext';
+import { useAhora, useCursada } from '../../../src/context/useCursada';
+import { proximosExamenes, ExamenProximo } from '../../../src/domain/services/examenes';
+import CuentaRegresiva from '../../../src/components/inicio/CuentaRegresiva';
+import AsignarFinal from '../../../src/components/examenes/AsignarFinal';
+import FormEvento from '../../../src/components/examenes/FormEvento';
+import PanelLateral from '../../../src/components/materia/PanelLateral';
+import { IconoMas } from '../../../src/components/ui/IconoCerrar';
 
 function agruparPorSemana(examenes: ExamenProximo[], hoy: Date) {
   const finDeSemana = 7 - ((hoy.getDay() + 6) % 7) - 1; // días hasta el domingo

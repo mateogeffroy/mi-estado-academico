@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useAhora, useCursada } from '../../src/context/useCursada';
-import { getCuatrimestreActual } from '../../src/lib/data/calendario';
-import { DIAS, nombreLimpio } from '../../src/domain/services/agenda';
-import Select from '../../src/components/ui/Select';
-import HorarioSemanal from '../../src/components/HorarioSemanal';
-import { IconoAnterior, IconoSiguiente } from '../../src/components/ui/IconoCerrar';
+import { useAhora, useCursada } from '../../../src/context/useCursada';
+import { getCuatrimestreActual } from '../../../src/lib/data/calendario';
+import { DIAS, nombreLimpio } from '../../../src/domain/services/agenda';
+import Select from '../../../src/components/ui/Select';
+import HorarioSemanal from '../../../src/components/HorarioSemanal';
+import { IconoAnterior, IconoSiguiente } from '../../../src/components/ui/IconoCerrar';
 
 type Cuatri = '1' | '2';
 

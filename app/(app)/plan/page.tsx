@@ -2,17 +2,17 @@
 
 import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
-import { usePlan } from '../../src/context/PlanContext';
-import { AccionMateria } from '../../src/application/useCases/actualizarProgreso';
-import { Materia } from '../../src/domain/entities/Materia';
-import { EstadoMateria } from '../../src/domain/entities/Progreso';
-import ConfirmModal from '../../src/components/ConfirmModal';
-import SimuladorDestrabe from '../../src/components/plan/SimuladorDestrabe';
-import PanelLateral from '../../src/components/materia/PanelLateral';
-import MateriaDetailModal from '../../src/components/MateriaDetailModal';
-import GradeModal from '../../src/components/GradeModal';
-import Select from '../../src/components/ui/Select';
-import { NOMBRES_CARRERAS } from '../../src/lib/data/registry';
+import { usePlan } from '../../../src/context/PlanContext';
+import { AccionMateria } from '../../../src/application/useCases/actualizarProgreso';
+import { Materia } from '../../../src/domain/entities/Materia';
+import { EstadoMateria } from '../../../src/domain/entities/Progreso';
+import ConfirmModal from '../../../src/components/ConfirmModal';
+import SimuladorDestrabe from '../../../src/components/plan/SimuladorDestrabe';
+import PanelLateral from '../../../src/components/materia/PanelLateral';
+import MateriaDetailModal from '../../../src/components/MateriaDetailModal';
+import GradeModal from '../../../src/components/GradeModal';
+import Select from '../../../src/components/ui/Select';
+import { NOMBRES_CARRERAS } from '../../../src/lib/data/registry';
 
 type ActiveLevel = number | 'todos';
 const TAB_STORAGE_KEY = 'plan_ultima_tab';

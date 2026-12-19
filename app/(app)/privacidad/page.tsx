@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { IconoAnterior } from '../../src/components/ui/IconoCerrar';
+import { IconoAnterior } from '../../../src/components/ui/IconoCerrar';
 
 export const metadata = {
   title: 'Política de Privacidad | Mi Estado Académico',

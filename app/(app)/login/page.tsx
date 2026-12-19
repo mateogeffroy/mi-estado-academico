@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
-import { supabase } from '../../src/lib/supabase';
-import LogoIcono from '../../src/components/shell/LogoIcono';
-import { ICONOS } from '../../src/components/shell/navegacion';
-import { IconoCheck } from '../../src/components/ui/IconoCerrar';
-import { CARRERAS_POR_UNI, UNIVERSIDADES } from '../../src/lib/data/carreras';
+import { supabase } from '../../../src/lib/supabase';
+import LogoIcono from '../../../src/components/shell/LogoIcono';
+import { ICONOS } from '../../../src/components/shell/navegacion';
+import { IconoCheck } from '../../../src/components/ui/IconoCerrar';
+import { CARRERAS_POR_UNI, UNIVERSIDADES } from '../../../src/lib/data/carreras';
 
 const FUNCIONES = [
   { icono: ICONOS.plan, titulo: 'Tu plan de estudios', texto: 'Marcá lo que aprobaste y cursás, y mirá qué materias destrabás.' },

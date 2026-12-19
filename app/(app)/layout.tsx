@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { PlanProvider } from '../src/context/PlanContext';
-import LayoutClient from '../src/components/LayoutClient';
+import { PlanProvider } from '../../src/context/PlanContext';
+import LayoutClient from '../../src/components/LayoutClient';
 import Script from 'next/script';
-import { ThemeProvider } from '../src/components/ThemeProvider';
+import { ThemeProvider } from '../../src/components/ThemeProvider';
 
 export const metadata: Metadata = {
   title: 'Mi Estado Académico',

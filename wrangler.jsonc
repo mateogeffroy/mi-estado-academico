@@ -2,7 +2,7 @@
 // integration del dashboard, sin GitHub Actions):
 //   - main     -> producción (`npx wrangler deploy`)
 //   - develop  -> Worker aparte, mi-estado-academico-develop (`npx wrangler deploy --env develop`)
-//                 en develop.miestadoacademico.com.ar
+//                 en develop.miestadoacademico.com.ar (landing) y app-develop.* (app)
 // Cada Worker tiene sus propias variables y secrets; los dos usan la base de
 // Supabase de producción.
 {
@@ -20,13 +20,16 @@
   // certificado; no tiene que haber otro A/CNAME con esos nombres).
   "routes": [
     { "pattern": "miestadoacademico.com.ar", "custom_domain": true },
-    { "pattern": "www.miestadoacademico.com.ar", "custom_domain": true }
+    { "pattern": "www.miestadoacademico.com.ar", "custom_domain": true },
+    // La app; el dominio principal muestra la landing (ver next.config.ts).
+    { "pattern": "app.miestadoacademico.com.ar", "custom_domain": true }
   ],
   "env": {
     "develop": {
       "name": "mi-estado-academico-develop",
       "routes": [
-        { "pattern": "develop.miestadoacademico.com.ar", "custom_domain": true }
+        { "pattern": "develop.miestadoacademico.com.ar", "custom_domain": true },
+        { "pattern": "app-develop.miestadoacademico.com.ar", "custom_domain": true }
       ]
     }
   }

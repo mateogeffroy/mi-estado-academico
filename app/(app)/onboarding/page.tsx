@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from '../../src/lib/supabase';
-import Select from '../../src/components/ui/Select';
-import LogoIcono from '../../src/components/shell/LogoIcono';
-import { CARRERAS_POR_UNI, UNIVERSIDADES } from '../../src/lib/data/carreras';
+import { supabase } from '../../../src/lib/supabase';
+import Select from '../../../src/components/ui/Select';
+import LogoIcono from '../../../src/components/shell/LogoIcono';
+import { CARRERAS_POR_UNI, UNIVERSIDADES } from '../../../src/lib/data/carreras';
 
 export default function OnboardingPage() {
   const [nombre, setNombre] = useState('');

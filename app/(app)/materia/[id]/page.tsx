@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import MateriaDetalle from '../../../src/components/materia/MateriaDetalle';
+import MateriaDetalle from '../../../../src/components/materia/MateriaDetalle';
 
 export default function MateriaPage() {
   const { id } = useParams<{ id: string }>();

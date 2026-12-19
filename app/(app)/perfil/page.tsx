@@ -3,18 +3,18 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { usePlan } from '../../src/context/PlanContext';
-import { authPort } from '../../src/infrastructure/repositorios';
-import GradeModal from '../../src/components/GradeModal';
-import ConfirmModal from '../../src/components/ConfirmModal';
-import Card from '../../src/components/Card';
+import { usePlan } from '../../../src/context/PlanContext';
+import { authPort } from '../../../src/infrastructure/repositorios';
+import GradeModal from '../../../src/components/GradeModal';
+import ConfirmModal from '../../../src/components/ConfirmModal';
+import Card from '../../../src/components/Card';
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import Select from '../../src/components/ui/Select';
-import PanelLateral from '../../src/components/materia/PanelLateral';
-import { IconoMas } from '../../src/components/ui/IconoCerrar';
-import { proyectarEgreso, ritmoReal } from '../../src/domain/services/proyeccion';
-import { CARRERAS_POR_UNI, UNIVERSIDADES, nombreCarrera } from '../../src/lib/data/carreras';
+import Select from '../../../src/components/ui/Select';
+import PanelLateral from '../../../src/components/materia/PanelLateral';
+import { IconoMas } from '../../../src/components/ui/IconoCerrar';
+import { proyectarEgreso, ritmoReal } from '../../../src/domain/services/proyeccion';
+import { CARRERAS_POR_UNI, UNIVERSIDADES, nombreCarrera } from '../../../src/lib/data/carreras';
 
 export default function PerfilPage() {
   const router = useRouter();

@@ -1,8 +1,8 @@
 'use client';
 
 import { useParams, usePathname } from 'next/navigation';
-import PanelLateral from '../../../../src/components/materia/PanelLateral';
-import MateriaDetalle from '../../../../src/components/materia/MateriaDetalle';
+import PanelLateral from '../../../../../src/components/materia/PanelLateral';
+import MateriaDetalle from '../../../../../src/components/materia/MateriaDetalle';
 
 export default function PanelMateria() {
   const { id } = useParams<{ id: string }>();

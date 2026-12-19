@@ -2,18 +2,18 @@
 
 import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePlan } from '../../src/context/PlanContext';
-import { useAhora } from '../../src/context/useCursada';
-import { getCuatrimestreActual } from '../../src/lib/data/calendario';
-import { construirHorarioSemanal, DIAS, nombreLimpio } from '../../src/domain/services/agenda';
-import { Borrador, conflictos } from '../../src/domain/services/cuatrimestre';
-import { Materia } from '../../src/domain/entities/Materia';
-import { detalleVacio } from '../../src/domain/entities/Progreso';
-import Select from '../../src/components/ui/Select';
-import HorarioSemanal from '../../src/components/HorarioSemanal';
-import ConfirmModal from '../../src/components/ConfirmModal';
-import DuracionTag from '../../src/components/ui/DuracionTag';
-import { carreraDeComision, carreraPropia } from '../../src/domain/services/comisiones';
+import { usePlan } from '../../../src/context/PlanContext';
+import { useAhora } from '../../../src/context/useCursada';
+import { getCuatrimestreActual } from '../../../src/lib/data/calendario';
+import { construirHorarioSemanal, DIAS, nombreLimpio } from '../../../src/domain/services/agenda';
+import { Borrador, conflictos } from '../../../src/domain/services/cuatrimestre';
+import { Materia } from '../../../src/domain/entities/Materia';
+import { detalleVacio } from '../../../src/domain/entities/Progreso';
+import Select from '../../../src/components/ui/Select';
+import HorarioSemanal from '../../../src/components/HorarioSemanal';
+import ConfirmModal from '../../../src/components/ConfirmModal';
+import DuracionTag from '../../../src/components/ui/DuracionTag';
+import { carreraDeComision, carreraPropia } from '../../../src/domain/services/comisiones';
 
 const KEY = 'borradorCuatrimestre';
 type Cuatri = '1' | '2';

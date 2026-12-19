@@ -2,20 +2,20 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePlan } from '../src/context/PlanContext';
-import { useAhora, useCursada } from '../src/context/useCursada';
-import { agendaDelDia, fechaISO, parseFechaLocal } from '../src/domain/services/agenda';
-import { proximosExamenes } from '../src/domain/services/examenes';
-import { getInhabiles } from '../src/lib/data/calendario';
-import { NOMBRES_CARRERAS } from '../src/lib/data/registry';
-import Select from '../src/components/ui/Select';
-import HoyTimeline from '../src/components/inicio/HoyTimeline';
-import CuentaRegresiva from '../src/components/inicio/CuentaRegresiva';
-import SemanaTira from '../src/components/inicio/SemanaTira';
-import BarraCarrera from '../src/components/inicio/BarraCarrera';
-import Reloj from '../src/components/inicio/Reloj';
-import MateriasCursando from '../src/components/inicio/MateriasCursando';
-import { IconoReloj, IconoSiguiente } from '../src/components/ui/IconoCerrar';
+import { usePlan } from '../../src/context/PlanContext';
+import { useAhora, useCursada } from '../../src/context/useCursada';
+import { agendaDelDia, fechaISO, parseFechaLocal } from '../../src/domain/services/agenda';
+import { proximosExamenes } from '../../src/domain/services/examenes';
+import { getInhabiles } from '../../src/lib/data/calendario';
+import { NOMBRES_CARRERAS } from '../../src/lib/data/registry';
+import Select from '../../src/components/ui/Select';
+import HoyTimeline from '../../src/components/inicio/HoyTimeline';
+import CuentaRegresiva from '../../src/components/inicio/CuentaRegresiva';
+import SemanaTira from '../../src/components/inicio/SemanaTira';
+import BarraCarrera from '../../src/components/inicio/BarraCarrera';
+import Reloj from '../../src/components/inicio/Reloj';
+import MateriasCursando from '../../src/components/inicio/MateriasCursando';
+import { IconoReloj, IconoSiguiente } from '../../src/components/ui/IconoCerrar';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
