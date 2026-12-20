@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { proyectarEgreso, ritmoReal } from './proyeccion';
+import { aprobadasPorAnio, proyectarEgreso, ritmoAnual } from './proyeccion';
 
 const dic = new Date(2026, 11, 9); // 2º cuatrimestre de 2026
 
@@ -23,14 +23,28 @@ describe('proyectarEgreso', () => {
   });
 });
 
-describe('ritmoReal', () => {
-  it('aprobadas del año pasado y el actual por cuatrimestre transcurrido', () => {
-    // dic 2026: 2025 completo + 2 cuatrimestres de 2026 = 4
-    expect(ritmoReal([2026, 2026, 2025, 2025, 2025, 2024, null], dic)).toBe(5 / 4);
-    // abril 2026: 2025 completo + el 1º en curso = 3
-    expect(ritmoReal([2026, 2025, 2025], new Date(2026, 3, 1))).toBe(1);
+describe('aprobadasPorAnio', () => {
+  it('agrupa por año, rellena años vacíos y promedia solo las notas cargadas', () => {
+    const r = aprobadasPorAnio([{ anio: 2024, nota: 6 }, { anio: 2024, nota: 8 }, { anio: 2026, nota: null }, { anio: null, nota: 9 }], dic);
+    expect(r).toEqual([
+      { anio: 2024, cantidad: 2, promedio: 7 },
+      { anio: 2025, cantidad: 0, promedio: null },
+      { anio: 2026, cantidad: 1, promedio: null },
+    ]);
   });
-  it('sin años cargados no hay ritmo real', () => {
-    expect(ritmoReal([null, undefined, 2020], dic)).toBeNull();
+  it('sin años cargados queda vacío', () => {
+    expect(aprobadasPorAnio([{ anio: null }, { anio: 2030 }], dic)).toEqual([]);
+  });
+});
+
+describe('ritmoAnual', () => {
+  it('total sobre los años transcurridos, el actual según el cuatrimestre', () => {
+    const anios = aprobadasPorAnio([2024, 2024, 2024, 2025, 2025, 2026].map(anio => ({ anio })), dic);
+    expect(ritmoAnual(anios, dic)).toBe(6 / 3); // dic: 2024, 2025 y 2026 entero
+    const abril = new Date(2026, 3, 1);
+    expect(ritmoAnual(aprobadasPorAnio([2025, 2025, 2026].map(anio => ({ anio })), abril), abril)).toBe(3 / 1.5);
+  });
+  it('sin aprobadas con año no hay ritmo', () => {
+    expect(ritmoAnual([], dic)).toBeNull();
   });
 });

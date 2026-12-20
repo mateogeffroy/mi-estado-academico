@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { ICONOS } from '../../src/components/shell/navegacion';
 import { useAhora, useCursada } from '../../src/context/useCursada';
 import { getCuatrimestreActual } from '../../src/lib/data/calendario';
 import { DIAS, nombreLimpio } from '../../src/domain/services/agenda';
@@ -56,7 +57,7 @@ export default function Horario() {
       {cursando.length === 0 ? (
         <section className="panel vacio">
           <p>No tenés materias en curso.</p>
-          <Link href="/cuatrimestre" className="ui-link">Armá tu cuatrimestre</Link>
+          <Link href="/cuatrimestre" className="boton secundario">{ICONOS.cuatrimestre} Armá tu cuatrimestre</Link>
         </section>
       ) : (
         <section className="panel horario-panel">

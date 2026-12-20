@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { ICONOS } from '../src/components/shell/navegacion';
 import { usePlan } from '../src/context/PlanContext';
 import { useAhora, useCursada } from '../src/context/useCursada';
 import { agendaDelDia, fechaISO, parseFechaLocal } from '../src/domain/services/agenda';
@@ -58,7 +59,7 @@ export default function Inicio() {
   const vacioDia = cursando.length === 0 ? (
     <>
       <p>Todavía no marcaste materias como “cursando”.</p>
-      <Link href="/cuatrimestre" className="ui-link">Armá tu cuatrimestre</Link>
+      <Link href="/cuatrimestre" className="boton secundario">{ICONOS.cuatrimestre} Armá tu cuatrimestre</Link>
     </>
   ) : dia === hoyISO ? (
     <>
