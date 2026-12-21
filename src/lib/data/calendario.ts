@@ -1,15 +1,33 @@
 export type TipoInhabil = 'feriado' | 'finales' | 'paro';
 
-// Aproximación genérica (UTN/UNLP no difieren mucho): marzo-julio es 1º
-// cuatrimestre, agosto-diciembre 2º. Enero/febrero (verano, sin cursada)
-// cae al 1º ya que es el que se viene. Sirve para arrancar la grilla
-// horaria del home mostrando el cuatrimestre que corresponde a la fecha
-// real en vez de siempre el 1º — a futuro esto podría salir de un
-// calendario académico configurable por carrera.
+// Calendario de UTN-FRLP: el 1º cuatrimestre va de abril a julio y el 2º de
+// agosto a marzo del año siguiente (incluye las mesas de diciembre a marzo).
+// A futuro esto podría salir de un calendario académico configurable por carrera.
 export const getCuatrimestreActual = (fecha: Date = new Date()): '1' | '2' => {
   const mes = fecha.getMonth() + 1;
-  return mes >= 8 ? '2' : '1';
+  return mes >= 4 && mes <= 7 ? '1' : '2';
 };
+
+// Año lectivo: de enero a marzo sigue siendo el 2º cuatrimestre del año anterior.
+export const anioLectivo = (fecha: Date = new Date()): number =>
+  fecha.getMonth() < 3 ? fecha.getFullYear() - 1 : fecha.getFullYear();
+
+// Receso (diciembre a marzo): ya no se cursa, se arma el año que viene.
+export const enReceso = (fecha: Date = new Date()): boolean => {
+  const mes = fecha.getMonth() + 1;
+  return mes === 12 || mes <= 3;
+};
+
+// Año del próximo cuatrimestre `c` que se puede armar desde `hoy`: en el
+// receso, los dos son del año siguiente; durante el 2º, el 1º es del siguiente.
+export const anioDelCuatri = (c: '1' | '2', hoy: Date = new Date()): number => {
+  const base = anioLectivo(hoy);
+  if (enReceso(hoy)) return base + 1;
+  return getCuatrimestreActual(hoy) === '2' && c === '1' ? base + 1 : base;
+};
+
+// El cuatrimestre que conviene armar: en el receso, el 1º del año que viene.
+export const cuatriParaArmar = (hoy: Date = new Date()): '1' | '2' => (enReceso(hoy) ? '1' : getCuatrimestreActual(hoy));
 
 export interface DiaInhabil {
   fecha: string; 

@@ -16,6 +16,7 @@ interface FilaUsuarioMateria {
   comision: string | null;
   horarios_custom: DetalleMateria['horariosCustom'] | null;
   anio_aprobada: number | null;
+  recursando: boolean | null;
 }
 
 // Implementa ProgresoRepository contra la tabla usuario_materias tal como
@@ -27,7 +28,7 @@ export class SupabaseProgresoRepository implements ProgresoRepository {
   async obtenerProgreso(userId: string): Promise<{ materias: MateriasEstado; detalles: DetallesMaterias }> {
     const { data, error } = await this.client
       .from('usuario_materias')
-      .select('materia_id, estado, nota_final, dificultad, comision, horarios_custom, anio_aprobada')
+      .select('materia_id, estado, nota_final, dificultad, comision, horarios_custom, anio_aprobada, recursando')
       .eq('user_id', userId);
 
     if (error) throw new Error(`No se pudo cargar el progreso: ${error.message}`);
@@ -43,6 +44,7 @@ export class SupabaseProgresoRepository implements ProgresoRepository {
         comision: fila.comision,
         horariosCustom: fila.horarios_custom ?? [],
         anioAprobada: fila.anio_aprobada,
+        recursando: !!fila.recursando,
       };
     });
     return { materias, detalles };
@@ -59,6 +61,7 @@ export class SupabaseProgresoRepository implements ProgresoRepository {
         comision: detalle.comision,
         horarios_custom: detalle.horariosCustom,
         anio_aprobada: detalle.anioAprobada ?? null,
+        recursando: !!detalle.recursando,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'user_id,materia_id' }

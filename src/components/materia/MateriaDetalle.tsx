@@ -1,5 +1,6 @@
 'use client';
 
+import { horasAnuales } from '../../domain/services/electivas';
 import { useEffect, useState } from 'react';
 import { usePlan } from '../../context/PlanContext';
 import { dificultadRepository, eventosRepository } from '../../infrastructure/repositorios';
@@ -94,8 +95,8 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
   };
 
   const estado = materias[id] ?? 'disabled';
-  // Los datos traen "5 hs/sem", "4 hs/sem (2 hs anuales)", "1S", "Ingreso"…: solo el número semanal.
-  const horasSemana = materia.hours?.match(/^(\d+) hs\/sem/)?.[1];
+  // Horas cátedra anuales, como las da la ordenanza del plan.
+  const horasAnio = horasAnuales(materia.hours);
 
   return (
     <div className={`md md-${variante}`}>
@@ -104,7 +105,7 @@ export default function MateriaDetalle({ id, variante }: MateriaDetalleProps) {
         <div className="md-chips">
           <span className={`md-estado ${estado}`}>{ETIQUETA_ESTADO[estado]}</span>
           <span className="md-chip">{materia.level ? <>Nivel <strong className="num">{materia.level}</strong></> : <strong>Electiva</strong>}</span>
-          {horasSemana && <span className="md-chip"><strong className="num">{horasSemana}</strong> h semanales</span>}
+          {horasAnio !== null && <span className="md-chip"><strong className="num">{horasAnio}</strong> hs anuales</span>}
           <DuracionTag duration={materia.duration} />
           {dificultad && dificultad.total > 0 && (
             <span className="md-chip">Dificultad <strong className="num">{dificultad.promedio.toFixed(1)}</strong>/5 · {dificultad.total} {dificultad.total === 1 ? 'voto' : 'votos'}</span>

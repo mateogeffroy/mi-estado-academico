@@ -1,4 +1,4 @@
-import { getCuatrimestreActual } from '../../lib/data/calendario';
+import { anioLectivo, getCuatrimestreActual } from '../../lib/data/calendario';
 
 // "Si mantenés este ritmo, te recibís en…". El ritmo sale de ritmoAnual / 2
 // (o, sin años cargados, de las materias en curso). El cuatrimestre en curso
@@ -7,7 +7,7 @@ export function proyectarEgreso(restantes: number, ritmoPorCuatri: number, hoy: 
   if (ritmoPorCuatri <= 0) return null;
   const actual = Number(getCuatrimestreActual(hoy)) as 1 | 2;
   const extra = Math.max(Math.ceil(restantes / ritmoPorCuatri), 1) - 1; // cuatrimestres después del actual
-  const indice = hoy.getFullYear() * 2 + (actual - 1) + extra;
+  const indice = anioLectivo(hoy) * 2 + (actual - 1) + extra;
   return { anio: Math.floor(indice / 2), cuatri: ((indice % 2) + 1) as 1 | 2 };
 }
 
@@ -29,9 +29,9 @@ export function aprobadasPorAnio(aprobadas: Aprobada[], hoy: Date): ResumenAnio[
 }
 
 // Materias aprobadas por año en toda la carrera. El año en curso cuenta solo
-// lo transcurrido: medio año en el 1º cuatrimestre, entero en el 2º.
+// los meses transcurridos.
 export function ritmoAnual(porAnio: ResumenAnio[], hoy: Date): number | null {
   const total = porAnio.reduce((n, a) => n + a.cantidad, 0);
   if (!total) return null;
-  return total / (porAnio.length - 1 + Number(getCuatrimestreActual(hoy)) / 2);
+  return total / (porAnio.length - 1 + (hoy.getMonth() + 1) / 12);
 }

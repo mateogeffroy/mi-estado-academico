@@ -42,7 +42,7 @@ describe('ritmoAnual', () => {
     const anios = aprobadasPorAnio([2024, 2024, 2024, 2025, 2025, 2026].map(anio => ({ anio })), dic);
     expect(ritmoAnual(anios, dic)).toBe(6 / 3); // dic: 2024, 2025 y 2026 entero
     const abril = new Date(2026, 3, 1);
-    expect(ritmoAnual(aprobadasPorAnio([2025, 2025, 2026].map(anio => ({ anio })), abril), abril)).toBe(3 / 1.5);
+    expect(ritmoAnual(aprobadasPorAnio([2025, 2025, 2026].map(anio => ({ anio })), abril), abril)).toBe(3 / (1 + 4 / 12));
   });
   it('sin aprobadas con año no hay ritmo', () => {
     expect(ritmoAnual([], dic)).toBeNull();

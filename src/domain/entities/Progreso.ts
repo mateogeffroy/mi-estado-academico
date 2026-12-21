@@ -29,14 +29,23 @@ export interface DetalleMateria {
   horariosCustom: HorarioCustom[];
   eventos: EventoAcademico[];
   anioAprobada?: number | null; // año en que se aprobó; se pone solo al marcarla y se puede corregir
+  recursando?: boolean; // cursada que se vuelve a cursar: sigue 'cursada' pero cuenta como en curso
 }
 
 export function detalleVacio(): DetalleMateria {
-  return { notaFinal: null, dificultad: null, comision: null, horariosCustom: [], eventos: [], anioAprobada: null };
+  return { notaFinal: null, dificultad: null, comision: null, horariosCustom: [], eventos: [], anioAprobada: null, recursando: false };
 }
 
 // materiaId -> estado
 export type MateriasEstado = Record<string, EstadoMateria>;
+
+// Lo que ve el alumno: una cursada que se está recursando se muestra como
+// "cursando". Solo para pantalla; las correlativas siguen usando el estado real.
+export function estadosVisibles(materias: MateriasEstado, detalles: Record<string, { recursando?: boolean } | undefined>): MateriasEstado {
+  const out = { ...materias };
+  for (const [id, e] of Object.entries(materias)) if (e === 'cursada' && detalles[id]?.recursando) out[id] = 'cursando';
+  return out;
+}
 // materiaId -> detalle
 export type DetallesMaterias = Record<string, DetalleMateria>;
 

@@ -1,45 +1,59 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { BloqueClase, Dia, DIAS, fechaISO } from '../domain/services/agenda';
 import { EventoAcademico } from '../domain/entities/Progreso';
 import { ETIQUETA_TIPO } from '../domain/services/eventos';
+import { calcularTramos, diaCompleto, escala, pxPorHora } from '../domain/services/franjas';
 
 interface HorarioSemanalProps {
   horario: Record<Dia, BloqueClase[]>;
-  lunes: Date; // semana mostrada
+  lunes?: Date; // semana mostrada; sin ella (un plan a futuro) solo se ven los nombres de los días
   ahora?: Date;
   eventos?: EventoAcademico[];
   conflictos?: Set<string>; // ids de bloques que se superponen
+  alto?: number; // px disponibles para la grilla: la escala se ajusta para no scrollear
 }
 
 const aMin = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
   return h * 60 + m;
 };
-const PX_POR_MIN = 0.9;
 
-export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], conflictos }: HorarioSemanalProps) {
+export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], conflictos, alto: altoDisponible = 420 }: HorarioSemanalProps) {
   const conClase = DIAS.filter((d, i) => i < 5 || horario[d].length > 0);
-  const bloques = conClase.flatMap(d => horario[d]);
-  const desde = Math.min(8 * 60, ...bloques.map(b => Math.floor(aMin(b.inicio) / 60) * 60));
-  const hasta = Math.max(24 * 60, ...bloques.map(b => Math.ceil(aMin(b.fin) / 60) * 60));
-  const horas = Array.from({ length: (hasta - desde) / 60 + 1 }, (_, i) => desde / 60 + i);
-  const alto = (hasta - desde) * PX_POR_MIN;
+  const bloques = conClase.flatMap(d => horario[d]).map(b => ({ inicio: aMin(b.inicio), fin: aMin(b.fin) }));
+  // Solo las franjas con clases; las horas libres todos los días se pliegan.
+  // "Todo" muestra el día completo.
+  const [todo, setTodo] = useState(false);
+  const franjas = calcularTramos(bloques);
+  const completo = diaCompleto(bloques);
+  const plegable = franjas.length > 1 || franjas[0].inicio !== completo[0].inicio || franjas[0].fin !== completo[0].fin;
+  const tramos = todo || !plegable ? completo : franjas;
+  const { pos, alto, pliegues } = escala(tramos, pxPorHora(tramos, altoDisponible));
+  const horas = tramos.flatMap(t => Array.from({ length: (t.fin - t.inicio) / 60 + 1 }, (_, i) => t.inicio / 60 + i));
+  const y = (min: number) => pos(min) ?? 0;
   const hoyISO = ahora ? fechaISO(ahora) : null;
   const minAhora = ahora ? ahora.getHours() * 60 + ahora.getMinutes() : -1;
 
   return (
     <div className="hs" style={{ '--hs-cols': conClase.length } as React.CSSProperties}>
+      {plegable && (
+        <div className="hs-vista" role="group" aria-label="Horas que se muestran">
+          <button type="button" aria-pressed={!todo} onClick={() => setTodo(false)}>Mis franjas</button>
+          <button type="button" aria-pressed={todo} onClick={() => setTodo(true)}>Todo el día</button>
+        </div>
+      )}
       <div className="hs-cabecera">
         <span />
         {conClase.map(d => {
-          const fecha = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + DIAS.indexOf(d));
-          const iso = fechaISO(fecha);
-          const delDia = eventos.filter(e => e.fecha === iso);
+          const fecha = lunes && new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + DIAS.indexOf(d));
+          const iso = fecha ? fechaISO(fecha) : null;
+          const delDia = iso ? eventos.filter(e => e.fecha === iso) : [];
           return (
-            <div key={d} className={`hs-dia${iso === hoyISO ? ' hoy' : ''}`}>
-              <span>{d.slice(0, 3)} <span className="num">{fecha.getDate()}</span></span>
+            <div key={d} className={`hs-dia${iso && iso === hoyISO ? ' hoy' : ''}`}>
+              <span>{d.slice(0, 3)}{fecha && <> <span className="num">{fecha.getDate()}</span></>}</span>
               {delDia.map(e => (
                 <Link key={e.id} href={`/materia/${e.materiaId}`} className={`hs-evento ${e.tipo}`}>{ETIQUETA_TIPO[e.tipo]}{e.hora ? ` ${e.hora}` : ''}</Link>
               ))}
@@ -49,16 +63,21 @@ export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], co
       </div>
       <div className="hs-cuerpo" style={{ height: alto }}>
         <div className="hs-horas">
-          {horas.map(h => (
-            <span key={h} className="num" style={{ top: (h * 60 - desde) * PX_POR_MIN }}>{String(h).padStart(2, '0')}:00</span>
+          {horas.map((h, i) => (
+            <span key={`${h}-${i}`} className="num" style={{ top: y(h * 60) }}>{String(h).padStart(2, '0')}:00</span>
           ))}
         </div>
+        {pliegues.map(p => (
+          <button key={p.top} type="button" className="hs-pliegue" style={{ top: p.top }} onClick={() => setTodo(true)}>
+            <span className="num">{String(p.desde / 60).padStart(2, '0')}:00 a {String(p.hasta / 60).padStart(2, '0')}:00</span> libre
+          </button>
+        ))}
         {conClase.map(d => {
-          const fecha = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + DIAS.indexOf(d));
-          const esHoy = fechaISO(fecha) === hoyISO;
+          const fecha = lunes && new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + DIAS.indexOf(d));
+          const esHoy = !!fecha && fechaISO(fecha) === hoyISO;
           return (
             <div key={d} className={`hs-col${esHoy ? ' hoy' : ''}`}>
-              {horas.map(h => <span key={h} className="hs-linea" style={{ top: (h * 60 - desde) * PX_POR_MIN }} />)}
+              {horas.map((h, i) => <span key={`${h}-${i}`} className="hs-linea" style={{ top: y(h * 60) }} />)}
               {horario[d].map(b => {
                 const enCurso = esHoy && minAhora >= aMin(b.inicio) && minAhora < aMin(b.fin);
                 return (
@@ -66,15 +85,15 @@ export default function HorarioSemanal({ horario, lunes, ahora, eventos = [], co
                     key={b.id}
                     href={`/materia/${b.materiaId}`}
                     className={`hs-bloque c-${b.cuatrimestre}${enCurso ? ' ahora' : ''}${conflictos?.has(b.id) ? ' conflicto' : ''}`}
-                    style={{ top: (aMin(b.inicio) - desde) * PX_POR_MIN, height: (aMin(b.fin) - aMin(b.inicio)) * PX_POR_MIN - 2 }}
+                    style={{ top: y(aMin(b.inicio)), height: y(aMin(b.fin)) - y(aMin(b.inicio)) - 2 }}
                   >
-                    <span className="hs-bloque-nombre">{b.materia}</span>
+                    <span className="hs-bloque-nombre">{conflictos?.has(b.id) && <span className="hs-choque-icono" aria-label="Se pisa con otra materia">!</span>}{b.materia}</span>
                     <span className="hs-bloque-hora num">{b.inicio}–{b.fin}{b.comision ? ` · ${b.comision}` : ''}</span>
                   </Link>
                 );
               })}
-              {esHoy && minAhora >= desde && minAhora <= hasta && (
-                <span className="hs-ahora" style={{ top: (minAhora - desde) * PX_POR_MIN }} aria-label="Ahora" />
+              {esHoy && pos(minAhora) !== null && (
+                <span className="hs-ahora" style={{ top: pos(minAhora)! }} aria-label="Ahora" />
               )}
             </div>
           );
