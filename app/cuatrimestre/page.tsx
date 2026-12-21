@@ -6,7 +6,7 @@ import { usePlan } from '../../src/context/PlanContext';
 import { useAhora } from '../../src/context/useCursada';
 import { anioDelCuatri, cuatriParaArmar } from '../../src/lib/data/calendario';
 import { BloqueClase, construirHorarioSemanal, DIAS, nombreLimpio } from '../../src/domain/services/agenda';
-import { Borrador, choquesDe, conflictos, unirPares } from '../../src/domain/services/cuatrimestre';
+import { asignarComisiones, Borrador, choquesDe, conflictos, unirPares } from '../../src/domain/services/cuatrimestre';
 import { Comision, Materia } from '../../src/domain/entities/Materia';
 import { detalleVacio } from '../../src/domain/entities/Progreso';
 import Select from '../../src/components/ui/Select';
@@ -69,8 +69,14 @@ export default function Cuatrimestre() {
     localStorage.setItem(KEY, JSON.stringify(b));
   };
   const sinMateria = (id: string) => Object.fromEntries(Object.entries(borrador.elecciones).filter(([k]) => k !== id));
+  // Al agregar una materia se le elige la comisión que no se pisa con lo ya elegido
+  // (si ya tenía una guardada, esa). Se puede cambiar después en la ficha.
   const alternar = (m: Materia) => {
-    actualizar({ ...borrador, elecciones: m.id in borrador.elecciones ? sinMateria(m.id) : { ...borrador.elecciones, [m.id]: detalles[m.id]?.comision ?? null } });
+    if (m.id in borrador.elecciones) return actualizar({ ...borrador, elecciones: sinMateria(m.id) });
+    const fijas = Object.fromEntries(Object.entries(borrador.elecciones).filter((e): e is [string, string] => !!e[1]));
+    const enBorrador = careerData.ALL.filter(x => x.id in borrador.elecciones);
+    const sugerida = detalles[m.id]?.comision ?? asignarComisiones([...enBorrador, m], borrador.cuatri, fijas, propia).elecciones[m.id] ?? null;
+    actualizar({ ...borrador, elecciones: { ...borrador.elecciones, [m.id]: sugerida } });
   };
   const elegirComision = (materiaId: string, comision: string) =>
     actualizar({ ...borrador, elecciones: { ...borrador.elecciones, [materiaId]: comision } });
@@ -101,6 +107,13 @@ export default function Cuatrimestre() {
   // Choques del cuatrimestre que se mira y, para las anuales, también del otro.
   const pares = unirPares(conflictos(bloquesSemana), conflictos(bloquesOtro).filter(([a, b]) => a.cuatrimestre === 'A' || b.cuatrimestre === 'A'));
   const enConflicto = new Set(pares.flat().map(b => b.id));
+  // Con choques, ¿hay otra combinación de comisiones que los saque (o los baje)?
+  const reacomodo = useMemo(() => {
+    if (!pares.length) return null;
+    const a = asignarComisiones(elegidas, borrador.cuatri, {}, propia);
+    return a.choques < pares.length ? a : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pares.length, borrador.elecciones, borrador.cuatri]);
   const sinComision = elegidas.filter(m => m.comisiones?.length && !borrador.elecciones[m.id]);
   const conHorario = new Set(bloquesSemana.map(b => b.materiaId)).size;
   const horasSemana = Math.round(bloquesSemana.reduce((n, b) => n + aMin(b.fin) - aMin(b.inicio), 0) / 6) / 10;
@@ -121,7 +134,9 @@ export default function Cuatrimestre() {
   // cursando por cuatrimestre la misma cantidad de materias que el borrador.
   const inicio = { anio: anioDelCuatri(borrador.cuatri, ahora), cuatri: Number(borrador.cuatri) as 1 | 2 };
   const sim = useMemo(
-    () => simularCarrera(careerData, materias, Object.keys(borrador.elecciones), inicio, Math.max(Object.keys(borrador.elecciones).length, 1)),
+    () => simularCarrera(careerData, materias, Object.keys(borrador.elecciones), inicio, Math.max(Object.keys(borrador.elecciones).length, 1), {
+      comisiones: Object.fromEntries(Object.entries(borrador.elecciones).filter((e): e is [string, string] => !!e[1])),
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [careerData, materias, borrador.elecciones, inicio.anio, inicio.cuatri]
   );
@@ -323,6 +338,12 @@ export default function Cuatrimestre() {
                 </li>
               ))}
             </ul>
+          )}
+          {reacomodo && (
+            <p className="cuatri-reacomodo">
+              {reacomodo.choques === 0 ? 'Cambiando comisiones no se pisa nada.' : `Cambiando comisiones quedan ${reacomodo.choques} ${reacomodo.choques === 1 ? 'choque' : 'choques'}.`}{' '}
+              <button type="button" className="boton secundario" onClick={() => actualizar({ ...borrador, elecciones: { ...borrador.elecciones, ...reacomodo.elecciones } })}>Reacomodar comisiones</button>
+            </p>
           )}
           {sinComision.length > 0 && <p className="vacio-sub">Sin comisión elegida (se confirman sin horario): {sinComision.map(m => nombreLimpio(m.name)).join(', ')}.</p>}
         </section>

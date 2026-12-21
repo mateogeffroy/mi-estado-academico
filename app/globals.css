@@ -1703,3 +1703,52 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 /* Aviso del plan de horas (cursar sin correlativas). */
 .aviso-plan-horas { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--aprobada) 45%, transparent); background: color-mix(in srgb, var(--aprobada) 10%, transparent); font-size: 13px; line-height: 1.45; color: var(--text); }
 .aviso-plan-horas strong { color: var(--text-strong); }
+
+/* Roadmap: destino arriba, leyenda de prioridades y el camino como línea de tiempo. */
+.roadmap { max-width: 980px; }
+.rm-controles { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.rm-ritmo { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.rm-ritmo strong { min-width: 18px; text-align: center; font-size: 15px; color: var(--text-strong); }
+.rm-destino { display: flex; flex-direction: column; gap: 10px; }
+.rm-fecha { margin: 0; font-size: 1.15rem; line-height: 1.4; color: var(--text); }
+.rm-fecha strong { color: var(--text-strong); }
+.rm-notas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.rm-nota-30 { color: var(--estado-aprobada); }
+.rm-leyenda { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12.5px; color: var(--muted); }
+.rm-leyenda > span { display: inline-flex; align-items: center; gap: 8px; }
+.rm-prioridad { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.rm-prioridad.p1 { background: var(--cursando); color: var(--on-cursando); }
+.rm-prioridad.p2 { box-shadow: inset 0 0 0 1.5px var(--cursando); color: var(--cursando); }
+.rm-prioridad.p3 { background: var(--panel-2); color: var(--muted); }
+.rm-bloque { display: flex; flex-direction: column; gap: 10px; }
+.rm-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rm-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--panel); }
+.rm-item.p1 { border-color: color-mix(in srgb, var(--cursando) 55%, var(--border)); }
+.rm-item .rm-prioridad { margin-top: 1px; min-width: 96px; justify-content: flex-start; }
+.rm-item-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.rm-nombre { font-weight: 700; color: var(--text-strong); text-decoration: none; }
+.rm-nombre:hover { text-decoration: underline; }
+.rm-item-tags { display: flex; gap: 4px; flex-shrink: 0; }
+.rm-camino { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; display: flex; flex-direction: column; gap: 22px; }
+.rm-camino::before { content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+.rm-paso { display: flex; flex-direction: column; gap: 8px; }
+.rm-paso-cuando { display: flex; align-items: baseline; gap: 10px; position: relative; }
+.rm-paso-cuando h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--text-strong); }
+.rm-punto { position: absolute; left: -18px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2.5px var(--cursando); }
+@media (max-width: 600px) {
+  .rm-item { flex-wrap: wrap; }
+  .rm-item .rm-prioridad { min-width: 0; }
+}
+.rm-electivas-clave { margin: 0; font-size: 13.5px; color: var(--text); }
+.rm-electivas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.rm-electivas-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; }
+.rm-barra { display: flex; height: 8px; margin: 6px 0 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.rm-barra .hechas { background: var(--estado-aprobada); }
+.rm-barra .plan { background: color-mix(in srgb, var(--cursando) 55%, transparent); }
+.rm-electivas-plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+/* Bloqueadas: la duración se ve, pero apagada como el resto de la tarjeta. */
+.subject-card.disabled .subject-duraciones { filter: grayscale(1); opacity: .55; }
+.rm-comision { font-size: 12px; color: var(--text); font-variant-numeric: tabular-nums; }
+.cuatri-reacomodo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 0; font-size: 13px; }
+.rm-veredicto { margin: 0; font-size: 14.5px; color: var(--estado-aprobada); }
+.rm-veredicto.atrasa { color: var(--urgent); }

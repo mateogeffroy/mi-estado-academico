@@ -13,6 +13,7 @@ export const ICONOS = {
   examenes: icono(<><path d="M8 3h8l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M9 12l2 2 4-4" /></>),
   plan: icono(<><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z" /></>),
   cuatrimestre: icono(<><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>),
+  roadmap: icono(<><circle cx="6" cy="18" r="2.2" /><circle cx="18" cy="6" r="2.2" /><path d="M8 18h6a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h6" /></>),
   perfil: icono(<><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></>),
   mas: icono(<><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></>),
   buscar: icono(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>),
@@ -22,7 +23,7 @@ export const ICONOS = {
   salir: icono(<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></>),
 };
 
-export type ClaveSeccion = 'inicio' | 'horario' | 'examenes' | 'plan' | 'cuatrimestre' | 'perfil';
+export type ClaveSeccion = 'inicio' | 'horario' | 'examenes' | 'plan' | 'cuatrimestre' | 'roadmap' | 'perfil';
 
 export const SECCIONES: { clave: ClaveSeccion; href: string; label: string; icono: ReactNode }[] = [
   { clave: 'inicio', href: '/', label: 'Inicio', icono: ICONOS.inicio },
@@ -30,6 +31,7 @@ export const SECCIONES: { clave: ClaveSeccion; href: string; label: string; icon
   { clave: 'examenes', href: '/eventos', label: 'Eventos', icono: ICONOS.examenes },
   { clave: 'plan', href: '/plan', label: 'Plan', icono: ICONOS.plan },
   { clave: 'cuatrimestre', href: '/cuatrimestre', label: 'Cuatrimestre', icono: ICONOS.cuatrimestre },
+  { clave: 'roadmap', href: '/roadmap', label: 'Roadmap', icono: ICONOS.roadmap },
   { clave: 'perfil', href: '/perfil', label: 'Perfil', icono: ICONOS.perfil },
 ];
 
