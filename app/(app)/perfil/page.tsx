@@ -9,11 +9,11 @@ import GradeModal from '../../../src/components/GradeModal';
 import ConfirmModal from '../../../src/components/ConfirmModal';
 import Card from '../../../src/components/Card';
 
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine } from 'recharts';
 import Select from '../../../src/components/ui/Select';
 import PanelLateral from '../../../src/components/materia/PanelLateral';
 import { IconoMas } from '../../../src/components/ui/IconoCerrar';
-import { proyectarEgreso, ritmoReal } from '../../../src/domain/services/proyeccion';
+import { aprobadasPorAnio, proyectarEgreso, ritmoAnual } from '../../../src/domain/services/proyeccion';
 import { CARRERAS_POR_UNI, UNIVERSIDADES, nombreCarrera } from '../../../src/lib/data/carreras';
 
 export default function PerfilPage() {
@@ -22,9 +22,12 @@ export default function PerfilPage() {
   const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera } = usePlan();
   const { ALL } = careerData;
   const restantes = Math.max(stats.totalMaterias - stats.aprobadas, 0);
-  // Ritmo real (aprobadas por cuatrimestre en el último año); sin años cargados, las que cursás.
-  const real = ritmoReal(ALL.filter(m => materias[m.id] === 'aprobada' && !m.isElectivePlaceholder).map(m => detalles[m.id]?.anioAprobada), new Date());
-  const ritmo = real ?? stats.cursando;
+  // Ritmo real: promedio de aprobadas por año en toda la carrera (por cuatrimestre, la mitad);
+  // sin años cargados, las que cursás.
+  const porAnio = aprobadasPorAnio(ALL.filter(m => materias[m.id] === 'aprobada' && !m.isElectivePlaceholder).map(m => ({ anio: detalles[m.id]?.anioAprobada, nota: detalles[m.id]?.notaFinal })), new Date());
+  const anual = ritmoAnual(porAnio, new Date());
+  const real = anual !== null;
+  const ritmo = anual !== null ? anual / 2 : stats.cursando;
   const egreso = restantes > 0 ? proyectarEgreso(restantes, ritmo, new Date()) : null;
 
   const [isMounted, setIsMounted] = useState(false);
@@ -49,6 +52,13 @@ export default function PerfilPage() {
   // por separado. Ahora es una sola sección con tabs, mismo patrón que las
   // tabs por año del plan de estudios.
   const [historialTab, setHistorialTab] = useState<'lista' | 'grafico'>('lista');
+  const [ordenHistorial, setOrdenHistorial] = useState<'nivel' | 'aprobacion'>('nivel');
+  const [ascendente, setAscendente] = useState(true);
+  // Tocar el criterio activo invierte el sentido; uno nuevo arranca en su sentido natural.
+  const ordenarPor = (criterio: 'nivel' | 'aprobacion') => {
+    if (criterio === ordenHistorial) setAscendente(!ascendente);
+    else { setOrdenHistorial(criterio); setAscendente(criterio === 'nivel'); }
+  };
 
   useEffect(() => {
     setIsMounted(true);
@@ -132,7 +142,21 @@ export default function PerfilPage() {
     return numA - numB;
   });
 
-  const materiasConNota = aprobadasOrdenadas.filter(m => detalles[m.id]?.notaFinal != null);
+  // Por aprobación: mismo año, por nivel (sort estable); sin año, siempre al final.
+  const anioDe = (id: string) => detalles[id]?.anioAprobada;
+  const historialLista = ordenHistorial === 'nivel'
+    ? (ascendente ? aprobadasOrdenadas : [...aprobadasOrdenadas].reverse())
+    : [...aprobadasOrdenadas].sort((a, b) => {
+        const x = anioDe(a.id), y = anioDe(b.id);
+        if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1);
+        return ascendente ? x - y : y - x;
+      });
+  const flecha = ascendente ? '↑' : '↓';
+
+  // Por aprobación el gráfico va cronológico (sin año, al final); por nivel, como siempre.
+  const ordenGrafico = ordenHistorial === 'nivel' ? aprobadasOrdenadas
+    : [...aprobadasOrdenadas].sort((a, b) => (anioDe(a.id) ?? 9999) - (anioDe(b.id) ?? 9999));
+  const materiasConNota = ordenGrafico.filter(m => detalles[m.id]?.notaFinal != null);
   let sumaAcumulada = 0;
   
   const dataGrafico = materiasConNota.map((m, index) => {
@@ -142,6 +166,8 @@ export default function PerfilPage() {
     return {
       nombreCorto: m.name.length > 15 ? m.name.substring(0, 15) + '...' : m.name,
       nombreCompleto: m.name,
+      i: index,
+      anio: anioDe(m.id) ?? null,
       nota: notaNumerica,
       promedio: parseFloat(promedioHastaAca.toFixed(2))
     };
@@ -151,7 +177,7 @@ export default function PerfilPage() {
     if (active && payload && payload.length) {
       return (
         <div style={{ background: 'var(--panel)', border: '1px solid var(--border)', padding: '12px', borderRadius: '12px', boxShadow: '0 10px 20px rgba(0,0,0,0.15)' }}>
-          <p style={{ color: 'var(--text-strong)', fontWeight: 'bold', margin: '0 0 8px 0', fontSize: '0.9rem' }}>{payload[0].payload.nombreCompleto}</p>
+          <p style={{ color: 'var(--text-strong)', fontWeight: 'bold', margin: '0 0 8px 0', fontSize: '0.9rem' }}>{payload[0].payload.nombreCompleto}{payload[0].payload.anio && <span style={{ color: 'var(--muted)', fontWeight: 500 }}> · {payload[0].payload.anio}</span>}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <span style={{ color: 'var(--estado-cursando)', fontSize: '0.85rem', fontWeight: 'bold' }}>Promedio acumulado: {payload[0].value}</span>
             <span style={{ color: 'var(--success)', fontSize: '0.85rem' }}>Nota de la materia: {payload[1].value}</span>
@@ -180,6 +206,15 @@ export default function PerfilPage() {
         .historial-promedio-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
         .historial-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
         .historial-tab { padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-weight: bold; font-size: 0.85rem; cursor: pointer; transition: all 0.15s; }
+        .historial-orden { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+        .historial-orden .historial-tab { padding: 6px 12px; font-size: 0.8rem; }
+        .historial-anio { flex-shrink: 0; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--aprobada); background: color-mix(in srgb, var(--aprobada) 12%, transparent); white-space: nowrap; }
+        .historial-anios { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; color: var(--muted); font-size: 0.9rem; }
+        .historial-anios ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+        .historial-anios li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); font-size: 0.8rem; }
+        .historial-anios-anio { color: var(--text-strong); font-weight: 700; font-size: 0.95rem; }
+        .historial-anios-prom { color: var(--aprobada); }
+        .historial-anios strong { color: var(--text-strong); }
         .historial-tab.active { border-color: var(--cursando); color: var(--cursando); background: color-mix(in srgb, var(--cursando) 10%, transparent); }
       `}</style>
 
@@ -224,7 +259,7 @@ export default function PerfilPage() {
             </div>
             <p className="perfil-proyeccion">
               {egreso
-                ? <>Si mantenés {real ? 'tu ritmo del último año' : 'este ritmo'} (<span className="num">{Number(ritmo.toFixed(1)).toLocaleString('es-AR')}</span> {real ? 'aprobadas' : 'materias'} por cuatrimestre), te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</>
+                ? <>Si mantenés {real ? 'tu ritmo promedio' : 'este ritmo'} (<span className="num">{Number((anual ?? ritmo).toFixed(1)).toLocaleString('es-AR')}</span> {real ? 'aprobadas por año' : 'materias por cuatrimestre'}), te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</>
                 : restantes === 0 ? '¡Ya aprobaste todas las materias del plan!' : <>Elegí qué cursar en <Link href="/cuatrimestre" className="ui-link">Cuatrimestre</Link> para ver cuándo te recibís.</>}
             </p>
           </section>
@@ -327,6 +362,13 @@ export default function PerfilPage() {
                 >
                   Evolución
                 </button>
+                {aprobadasOrdenadas.length > 1 && (
+                  <div className="historial-orden" role="group" aria-label="Ordenar materias">
+                    <span>Ordenar por</span>
+                    <button type="button" className={`historial-tab ${ordenHistorial === 'nivel' ? 'active' : ''}`} aria-pressed={ordenHistorial === 'nivel'} onClick={() => historialTab === 'lista' ? ordenarPor('nivel') : setOrdenHistorial('nivel')}>Nivel{historialTab === 'lista' && ordenHistorial === 'nivel' && ` ${flecha}`}</button>
+                    <button type="button" className={`historial-tab ${ordenHistorial === 'aprobacion' ? 'active' : ''}`} aria-pressed={ordenHistorial === 'aprobacion'} onClick={() => historialTab === 'lista' ? ordenarPor('aprobacion') : setOrdenHistorial('aprobacion')}>Aprobación{historialTab === 'lista' && ordenHistorial === 'aprobacion' && ` ${flecha}`}</button>
+                  </div>
+                )}
               </div>
 
               {historialTab === 'lista' ? (
@@ -334,7 +376,7 @@ export default function PerfilPage() {
                   <p style={{ color: 'var(--muted)', textAlign: 'center', fontStyle: 'italic', padding: '20px' }}>Todavía no tenés materias aprobadas en esta carrera.</p>
                 ) : (
                   <div style={{ maxHeight: '400px', overflowY: 'auto', paddingRight: '5px' }} className="custom-scrollbar">
-                    {aprobadasOrdenadas.map(m => (
+                    {historialLista.map(m => (
                       <div key={m.id} className="list-row" style={{ cursor: 'pointer', padding: '12px', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} onClick={() => { setSelectedMateria({ id: m.id, name: m.name }); setIsGradeModalOpen(true); }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 0 }}>
                           <span style={{ color: 'var(--muted)', fontSize: '0.75rem', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>Nivel {m.level || '-'}</span>
@@ -342,6 +384,7 @@ export default function PerfilPage() {
                           <span style={{ color: detalles[m.id]?.notaFinal ? 'var(--aprobada)' : 'var(--muted)', fontSize: '0.9rem', fontWeight: 'bold', flexShrink: 0, fontVariantNumeric: 'tabular-nums', paddingLeft: '4px' }}>
                             {detalles[m.id]?.notaFinal ? `Nota: ${detalles[m.id].notaFinal}` : 'Sin nota'}
                           </span>
+                          {!!detalles[m.id]?.anioAprobada && <span className="historial-anio">Aprobada <span className="num">{detalles[m.id].anioAprobada}</span></span>}
                         </div>
                         {!!detalles[m.id]?.dificultad && (
                           <div className="stars-container" style={{ display: 'flex', gap: '2px', marginLeft: '15px', flexShrink: 0 }}>
@@ -359,8 +402,8 @@ export default function PerfilPage() {
                     ))}
                   </div>
                 )
-              ) : (
-                dataGrafico.length < 2 ? (
+              ) : (<>
+                {dataGrafico.length < 2 ? (
                   <div style={{ padding: '30px 20px', textAlign: 'center', color: 'var(--muted)', background: 'var(--glass-bg)', borderRadius: '12px', border: '1px dashed var(--border)' }}>
                     Necesitás cargar notas en al menos 2 materias para ver tu gráfico de evolución en este plan.
                   </div>
@@ -369,8 +412,11 @@ export default function PerfilPage() {
                     {isMounted && chartWidth > 0 ? (
                       <LineChart style={{ userSelect: 'none' }} width={chartWidth} height={350} data={dataGrafico} margin={{ top: 10, right: 30, left: 0, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                        <XAxis dataKey="nombreCompleto" stroke="var(--muted)" tick={false} tickLine={false} axisLine={false} tickMargin={10} />
+                        <XAxis dataKey="i" type={'number'} domain={[-0.5, dataGrafico.length - 0.5]} stroke="var(--muted)" tick={false} tickLine={false} axisLine={false} tickMargin={10} />
                         <YAxis domain={[1, 10]} ticks={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} stroke="var(--muted)" fontSize={11} tickLine={false} axisLine={false} />
+                        {ordenHistorial === 'aprobacion' && dataGrafico.filter((d, k) => k === 0 || d.anio !== dataGrafico[k - 1].anio).map(d => (
+                          <ReferenceLine key={d.i} x={d.i - 0.5} stroke="var(--label)" label={{ value: d.anio ?? 'Sin año', position: 'insideTopLeft', fill: 'var(--muted)', fontSize: 11 }} />
+                        ))}
                         <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
                         <Line type="monotone" dataKey="promedio" name="Promedio Histórico" stroke="var(--estado-cursando)" strokeWidth={3} dot={{ r: 4, fill: 'var(--estado-cursando)', strokeWidth: 2, stroke: 'var(--panel)' }} activeDot={{ r: 6, strokeWidth: 0 }} />
                         <Line type="monotone" dataKey="nota" name="Nota de la Materia" stroke="var(--success)" strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3, fill: 'var(--success)', strokeWidth: 0 }} activeDot={{ r: 5, fill: 'var(--success)', strokeWidth: 0 }} />
@@ -381,8 +427,25 @@ export default function PerfilPage() {
                       </div>
                     )}
                   </div>
-                )
-              )}
+                )}
+                {ordenHistorial === 'aprobacion' && porAnio.length > 0 && (
+                  <div className="historial-anios">
+                    <ul>
+                      {porAnio.map(a => (
+                        <li key={a.anio}>
+                          <span className="num historial-anios-anio">{a.anio}</span>
+                          <span><span className="num">{a.cantidad}</span> {a.cantidad === 1 ? 'materia' : 'materias'}</span>
+                          <span className="historial-anios-prom">{a.promedio ? <>prom. <span className="num">{a.promedio.toFixed(2).replace('.', ',')}</span></> : 'sin notas'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p>
+                      En promedio aprobás <strong className="num">{Number(anual!.toFixed(1)).toLocaleString('es-AR')}</strong> materias por año.
+                      {egreso && <> Te {restantes === 1 ? 'queda' : 'quedan'} <span className="num">{restantes}</span>: a ese ritmo te recibís en el <strong><span className="num">{egreso.cuatri}</span>º cuatrimestre de <span className="num">{egreso.anio}</span></strong>.</>}
+                    </p>
+                  </div>
+                )}
+              </>)}
             </Card>
 
           </div>

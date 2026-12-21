@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
+import { ICONOS } from '../../../src/components/shell/navegacion';
 import { usePlan } from '../../../src/context/PlanContext';
 import { useAhora, useCursada } from '../../../src/context/useCursada';
 import { proximosExamenes, ExamenProximo } from '../../../src/domain/services/examenes';
@@ -52,14 +53,14 @@ export default function Eventos() {
             {opcionesMateria.length ? (
               <FormEvento materias={opcionesMateria} onListo={cerrarForm} />
             ) : (
-              <div className="vacio"><p>Primero marcá qué materias estás cursando.</p><Link href="/cuatrimestre" className="ui-link">Armá tu cuatrimestre</Link></div>
+              <div className="vacio"><p>Primero marcá qué materias estás cursando.</p><Link href="/cuatrimestre" className="boton secundario">{ICONOS.cuatrimestre} Armá tu cuatrimestre</Link></div>
             )}
           </div>
         </PanelLateral>
       )}
 
       {examenes.length === 0 ? (
-        <section className="panel"><CuentaRegresiva examenes={[]} /></section>
+        <section className="panel"><CuentaRegresiva examenes={[]} onAgregar={() => setAgregando(true)} /></section>
       ) : (
         agruparPorSemana(examenes, ahora).map(g => (
           <section key={g.titulo} className="panel">

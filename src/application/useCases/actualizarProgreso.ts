@@ -37,17 +37,24 @@ export async function cambiarEstadoMateria(
   hoy: Date = new Date()
 ): Promise<ResultadoProgreso & { detalles: DetallesMaterias }> {
   const actual = materias[materiaId] || 'available';
-  const nuevoEstado = siguienteEstado(actual, accion);
+  const previo = detalles[materiaId] ?? detalleVacio();
+  // Recursando = cursada que se vuelve a cursar. Se ve como "cursando", pero
+  // marcarla cursando no cambia nada (pasarla a 'cursando' rompería las
+  // correlativas); marcarla cursada o desmarcarla le saca la marca y vuelve a
+  // ser cursada. Recién desmarcando una cursada común se borra la cursada.
+  const recursa = actual === 'cursada' && !!previo.recursando;
+  const nuevoEstado = recursa && (accion === 'set_cursando' || accion === 'set_available') ? 'cursada' : siguienteEstado(actual, accion);
 
   const materiasEvaluadas = evaluarCorrelatividades({ ...materias, [materiaId]: nuevoEstado }, careerData);
   const stats = calcularEstadisticas(materiasEvaluadas, detalles, careerData);
 
   // Al aprobarla se anota el año (si ya tenía uno, se respeta); si deja de
   // estar aprobada, se borra. Alimenta la proyección de egreso.
-  const previo = detalles[materiaId] ?? detalleVacio();
   const detalle: DetalleMateria = {
     ...previo,
     anioAprobada: materiasEvaluadas[materiaId] === 'aprobada' ? (previo.anioAprobada ?? hoy.getFullYear()) : null,
+    // Recursar solo tiene sentido mientras siga cursada: al aprobarla o quitarla, se apaga.
+    recursando: materiasEvaluadas[materiaId] === 'cursada' && recursa && accion === 'set_cursando',
   };
   await progresoRepository.guardarMateria(userId, materiaId, materiasEvaluadas[materiaId], detalle);
 

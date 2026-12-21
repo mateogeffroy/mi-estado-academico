@@ -7,7 +7,9 @@ export const careerInfo = {
   nombre: 'Ingeniería en Sistemas de Información',
   plan: 'Plan 2023',
   tituloIntermedio: 'Analista Universitario en Sistemas',
+  intermedioHastaNivel: 3, // 1º a 3º, electivas de 3º y Seminario Integrador
   tituloFinal: 'Ingeniero en Sistemas de Información',
+  sinCorrelativasPorHoras: true, // plan de 30 hs de la UTN-FRLP (umbral: horas del último nivel)
   creditosTotales: 42, 
 };
 

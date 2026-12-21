@@ -33,7 +33,8 @@ export function useCursada(cuatri: '1' | '2' = getCuatrimestreActual()): Cursada
   return useMemo(() => {
     // Los placeholders de electivas pueden quedar 'cursando' pero no son una
     // materia real con horario (ver calcularEstadisticas).
-    const cursando = ALL.filter(m => materias[m.id] === 'cursando' && !m.isElectivePlaceholder);
+    // Las cursadas que se recursan cuentan como en curso (horario, inicio, Eventos).
+    const cursando = ALL.filter(m => !m.isElectivePlaceholder && (materias[m.id] === 'cursando' || (materias[m.id] === 'cursada' && detalles[m.id]?.recursando)));
     const nombres = new Map(ALL.map(m => [m.id, nombreLimpio(m.name)]));
     return {
       cursando,

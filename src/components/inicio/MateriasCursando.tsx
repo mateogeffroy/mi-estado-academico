@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { BloqueClase, Dia, DIAS, nombreLimpio } from '../../domain/services/agenda';
 import { usePlan } from '../../context/PlanContext';
+import { ICONOS } from '../shell/navegacion';
 
 interface MateriasCursandoProps {
   cursando: { id: string; name: string; level?: number | null }[];
@@ -17,7 +18,7 @@ export default function MateriasCursando({ cursando, horario }: MateriasCursando
     return (
       <div className="vacio">
         <p>No estás cursando materias.</p>
-        <Link href="/cuatrimestre" className="ui-link">Armá tu cuatrimestre</Link>
+        <Link href="/cuatrimestre" className="boton secundario">{ICONOS.cuatrimestre} Armá tu cuatrimestre</Link>
       </div>
     );
   }

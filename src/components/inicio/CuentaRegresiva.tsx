@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ExamenProximo, tiempoRestante } from '../../domain/services/examenes';
 import { useAhora } from '../../context/useCursada';
 import { ETIQUETA_TIPO } from '../../domain/services/eventos';
+import { IconoMas } from '../ui/IconoCerrar';
 
 export function textoDias(dias: number): { numero: string; unidad: string } {
   if (dias === 0) return { numero: 'Hoy', unidad: '' };
@@ -16,15 +17,19 @@ interface CuentaRegresivaProps {
   limite?: number;
   // Exacta: horas, minutos y segundos hasta la hora del examen; sin hora, el día.
   exacta?: boolean;
+  // En la pantalla de Eventos el vacío abre el form en vez de navegar.
+  onAgregar?: () => void;
 }
 
-export default function CuentaRegresiva({ examenes, limite = 3, exacta = false }: CuentaRegresivaProps) {
+export default function CuentaRegresiva({ examenes, limite = 3, exacta = false, onAgregar }: CuentaRegresivaProps) {
   const ahora = useAhora(exacta ? 1000 : 60_000);
   if (examenes.length === 0) {
     return (
       <div className="vacio">
         <p>No tenés eventos cargados.</p>
-        <Link href="/eventos" className="ui-link">Agregar un evento</Link>
+        {onAgregar
+          ? <button type="button" className="boton secundario" onClick={onAgregar}><IconoMas /> Agregar un evento</button>
+          : <Link href="/eventos" className="boton secundario"><IconoMas /> Agregar un evento</Link>}
       </div>
     );
   }

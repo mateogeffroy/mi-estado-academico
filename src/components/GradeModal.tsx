@@ -8,7 +8,7 @@ import Select from './ui/Select';
 interface GradeModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (nota: number, dificultad: number | null, anio: number | null) => void;
+  onSubmit: (nota: number | null, dificultad: number | null, anio: number | null) => void;
   materiaName: string;
   initialNota?: number | null;
   initialDificultad?: number | null;
@@ -20,8 +20,7 @@ const ANIOS = Array.from({ length: 15 }, (_, i) => new Date().getFullYear() - i)
 
 export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, initialNota, initialDificultad, initialAnio }: GradeModalProps) {
   const [nota, setNota] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [dificultad, setDificultad] = useState<number | null>(null);
+    const [dificultad, setDificultad] = useState<number | null>(null);
   const [anio, setAnio] = useState<number | null>(null);
   const [hoveredStar, setHoveredStar] = useState<number | null>(null);
 
@@ -29,7 +28,6 @@ export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, ini
   useEffect(() => {
     if (isOpen) {
       setNota(initialNota ?? null);
-      setError(null);
       setDificultad(initialDificultad || null);
       setAnio(initialAnio ?? new Date().getFullYear());
       setHoveredStar(null);
@@ -38,10 +36,7 @@ export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, ini
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (nota === null) {
-      setError('Elegí la nota final.');
-      return;
-    }
+    // La nota es opcional: se puede guardar solo el año de aprobación.
     onSubmit(nota, dificultad, anio);
     onClose();
   };
@@ -59,9 +54,8 @@ export default function GradeModal({ isOpen, onClose, onSubmit, materiaName, ini
           <p className="pantalla-sub">{materiaName}</p>
         </div>
         <div className="campo">
-          <span className="etiqueta">Nota</span>
-          <GradePicker value={nota} onChange={n => { setNota(n); setError(null); }} ariaLabel="Nota final" />
-          {error && <p role="alert" className="ui-error">{error}</p>}
+          <span className="etiqueta">Nota (opcional)</span>
+          <GradePicker value={nota} onChange={setNota} ariaLabel="Nota final" />
         </div>
         <div className="campo">
           <span className="etiqueta">Año en que la aprobaste</span>

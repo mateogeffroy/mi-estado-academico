@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { ICONOS } from '../../src/components/shell/navegacion';
 import { usePlan } from '../../src/context/PlanContext';
 import { useAhora, useCursada } from '../../src/context/useCursada';
 import { agendaDelDia, fechaISO, parseFechaLocal } from '../../src/domain/services/agenda';
 import { proximosExamenes } from '../../src/domain/services/examenes';
 import { getInhabiles } from '../../src/lib/data/calendario';
 import { NOMBRES_CARRERAS } from '../../src/lib/data/registry';
+import { estadosVisibles } from '../../src/domain/entities/Progreso';
 import Select from '../../src/components/ui/Select';
 import HoyTimeline from '../../src/components/inicio/HoyTimeline';
 import CuentaRegresiva from '../../src/components/inicio/CuentaRegresiva';
@@ -20,7 +22,7 @@ import { IconoReloj, IconoSiguiente } from '../../src/components/ui/IconoCerrar'
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 export default function Inicio() {
-  const { careerData, materias, todasLasCarreras, careerId, setCarreraActiva } = usePlan();
+  const { careerData, materias, detalles, todasLasCarreras, careerId, setCarreraActiva } = usePlan();
   const ahora = useAhora();
   const { cursando, horario, eventos, nombreDe } = useCursada();
   const hoyISO = fechaISO(ahora);
@@ -58,7 +60,7 @@ export default function Inicio() {
   const vacioDia = cursando.length === 0 ? (
     <>
       <p>Todavía no marcaste materias como “cursando”.</p>
-      <Link href="/cuatrimestre" className="ui-link">Armá tu cuatrimestre</Link>
+      <Link href="/cuatrimestre" className="boton secundario">{ICONOS.cuatrimestre} Armá tu cuatrimestre</Link>
     </>
   ) : dia === hoyISO ? (
     <>
@@ -123,7 +125,7 @@ export default function Inicio() {
       </div>
 
       <section className="panel inicio-carrera">
-        <BarraCarrera career={careerData} estados={materias} />
+        <BarraCarrera career={careerData} estados={estadosVisibles(materias, detalles)} />
       </section>
     </main>
   );

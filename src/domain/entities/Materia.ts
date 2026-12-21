@@ -41,6 +41,12 @@ export interface CareerInfo {
   tituloIntermedio: string;
   tituloFinal: string;
   creditosTotales: number;
+  // Título intermedio: obligatorias y electivas hasta este nivel (incluye el
+  // seminario si lo hay). Sin el dato, no se calcula qué falta para ese título.
+  intermedioHastaNivel?: number;
+  // Regla de la facultad (UTN-FRLP, "plan de 30 horas"): si lo que falta
+  // cursar suma menos horas que el último nivel, no rigen correlativas. Ver planHoras.ts.
+  sinCorrelativasPorHoras?: boolean;
 }
 
 export interface CareerData {
