@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
 
 type Materia = { id: string; nombre: string; nivel: number };
 
@@ -15,16 +14,12 @@ const estadoDe = (p: number, t: number) =>
 
 const LEYENDA = ['aprobada', 'cursada', 'cursando', 'pendiente'] as const;
 
-// El plan se completa a medida que se scrollea la sección (sticky). Lenis
-// suaviza el scroll de toda la landing; con "reducir movimiento" no se usa.
+// El plan se completa a medida que se scrollea la sección (sticky).
 export default function Tablero({ materias, titulo }: { materias: Materia[]; titulo: string }) {
   const ref = useRef<HTMLElement>(null);
   const [paso, setPaso] = useState(0);
 
   useEffect(() => {
-    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lenis = quieto ? null : new Lenis({ autoRaf: true });
-
     const medir = () => {
       const el = ref.current;
       if (!el) return;
@@ -39,7 +34,6 @@ export default function Tablero({ materias, titulo }: { materias: Materia[]; tit
     return () => {
       window.removeEventListener('scroll', medir);
       window.removeEventListener('resize', medir);
-      lenis?.destroy();
     };
   }, []);
 

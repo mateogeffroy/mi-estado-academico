@@ -3,6 +3,7 @@ import Script from 'next/script';
 import { Syne, Instrument_Sans } from 'next/font/google';
 import 'lenis/dist/lenis.css';
 import './landing.css';
+import ScrollSuave from './ScrollSuave';
 
 const display = Syne({ subsets: ['latin'], weight: ['700', '800'], variable: '--lp-display' });
 const texto = Instrument_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--lp-texto' });
@@ -39,6 +40,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
           crossOrigin="anonymous"
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3038983835600086"
         />
+        <ScrollSuave />
         {children}
       </body>
     </html>
