@@ -6,14 +6,46 @@ import { withSentryConfig } from "@sentry/nextjs";
 const rama = process.env.WORKERS_CI_BRANCH;
 const entorno = rama === 'main' ? 'production' : rama || 'local';
 
+const DOMINIOS = [
+  { landing: '(?:www\\.)?miestadoacademico\\.com\\.ar', app: 'app.miestadoacademico.com.ar' },
+  { landing: 'develop\\.miestadoacademico\\.com\\.ar', app: 'app-develop.miestadoacademico.com.ar' },
+];
+const RUTAS_APP = [
+  '/login', '/onboarding', '/plan', '/horario', '/eventos', '/examenes', '/cuatrimestre', '/roadmap',
+  '/perfil', '/materia/:path*', '/auth/:path*',
+];
+
 const nextConfig: NextConfig = {
   typescript: {
     // Esto desactiva el chequeo estricto de TypeScript en el build de CI
     ignoreBuildErrors: true,
   },
   env: { NEXT_PUBLIC_ENTORNO: entorno },
-  // Exámenes pasó a llamarse Eventos: los links viejos siguen andando.
-  redirects: async () => [{ source: '/examenes', destination: '/eventos', permanent: true }],
+  // El dominio principal es la landing y la app vive en app.* (en develop,
+  // develop.* y app-develop.*). Las rutas de la app pedidas en el dominio
+  // principal se mandan a la app con el mismo path, así no se rompen links
+  // viejos. En localhost no aplica nada: la landing se ve en /presentacion.
+  redirects: async () => [
+    // Exámenes pasó a llamarse Eventos: los links viejos siguen andando.
+    { source: '/examenes', destination: '/eventos', permanent: true },
+    ...DOMINIOS.flatMap(({ landing, app }) =>
+      RUTAS_APP.map((ruta) => ({
+        source: ruta,
+        has: [{ type: 'host' as const, value: landing }],
+        destination: `https://${app}${ruta}`,
+        permanent: false,
+      })),
+    ),
+  ],
+  rewrites: async () => ({
+    beforeFiles: DOMINIOS.map(({ landing }) => ({
+      source: '/',
+      has: [{ type: 'host' as const, value: landing }],
+      destination: '/presentacion',
+    })),
+    afterFiles: [],
+    fallback: [],
+  }),
   turbopack: {
     resolveAlias: {
       // En servidor, Sentry es un stub (ver src/lib/sentry-servidor.ts).
