@@ -1,11 +1,7 @@
-import Link from 'next/link';
 import { careersRegistry } from '../../../src/lib/data/registry';
 import * as Sistemas from '../../../src/lib/data/utn/sistemas-2023';
 import Tablero from './Tablero';
-
-// En el dominio principal "Entrar" lleva a /login, que se redirige a la app
-// (ver next.config.ts). En localhost es la ruta de la app directamente.
-const ENTRAR = '/login';
+import { Barra, ENTRAR, Pie } from '../Marco';
 
 const universidades = Object.values(careersRegistry).reduce<Record<string, { nombre: string; plan: string }[]>>((acc, c) => {
   const { universidad, nombre, plan } = c.careerInfo;
@@ -18,13 +14,7 @@ const materias = Sistemas.SUBJECTS.map((m) => ({ id: m.id, nombre: m.name, nivel
 export default function Presentacion() {
   return (
     <>
-      <header className="lp-barra">
-        <Link href="/" className="lp-marca">
-          <img src="/icon.png" alt="" width={28} height={28} />
-          Mi Estado Académico
-        </Link>
-        <a href={ENTRAR} className="lp-entrar-chico">Entrar</a>
-      </header>
+      <Barra />
 
       <main>
         <section className="lp-hero">
@@ -118,14 +108,7 @@ export default function Presentacion() {
         </section>
       </main>
 
-      <footer className="lp-pie">
-        <span>© {new Date().getFullYear()} Mateo Geffroy</span>
-        <nav aria-label="Legales">
-          <a href="/terminos">Términos</a>
-          <a href="/privacidad">Privacidad</a>
-          <a href="https://cafecito.app/mateogeffroy" target="_blank" rel="noopener noreferrer">Invitame un cafecito</a>
-        </nav>
-      </footer>
+      <Pie />
     </>
   );
 }
