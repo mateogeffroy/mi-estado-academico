@@ -13,6 +13,8 @@ import CuentaRegresiva from '../../../src/components/inicio/CuentaRegresiva';
 import HorarioSemanal from '../../../src/components/HorarioSemanal';
 import SimuladorDestrabe from '../../../src/components/plan/SimuladorDestrabe';
 import ComisionesMateria from '../../../src/components/materia/ComisionesMateria';
+import LogoIcono from '../../../src/components/shell/LogoIcono';
+import { ICONOS } from '../../../src/components/shell/navegacion';
 
 // Los módulos de la app con sus componentes reales y un alumno de ejemplo de
 // Sistemas (UTN FRLP) en 3º año.
@@ -62,6 +64,18 @@ const enDias = (n: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+function eventosDeEjemplo() {
+  return [
+    { dias: 2, nombre: 'Parcial de Análisis Numérico', materiaId: 'SIS-22', tipo: 'parcial' as const, hora: '18:00' },
+    { dias: 9, nombre: 'Entrega del TP de Desarrollo', materiaId: 'SIS-20', tipo: 'entrega' as const, hora: '23:59' },
+    { dias: 23, nombre: 'Final de Probabilidades', materiaId: 'UTN-PYE', tipo: 'final' as const, hora: '09:00' },
+  ].map((e, i) => ({
+    evento: { id: String(i), materiaId: e.materiaId, nombre: e.nombre, tipo: e.tipo, fecha: enDias(e.dias), hora: e.hora, nota: null },
+    materia: nombreLimpio(materia(e.materiaId).name),
+    dias: e.dias,
+  }));
+}
+
 function Cuatrimestre() {
   const [elegidas, setElegidas] = useState(ELEGIDAS);
   const m = materia('SIS-20');
@@ -85,15 +99,7 @@ function Cuatrimestre() {
 
 export default function Modulos() {
   const enNavegador = useEnNavegador();
-  const eventos = [
-    { dias: 2, nombre: 'Parcial de Análisis Numérico', materiaId: 'SIS-22', tipo: 'parcial' as const, hora: '18:00' },
-    { dias: 9, nombre: 'Entrega del TP de Desarrollo', materiaId: 'SIS-20', tipo: 'entrega' as const, hora: '23:59' },
-    { dias: 23, nombre: 'Final de Probabilidades', materiaId: 'UTN-PYE', tipo: 'final' as const, hora: '09:00' },
-  ].map((e, i) => ({
-    evento: { id: String(i), materiaId: e.materiaId, nombre: e.nombre, tipo: e.tipo, fecha: enDias(e.dias), hora: e.hora, nota: null },
-    materia: nombreLimpio(materia(e.materiaId).name),
-    dias: e.dias,
-  }));
+  const eventos = eventosDeEjemplo();
 
   return (
     <>
@@ -132,5 +138,28 @@ function Modulo({ titulo, texto, children }: { titulo: string; texto: string; ch
       </div>
       <div className="lp-modulo">{children}</div>
     </article>
+  );
+}
+
+// Inicio como se ve en el celular, dentro de un teléfono.
+const TABS = [['inicio', 'Inicio'], ['horario', 'Horario'], ['examenes', 'Eventos'], ['plan', 'Plan'], ['mas', 'Más']] as const;
+
+export function Celular() {
+  const enNavegador = useEnNavegador();
+  return (
+    <div className="lp-celular" inert>
+      <div className="lp-celular-pantalla">
+        <div className="lp-celular-cabecera"><LogoIcono size={26} /><span>Hoy</span></div>
+        <div className="lp-celular-contenido">
+          <HoyTimeline items={HOY} vacio={null} />
+          <div className="panel">{enNavegador && <CuentaRegresiva examenes={eventosDeEjemplo()} limite={2} />}</div>
+        </div>
+        <nav className="lp-celular-tabs">
+          {TABS.map(([icono, texto], i) => (
+            <span key={icono} className={i === 0 ? 'activa' : undefined}>{ICONOS[icono]}{texto}</span>
+          ))}
+        </nav>
+      </div>
+    </div>
   );
 }

@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import Sistemas from '../../../supabase/catalogo/planes/utn-sistemas-2023.json';
 import { CareerData } from '../../../src/domain/entities/Materia';
-import { EstadoMateria, MateriasEstado } from '../../../src/domain/entities/Progreso';
+import { MateriasEstado } from '../../../src/domain/entities/Progreso';
 import { armarCareerData } from '../../../src/lib/catalogo/armar';
 import { cargarIndice, cargarPlanes, getCareerData } from '../../../src/lib/catalogo/cliente';
 import { PlanDatos } from '../../../src/lib/catalogo/tipos';
 import { evaluarCorrelatividades } from '../../../src/domain/services/evaluarCorrelatividades';
+import { iconoEstado } from '../../../src/components/plan/PlanAnios';
 import { armarRecorrido, materiasDeLosAnios } from '../../../src/lib/landing/recorrido';
 
 const PASO = 380; // ms entre materia y materia
@@ -18,7 +19,7 @@ const FINAL = 2600; // ms con el recorrido terminado
 type Ejemplo = { career: CareerData; carrera: string; facultad: string };
 const RESPALDO: Ejemplo = { career: armarCareerData(Sistemas as unknown as PlanDatos), carrera: 'Ingeniería en Sistemas de Información', facultad: 'UTN Facultad Regional La Plata' };
 
-// Un plan cargado al azar en cada visita (con al menos 3 materias en 1º y 2º).
+// Un plan cargado al azar en cada visita.
 async function elegirEjemplo(): Promise<Ejemplo> {
   const indice = await cargarIndice();
   const candidatos = [...indice.planes].sort(() => Math.random() - 0.5);
@@ -26,14 +27,17 @@ async function elegirEjemplo(): Promise<Ejemplo> {
     if ((await cargarPlanes([p.id])).length) continue;
     const career = getCareerData(p.id);
     const [a, b] = materiasDeLosAnios(career);
-    if (a.length >= 3 && b.length >= 3) {
+    // Que se vea el destrabe: al menos 3 de 2º arrancan bloqueadas y se habilitan
+    // en un recorrido de prueba.
+    const pasos = armarRecorrido(career);
+    const seDestraban = b.filter(m => pasos[0][m.id] === 'disabled' && pasos[pasos.length - 1][m.id] !== 'disabled').length;
+    if (a.length >= 3 && seDestraban >= 3) {
       return { career, carrera: p.nombre, facultad: indice.facultades.find(f => f.id === p.facultad_id)?.nombre ?? '' };
     }
   }
   return RESPALDO;
 }
 
-const CLASE: Partial<Record<EstadoMateria, string>> = { aprobada: 'aprobada', cursada: 'cursada', cursando: 'cursando', available: 'pendiente' };
 const LEYENDA = [['aprobada', 'Aprobada'], ['cursada', 'Cursada'], ['cursando', 'Cursando'], ['pendiente', 'Disponible'], ['bloqueada', 'Bloqueada']] as const;
 
 // 1º y 2º año de un plan de ejemplo: se marcan las de 1º al azar y las de 2º
@@ -44,6 +48,8 @@ export default function Tablero() {
   const ref = useRef<HTMLElement>(null);
   const [ejemplo, setEjemplo] = useState<Ejemplo | null>(null);
   const [estados, setEstados] = useState<MateriasEstado>({});
+  // Las de 2º que se destrabaron en el último paso: se resaltan un momento.
+  const [nuevas, setNuevas] = useState<string[]>([]);
 
   useEffect(() => {
     let vivo = true;
@@ -72,10 +78,14 @@ export default function Tablero() {
     const ciclo = () => {
       cortar();
       const pasos = armarRecorrido(ejemplo.career);
-      pasos.forEach((p, i) => timers.push(window.setTimeout(() => setEstados(p), i === 0 ? 0 : INICIO + (i - 1) * PASO)));
+      pasos.forEach((p, i) => {
+        const destrabadas = i === 0 ? [] : Object.keys(p).filter(id => pasos[i - 1][id] === 'disabled' && p[id] !== 'disabled');
+        timers.push(window.setTimeout(() => { setEstados(p); setNuevas(destrabadas); }, i === 0 ? 0 : INICIO + (i - 1) * PASO));
+      });
       timers.push(window.setTimeout(ciclo, INICIO + pasos.length * PASO + FINAL));
     };
-    const obs = new IntersectionObserver(([e]) => (e.isIntersecting ? ciclo() : cortar()));
+    // Si ya está corriendo, volver a entrar en pantalla no lo reinicia.
+    const obs = new IntersectionObserver(([e]) => { if (!e.isIntersecting) cortar(); else if (!timers.length) ciclo(); });
     if (ref.current) obs.observe(ref.current);
     return () => {
       obs.disconnect();
@@ -87,7 +97,6 @@ export default function Tablero() {
   const [primero, segundo] = materiasDeLosAnios(career);
   // Hasta que arranca la animación, el plan sin marcar.
   const vistos = Object.keys(estados).length ? estados : evaluarCorrelatividades({}, career);
-  const clase = (id: string) => CLASE[vistos[id] ?? 'available'] ?? 'bloqueada';
   const destrabadas = segundo.filter(m => vistos[m.id] && vistos[m.id] !== 'disabled').length;
 
   return (
@@ -103,11 +112,25 @@ export default function Tablero() {
         </ul>
         <p className="lp-ejemplo">Ejemplo: {carrera}{facultad && `, ${facultad}`}</p>
       </div>
+      {/* Las mismas tarjetas que la sección Plan de la app. */}
       <div className="lp-plan" aria-hidden="true">
         {[primero, segundo].map((materias, n) => (
-          <div key={n} className="lp-columna">
-            <span className="lp-columna-titulo">{n + 1}º año</span>
-            {materias.map(m => <span key={m.id} className={`lp-materia ${clase(m.id)}`}>{m.name}</span>)}
+          <div key={n} className="year-panel">
+            <div className="year-panel-header">
+              <h2 className="year-panel-title" style={{ color: `var(--n${n + 1})` }}>Año {n + 1}</h2>
+            </div>
+            <div className="subject-grid">
+              {materias.map(m => {
+                const estado = vistos[m.id] ?? 'available';
+                return (
+                  <div key={m.id} className={`subject-card ${estado}${nuevas.includes(m.id) ? ' lp-destrabada' : ''}`}>
+                    <div className="subject-num">{m.num}</div>
+                    <div className="subject-name">{m.name}</div>
+                    <div className="subject-status-icon">{iconoEstado(estado)}</div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         ))}
       </div>

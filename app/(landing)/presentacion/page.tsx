@@ -1,6 +1,6 @@
 import Barra from './Barra';
 import Garabatos from './Garabatos';
-import Modulos from './Modulos';
+import Modulos, { Celular } from './Modulos';
 import PlanesCargados from './PlanesCargados';
 import Tablero from './Tablero';
 
@@ -34,6 +34,18 @@ export default function Presentacion() {
         <section className="lp-sec lp-funciones" aria-labelledby="lp-funciones-titulo">
           <h2 id="lp-funciones-titulo" className="lp-h2">Qué tiene la app</h2>
           <Modulos />
+        </section>
+
+        <section className="lp-sec lp-movil" aria-labelledby="lp-movil-titulo">
+          <div className="lp-funcion-texto">
+            <h2 id="lp-movil-titulo" className="lp-h2">También en el celular</h2>
+            <p>
+              La misma app desde el navegador del celular, sin instalar nada: las clases de hoy,
+              lo próximo que rendís y tu plan, siempre a mano. Lo que marcás en la compu aparece en el
+              celular y al revés.
+            </p>
+          </div>
+          <Celular />
         </section>
 
         <section className="lp-sec lp-planes" aria-labelledby="lp-planes-titulo">
