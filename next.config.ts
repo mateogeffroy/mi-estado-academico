@@ -11,7 +11,7 @@ const DOMINIOS = [
   { landing: 'develop\\.miestadoacademico\\.com\\.ar', app: 'app-develop.miestadoacademico.com.ar' },
 ];
 const RUTAS_APP = [
-  '/login', '/onboarding', '/plan', '/horario', '/eventos', '/examenes', '/cuatrimestre', '/roadmap',
+  '/login', '/onboarding', '/plan', '/horario', '/eventos', '/examenes', '/cuatrimestre',
   '/perfil', '/materia/:path*', '/auth/:path*',
 ];
 
@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     // Exámenes pasó a llamarse Eventos: los links viejos siguen andando.
     { source: '/examenes', destination: '/eventos', permanent: true },
+    { source: '/roadmap', destination: '/cuatrimestre', permanent: true },
     ...DOMINIOS.flatMap(({ landing, app }) =>
       RUTAS_APP.map((ruta) => ({
         source: ruta,

@@ -67,19 +67,17 @@ export default function Presentacion() {
 
           <article className="lp-funcion">
             <div className="lp-funcion-texto">
-              <h3>El camino más corto al título</h3>
+              <h3>Qué podés cursar ahora</h3>
               <p>
-                El Roadmap prueba combinaciones y te muestra en qué orden cursar para terminar antes,
-                qué materia no podés postergar y cuántas electivas te faltan. En Sistemas de la UTN
-                también aprovecha el plan de 30 horas.
+                Marcás lo que aprobaste y lo que tenés cursado. La app revisa las correlativas y te
+                muestra qué materias ya podés cursar y cuáles te faltan para destrabar las que siguen.
               </p>
             </div>
             <ol className="lp-hoja lp-camino" aria-hidden="true">
-              <li><b>1C 2027</b><span>Simulación</span><em className="p1">Crítica</em></li>
-              <li><b>1C 2027</b><span>Investigación Operativa</span><em className="p2">Importante</em></li>
-              <li><b>2C 2027</b><span>Tecnologías de Automatización</span><em className="p3">Flexible</em></li>
-              <li><b>1C 2028</b><span>Proyecto Final</span><em className="p1">Crítica</em></li>
-              <li className="lp-camino-fin">Terminás de cursar en el 2º cuatrimestre de 2028</li>
+              <li><b>Podés cursar</b><span>Simulación</span></li>
+              <li><b>Podés cursar</b><span>Investigación Operativa</span></li>
+              <li><b>Te falta</b><span>Proyecto Final</span><em className="p1">Simulación</em></li>
+              <li className="lp-camino-fin">Aprobando Simulación destrabás 2 materias</li>
             </ol>
           </article>
 
