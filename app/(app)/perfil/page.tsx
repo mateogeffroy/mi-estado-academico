@@ -277,7 +277,10 @@ export default function PerfilPage() {
                 </div>
                 <div className="md-acciones">
                   <button type="button" className="boton secundario" onClick={() => setIsAddingMode(false)}>Cancelar</button>
-                  <button type="button" className="boton" onClick={handleInscribirse} disabled={!nuevaCarreraId || todasLasCarreras.includes(nuevaCarreraId)}>Confirmar inscripción</button>
+                  {/* Recién aparece al elegir una carrera: antes no hay nada que confirmar. */}
+                  {nuevaCarreraId && !todasLasCarreras.includes(nuevaCarreraId) && (
+                    <button type="button" className="boton" onClick={handleInscribirse}>Confirmar inscripción</button>
+                  )}
                 </div>
               </div>
             </PanelLateral>
@@ -293,7 +296,7 @@ export default function PerfilPage() {
                   Mis Carreras
                 </h3>
                 
-                <button type="button" onClick={() => setIsAddingMode(true)} className="boton secundario">
+                <button type="button" onClick={() => { setNuevaCarreraId(''); setIsAddingMode(true); }} className="boton secundario">
                   <IconoMas /> Agregar carrera
                 </button>
               </div>
