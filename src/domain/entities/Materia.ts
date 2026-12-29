@@ -47,6 +47,9 @@ export interface CareerInfo {
   // Regla de la facultad (UTN-FRLP, "plan de 30 horas"): si lo que falta
   // cursar suma menos horas que el último nivel, no rigen correlativas. Ver planHoras.ts.
   sinCorrelativasPorHoras?: boolean;
+  // Prefijo exclusivo de los códigos de materia del plan ('SIS-'): permite
+  // borrar por prefijo al desanotarse. Sin prefijo exclusivo, no se borra.
+  prefijoMaterias?: string;
 }
 
 export interface CareerData {
