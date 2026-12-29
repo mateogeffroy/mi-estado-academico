@@ -1,6 +1,4 @@
-import Link from 'next/link';
-import Sistemas from '../../../supabase/catalogo/planes/utn-sistemas-2023.json';
-import LogoIcono from '../../../src/components/shell/LogoIcono';
+import Barra from './Barra';
 import Garabatos from './Garabatos';
 import Modulos from './Modulos';
 import PlanesCargados from './PlanesCargados';
@@ -10,26 +8,15 @@ import Tablero from './Tablero';
 // (ver next.config.ts). En localhost es la ruta de la app directamente.
 const ENTRAR = '/login';
 
-const materias = Sistemas.SUBJECTS.map((m) => ({ id: m.id, nombre: m.name, nivel: m.level }));
-
 export default function Presentacion() {
   return (
     <>
       <Garabatos />
-      <header className="lp-sec lp-barra">
-        <Link href="/" className="shell-logo" aria-label="Mi Estado Académico, inicio">
-          <LogoIcono size={42} />
-          <span className="logo shell-logo-texto">
-            <span>Mi Estado</span>
-            <span className="shell-logo-acento">Académico</span>
-          </span>
-        </Link>
-        <a href={ENTRAR} className="lp-entrar-chico">Entrar</a>
-      </header>
+      <Barra entrar={ENTRAR} />
 
       <main>
         <section className="lp-sec lp-hero">
-          <h1 className="lp-titular">Tu carrera,<br /> materia por<br /> materia.</h1>
+          <h1 className="lp-titular">La gestión de tu<br /> carrera universitaria,<br /> en un solo lugar.</h1>
           <div className="lp-hero-pie">
             <p className="lp-bajada">
               Marcás lo que aprobaste y lo que estás cursando. La app te dice qué podés cursar,
@@ -42,7 +29,7 @@ export default function Presentacion() {
           </div>
         </section>
 
-        <Tablero materias={materias} titulo={Sistemas.careerInfo.tituloFinal} />
+        <Tablero />
 
         <section className="lp-sec lp-funciones" aria-labelledby="lp-funciones-titulo">
           <h2 id="lp-funciones-titulo" className="lp-h2">Qué tiene la app</h2>

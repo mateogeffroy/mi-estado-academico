@@ -6,7 +6,7 @@ import { useState, useSyncExternalStore } from 'react';
 // cada visita cambian cuántos hay, dónde, cuánto giran y cómo tiembla el trazo
 // (un filtro de ruido con semilla al azar), así nunca quedan iguales.
 // Para sumar dibujos, agregalos a public/garabatos/ y a esta lista.
-const DIBUJOS = ['/garabatos/logo.svg'];
+const DIBUJOS = ['/garabatos/logo.svg', '/garabatos/bola8.svg', '/garabatos/manzana.svg', '/garabatos/cafe.svg'];
 
 type Garabato = { src: string; lado: 'left' | 'right'; x: number; y: number; giro: number; tam: number; semilla: number };
 
