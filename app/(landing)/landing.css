@@ -20,6 +20,9 @@
 }
 .dark { --lp-linea: rgba(255, 255, 255, 0.045); }
 
+/* Escala de computadora (ver layout.tsx); pisa la escala por escalones de la app. */
+html.lp-html { zoom: var(--lp-zoom, 1); }
+
 .lp-body {
   position: relative;
   display: block;
@@ -48,7 +51,7 @@ main > .lp-sec:nth-child(even) {
 /* Garabatos en los márgenes */
 .lp-garabatos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
 .lp-garabatos img { position: absolute; opacity: 0.6; }
-@media (max-width: 1360px) { .lp-garabatos { display: none; } }
+@media (max-width: 1099px) { .lp-garabatos { display: none; } }
 main, footer { position: relative; z-index: 1; }
 /* El <main> de la app tiene ancho máximo y padding propios: acá no. */
 .lp-body main { max-width: none; margin: 0; padding: 0 !important; }
@@ -147,6 +150,8 @@ main > .lp-sec { position: relative; }
 /* Los componentes de la app van a su tamaño de siempre (13px). */
 .lp-modulo { font-size: 13px; line-height: 1.55; color: var(--text); min-width: 0; }
 .lp-modulo-pila { display: grid; gap: 14px; }
+/* Lo que no entra a lo ancho (horario, barra de la carrera) scrollea dentro del panel. */
+.lp-modulo .panel { overflow-x: auto; }
 /* La lista de lo que destrabás puede ser larga: scrollea dentro del panel. */
 .lp-modulo .sim { max-height: 440px; overflow-y: auto; }
 
@@ -201,12 +206,46 @@ main > .lp-sec { position: relative; }
 }
 .lp-pie nav { display: flex; flex-wrap: wrap; gap: 20px; }
 
-@media (max-width: 860px) {
-  .lp-recorrido { grid-template-columns: 1fr; gap: 18px; }
+@media (max-width: 1099px) {
+  .lp-recorrido { grid-template-columns: 1fr; gap: 24px; }
   .lp-plan { grid-template-columns: 1fr; padding: 12px; border-radius: 14px; }
-  .lp-funcion { grid-template-columns: 1fr; }
-  .lp-funcion { padding: 36px 0; }
+  .lp-funcion { grid-template-columns: 1fr; padding: 36px 0; gap: 20px; }
   .lp-movil { grid-template-columns: 1fr; justify-items: center; }
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .lp-body { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  :root { --lp-margen: 18px; }
+  .lp-barra { padding-top: 10px; padding-bottom: 10px; }
+  .lp-barra .logo-icono { width: 30px; height: 30px; }
+  .lp-barra .shell-logo-texto { font-size: 0.82rem; }
+  .lp-barra-acciones { gap: 6px; }
+  .lp-tema { width: 34px; height: 34px; }
+  .lp-entrar-chico { padding: 6px 14px; font-size: 0.88rem; }
+  .lp-hero { padding-top: 40px; padding-bottom: 48px; }
+  .lp-titular { font-size: clamp(1.9rem, 9vw, 2.6rem); line-height: 1.02; overflow-wrap: anywhere; }
+  .lp-titular br { display: none; }
+  .lp-hero-pie { margin-top: 24px; gap: 24px; }
+  .lp-bajada { font-size: 1.02rem; }
+  .lp-boton { padding: 14px 24px; font-size: 1rem; }
+  .lp-h2 { font-size: clamp(1.7rem, 8vw, 2.2rem); margin-bottom: 20px; }
+  .lp-recorrido { padding-top: 48px; padding-bottom: 48px; }
+  .lp-plan { padding: 10px; }
+  .lp-plan .subject-card { min-height: 58px; padding: 8px 10px; }
+  .lp-funcion-texto h3 { font-size: 1.3rem; }
+  .lp-funciones, .lp-planes, .lp-cierre, .lp-movil { padding-top: 56px; }
+  .lp-movil { padding-bottom: 56px; }
+  .lp-celular { width: min(330px, 100%); }
+  .lp-celular-pantalla { height: 600px; }
+  .lp-planes-grilla { gap: 28px; }
+  .lp-cierre .lp-titular { font-size: clamp(2rem, 10vw, 2.8rem); }
+  /* Las líneas del margen del cuaderno van más pegadas al borde. */
+  main > .lp-sec:nth-child(even) {
+    background-image:
+      linear-gradient(90deg, transparent 10px, var(--lp-margen-rojo) 10px, var(--lp-margen-rojo) 11.5px, transparent 11.5px),
+      repeating-linear-gradient(transparent 0 31px, var(--lp-linea) 31px 32px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
