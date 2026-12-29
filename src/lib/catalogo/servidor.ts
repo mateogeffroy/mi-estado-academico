@@ -28,14 +28,15 @@ export async function obtenerPlan(id: string): Promise<PlanDatos | null> {
 }
 
 // Respuesta cacheada en el borde con la Cache API del Worker (clave: la URL
-// completa). En next dev no existe caches.default y se responde directo.
+// completa, como texto: workerd rechaza el Request que arma Next con "Invalid
+// URL: [object Request]"). En next dev no existe caches.default y se responde directo.
 export async function conCache(request: Request, armar: () => Promise<Response>): Promise<Response> {
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
   if (cache) {
-    const guardada = await cache.match(request);
+    const guardada = await cache.match(request.url);
     if (guardada) return guardada;
   }
   const respuesta = await armar();
-  if (cache && respuesta.ok) await cache.put(request, respuesta.clone());
+  if (cache && respuesta.ok) await cache.put(request.url, respuesta.clone());
   return respuesta;
 }
