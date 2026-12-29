@@ -64,22 +64,22 @@ export default function Tablero() {
       const id = window.setTimeout(() => setEstados(pasos[pasos.length - 1]), 0);
       return () => window.clearTimeout(id);
     }
+    // Un solo ciclo a la vez: al arrancar uno o al salir de pantalla se cortan
+    // los pasos pendientes (si no, al volver a la sección corrían dos recorridos
+    // intercalados).
     const timers: number[] = [];
-    let visible = false;
+    const cortar = () => { timers.forEach(window.clearTimeout); timers.length = 0; };
     const ciclo = () => {
-      timers.length = 0;
+      cortar();
       const pasos = armarRecorrido(ejemplo.career);
       pasos.forEach((p, i) => timers.push(window.setTimeout(() => setEstados(p), i === 0 ? 0 : INICIO + (i - 1) * PASO)));
-      timers.push(window.setTimeout(() => { if (visible) ciclo(); }, INICIO + pasos.length * PASO + FINAL));
+      timers.push(window.setTimeout(ciclo, INICIO + pasos.length * PASO + FINAL));
     };
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !visible) { visible = true; ciclo(); }
-      visible = e.isIntersecting;
-    });
+    const obs = new IntersectionObserver(([e]) => (e.isIntersecting ? ciclo() : cortar()));
     if (ref.current) obs.observe(ref.current);
     return () => {
       obs.disconnect();
-      timers.forEach(window.clearTimeout);
+      cortar();
     };
   }, [ejemplo]);
 
