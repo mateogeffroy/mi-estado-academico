@@ -191,14 +191,17 @@ planes son unos 2 MB.
 | Visitantes únicos del mes | 2.500 | — | — |
 | Pedidos servidos desde caché | 26 % | — | — |
 | Egreso de Supabase por día (pico) | ~3 MB (26/12) | 5 GB por mes | menos del 2 % del mes |
+| Usuarios activos (MAU, período que arrancó el 21/12) | 93 al 28/12 | 50.000 | 0,2 % |
 
 - El conteo de Cloudflare es del dominio entero, así que incluye archivos
   estáticos, que no cuentan para el límite del Worker: los pedidos reales del
   Worker son menos todavía.
 - El egreso de Supabase es mitad login y mitad consultas de datos.
-- Falta: usuarios activos del mes (Supabase → Usage → Monthly Active Users).
+- Los usuarios activos saltaron de ~10 a 93 entre el 25 y el 28/12, cuando
+  arrancaron los reels: es el número a mirar si la difusión crece.
 - Margen: el pico diario tendría que multiplicarse por ~6 para llegar al umbral
-  de Workers Paid, y el egreso por más de 50 para acercarse al de Supabase.
+  de Workers Paid, el egreso por más de 50 y los usuarios activos por más de 400
+para acercarse a los de Supabase.
 
 ### Cuándo pasar a pago
 
