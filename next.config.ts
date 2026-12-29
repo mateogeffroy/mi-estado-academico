@@ -11,7 +11,7 @@ const DOMINIOS = [
   { landing: 'develop\\.miestadoacademico\\.com\\.ar', app: 'app-develop.miestadoacademico.com.ar' },
 ];
 const RUTAS_APP = [
-  '/login', '/onboarding', '/plan', '/horario', '/eventos', '/examenes', '/cuatrimestre',
+  '/login', '/onboarding', '/plan', '/horario', '/eventos', '/examenes', '/cuatrimestre', '/admin', '/admin/:path*',
   '/perfil', '/materia/:path*', '/auth/:path*',
 ];
 

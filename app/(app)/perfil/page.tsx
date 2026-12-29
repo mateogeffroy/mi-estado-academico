@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { supabase } from '../../../src/lib/supabase';
 import { useRouter } from 'next/navigation';
 import { usePlan } from '../../../src/context/PlanContext';
 import { authPort } from '../../../src/infrastructure/repositorios';
@@ -20,7 +21,12 @@ import BuscadorCarrera from '../../../src/components/BuscadorCarrera';
 export default function PerfilPage() {
   const router = useRouter();
   // Traemos las nuevas funciones del Contexto Multi-Carrera
-  const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera } = usePlan();
+  const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera, user } = usePlan();
+  // Enlace al panel solo para quien figura en administradores (RLS: cada uno ve su fila).
+  const [esAdmin, setEsAdmin] = useState(false);
+  useEffect(() => {
+    if (user) supabase.from('administradores').select('user_id').eq('user_id', user.id).maybeSingle().then(({ data }) => setEsAdmin(!!data));
+  }, [user]);
   const { ALL } = careerData;
   const restantes = Math.max(stats.totalMaterias - stats.aprobadas, 0);
   // Ritmo real: promedio de aprobadas por año en toda la carrera (por cuatrimestre, la mitad);
@@ -222,6 +228,7 @@ export default function PerfilPage() {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
               </button>
             </p>
+            {esAdmin && <Link href="/admin" className="ui-link">Administración</Link>}
           </header>
 
           {isEditingName && (

@@ -513,8 +513,6 @@ insert into planes (id, facultad_id, nombre, nombre_corto, anio_plan, datos, pub
    "correlAprobada": []
   }
  ],
- "ELECTIVAS": {
-  "5": []
- }
+ "ELECTIVAS": {}
 }$plan$::jsonb, true)
   on conflict (id) do update set facultad_id = excluded.facultad_id, nombre = excluded.nombre, nombre_corto = excluded.nombre_corto, anio_plan = excluded.anio_plan, datos = excluded.datos;
