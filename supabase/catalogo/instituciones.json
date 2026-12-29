@@ -1,0 +1,30 @@
+{
+  "universidades": [
+    { "id": "utn", "nombre": "Universidad Tecnológica Nacional", "sigla": "UTN" },
+    { "id": "unlp", "nombre": "Universidad Nacional de La Plata", "sigla": "UNLP" }
+  ],
+  "facultades": [
+    { "id": "utn-frlp", "universidad_id": "utn", "nombre": "Facultad Regional La Plata", "ciudad": "La Plata", "apodos": ["UTN La Plata", "FRLP", "Facultad Regional La Plata", "Regional La Plata"] },
+    { "id": "unlp-informatica", "universidad_id": "unlp", "nombre": "Facultad de Informática", "ciudad": "La Plata", "apodos": ["Facultad de Informática", "Info UNLP"] },
+    { "id": "unlp-psicologia", "universidad_id": "unlp", "nombre": "Facultad de Psicología", "ciudad": "La Plata", "apodos": ["Facultad de Psicología", "Psico UNLP"] },
+    { "id": "unlp-ingenieria", "universidad_id": "unlp", "nombre": "Facultad de Ingeniería", "ciudad": "La Plata", "apodos": ["Facultad de Ingeniería", "Ingeniería UNLP"] },
+    { "id": "unlp-artes", "universidad_id": "unlp", "nombre": "Facultad de Artes", "ciudad": "La Plata", "apodos": ["Facultad de Artes", "Bellas Artes", "FBA"] }
+  ],
+  "planes": [
+    { "id": "utn-sistemas-2023", "facultad_id": "utn-frlp", "nombre": "Ingeniería en Sistemas de Información", "nombre_corto": "Ingeniería en Sistemas", "anio_plan": 2023 },
+    { "id": "utn-civil-2023", "facultad_id": "utn-frlp", "nombre": "Ingeniería Civil", "nombre_corto": "Ingeniería Civil", "anio_plan": 2023 },
+    { "id": "utn-industrial-2008", "facultad_id": "utn-frlp", "nombre": "Ingeniería Industrial", "nombre_corto": "Ingeniería Industrial", "anio_plan": 2008 },
+    { "id": "utn-mecanica-2023", "facultad_id": "utn-frlp", "nombre": "Ingeniería Mecánica", "nombre_corto": "Ingeniería Mecánica", "anio_plan": 2023 },
+    { "id": "utn-quimica-2008", "facultad_id": "utn-frlp", "nombre": "Ingeniería Química", "nombre_corto": "Ingeniería Química", "anio_plan": 2008 },
+    { "id": "utn-electrica-2023", "facultad_id": "utn-frlp", "nombre": "Ingeniería Eléctrica", "nombre_corto": "Ingeniería Eléctrica", "anio_plan": 2023 },
+    { "id": "utn-ia-2026", "facultad_id": "utn-frlp", "nombre": "Licenciatura en Inteligencia Artificial", "nombre_corto": "Lic. en Inteligencia Artificial", "anio_plan": 2026 },
+    { "id": "utn-seginf-2026", "facultad_id": "utn-frlp", "nombre": "Licenciatura en Seguridad Informática", "nombre_corto": "Lic. en Seguridad Informática", "anio_plan": 2026 },
+    { "id": "utn-cienciadatos-2026", "facultad_id": "utn-frlp", "nombre": "Licenciatura en Ciencia de Datos", "nombre_corto": "Lic. en Ciencia de Datos", "anio_plan": 2026 },
+    { "id": "unlp-apu-2021", "facultad_id": "unlp-informatica", "nombre": "Analista Programador Universitario", "nombre_corto": "APU (UNLP)", "anio_plan": 2021 },
+    { "id": "unlp-sistemas-2021", "facultad_id": "unlp-informatica", "nombre": "Licenciatura en Sistemas", "nombre_corto": "Lic. en Sistemas (UNLP)", "anio_plan": 2021 },
+    { "id": "unlp-informatica-2021", "facultad_id": "unlp-informatica", "nombre": "Licenciatura en Informática", "nombre_corto": "Lic. en Informática (UNLP)", "anio_plan": 2021 },
+    { "id": "unlp-psicologia-2012", "facultad_id": "unlp-psicologia", "nombre": "Licenciatura y Profesorado en Psicología", "nombre_corto": "Psicología (UNLP)", "anio_plan": 2012 },
+    { "id": "unlp-computacion-2024", "facultad_id": "unlp-ingenieria", "nombre": "Ingeniería en Computación", "nombre_corto": "Ing. en Computación (UNLP)", "anio_plan": 2024 },
+    { "id": "unlp-sonido-2023", "facultad_id": "unlp-artes", "nombre": "Tecnicatura Universitaria en Sonido y Grabación", "nombre_corto": "Tec. en Sonido (UNLP)", "anio_plan": 2019 }
+  ]
+}

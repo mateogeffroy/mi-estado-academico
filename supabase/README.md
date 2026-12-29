@@ -10,12 +10,12 @@ Requiere [Docker](https://docs.docker.com/get-docker/) corriendo.
 
 ```bash
 npx supabase start   # levanta Postgres + Auth + API local, la primera vez baja las imágenes
-npx supabase db reset # aplica todas las migraciones + supabase/seed.sql desde cero
+npx supabase db reset # aplica todas las migraciones + supabase/catalogo/sql/*.sql desde cero
 npx supabase stop     # apaga el stack local
 ```
 
 `supabase db reset` corre después de cada migración nueva y cada vez que se
-regenera `supabase/seed.sql`. La URL/keys del stack local las imprime
+regenera el SQL del catálogo. La URL/keys del stack local las imprime
 `supabase start` (no son las de producción).
 
 ### Correr la app contra la base local
@@ -46,16 +46,21 @@ crearon a mano en producción antes de versionar el esquema;
 `20260801000000_tablas_de_progreso_existentes.sql` las reconstruye desde el
 código para la base local (ver el comentario de esa migración).
 
-## Regenerar el seed del catálogo
+## Catálogo de planes
 
-Mientras el catálogo de carreras/materias siga existiendo también como
-archivos TypeScript en `src/lib/data/`, `supabase/seed.sql` se genera desde
-ahí, no se edita a mano:
+Desde diciembre de 2026 los planes viven en la base (tabla `planes`, un
+documento JSON por plan) y se editan desde `/admin`. `supabase/catalogo/`
+guarda la carga inicial: `instituciones.json` (universidades, facultades con
+apodos y a qué facultad va cada plan) y `planes/<id>.json`. Para regenerar el
+SQL de carga, que también es el seed local:
 
 ```bash
-npx tsx scripts/generar-seed-catalogo.ts > supabase/seed.sql
-npx supabase db reset
+npx tsx scripts/sql-catalogo.ts
 ```
+
+En producción, cada archivo de `supabase/catalogo/sql/` se pega en el SQL
+Editor (primero `00-instituciones.sql`), una sola vez: hacen upsert, así que
+volver a correrlos pisa lo editado desde `/admin`.
 
 ## Estado de esta migración (Fase 1 de la auditoría)
 

@@ -15,7 +15,7 @@ import ConfirmModal from '../../../src/components/ConfirmModal';
 import { carreraDeComision, carreraPropia } from '../../../src/domain/services/comisiones';
 import { HorasNivel, horasElectivas } from '../../../src/domain/services/electivas';
 import { simularDestrabe } from '../../../src/domain/services/simularDestrabe';
-import { simularCarrera, titulos } from '../../../src/domain/services/simularCarrera';
+import { titulos } from '../../../src/domain/services/titulos';
 import PanelLateral from '../../../src/components/materia/PanelLateral';
 import MateriaDetailModal from '../../../src/components/MateriaDetailModal';
 import ComisionesMateria, { diasDe } from '../../../src/components/materia/ComisionesMateria';
@@ -129,19 +129,8 @@ export default function Cuatrimestre() {
   ];
   const materiaAbierta = abierta ? careerData.ALL.find(m => m.id === abierta) : undefined;
 
-  // Resumen: cuándo terminás cada título, qué destraba y electivas. Se simula
-  // desde el cuatrimestre que se arma (en el receso, el del año que viene),
-  // cursando por cuatrimestre la misma cantidad de materias que el borrador.
-  const inicio = { anio: anioDelCuatri(borrador.cuatri, ahora), cuatri: Number(borrador.cuatri) as 1 | 2 };
-  const sim = useMemo(
-    () => simularCarrera(careerData, materias, Object.keys(borrador.elecciones), inicio, Math.max(Object.keys(borrador.elecciones).length, 1), {
-      comisiones: Object.fromEntries(Object.entries(borrador.elecciones).filter((e): e is [string, string] => !!e[1])),
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [careerData, materias, borrador.elecciones, inicio.anio, inicio.cuatri]
-  );
-  const porTitulo = titulos(careerData, materias, sim);
-  const tituloFinal = porTitulo[porTitulo.length - 1];
+  // Resumen: qué falta para cada título, qué destraba y electivas.
+  const porTitulo = titulos(careerData, materias);
   const destrabadas = simularDestrabe(materias, Object.fromEntries(elegidas.map(m => [m.id, 'aprobada' as const])), careerData);
   const electivas = horasElectivas(careerData, materias, ids);
   // Plan de horas: si hoy no te alcanza pero regularizando lo elegido sí, se avisa.
@@ -168,8 +157,6 @@ export default function Cuatrimestre() {
     setListo(true);
   };
 
-  const fechaCorta = (c: { anio: number; cuatri: 1 | 2 }) => <span className="num">{c.cuatri}C {c.anio}</span>;
-  const fecha = (c: { anio: number; cuatri: 1 | 2 }) => <><span className="num">{c.cuatri}</span>º cuatrimestre de <span className="num">{c.anio}</span></>;
 
   // Horas electivas de un nivel: verde aprobadas, amarillo en curso, celeste en el borrador.
   const barraHoras = (h: HorasNivel) => {
@@ -254,11 +241,6 @@ export default function Cuatrimestre() {
             </>
           ) : (
             <>
-              <p>
-                {t.egreso
-                  ? <>Cursando <span className="num">{elegidas.length}</span> por cuatrimestre, terminás de cursar en el <strong>{fecha(t.egreso)}</strong>.</>
-                  : 'Con las materias cargadas no llegás a completarlo: revisá las electivas disponibles.'}
-              </p>
               <p className="md-tenue">Te falta: {t.faltan.join(', ')}.</p>
             </>
           )}
@@ -312,7 +294,9 @@ export default function Cuatrimestre() {
             <PlanAnios
               storageKey="cuatri_ultima_tab"
               visible={(_, estado) => estado !== 'aprobada' && estado !== 'disabled'}
-              onMateria={m => setAbierta(m.id)}
+              // Tocar una materia la suma al cuatrimestre (con la comisión que no se
+              // pisa) y abre su ficha para elegir otra. Las que no se dictan solo se abren.
+              onMateria={m => { if (!(m.id in borrador.elecciones) && !noSeDicta(m)) alternar(m); setAbierta(m.id); }}
               clase={claseTarjeta}
               extra={extraTarjeta}
             />
@@ -355,7 +339,7 @@ export default function Cuatrimestre() {
           {pares.length > 0 && <span className="cuatri-choques"> · {pares.length} {pares.length === 1 ? 'choque' : 'choques'}</span>}
         </span>
         <button type="button" className="cuatri-termina" onClick={() => setVerResumen(true)} disabled={!elegidas.length}>
-          {tituloFinal?.egreso ? <>Terminás: {fechaCorta(tituloFinal.egreso)}</> : 'Ver cómo te deja'}
+          Ver cómo te deja
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
         </button>
         <span className="cuatri-barra-acciones">
@@ -376,6 +360,7 @@ export default function Cuatrimestre() {
         careerData={careerData}
         onCambiarEstado={accion => materiaAbierta && cambiarEstadoMateria(materiaAbierta.id, accion)}
         segunda={materiaAbierta && segundaColumna(materiaAbierta)}
+        sinMarcar
       />
 
       {verResumen && (
@@ -383,7 +368,7 @@ export default function Cuatrimestre() {
           <div className="md">
             <div className="md-cabecera">
               <h2 className="md-titulo">Cómo te deja en la carrera</h2>
-              <p className="pantalla-sub">Si cursás y aprobás lo elegido, a este ritmo.</p>
+              <p className="pantalla-sub">Lo que te falta hoy y lo que destrabás si aprobás lo elegido.</p>
             </div>
             {resumen}
           </div>

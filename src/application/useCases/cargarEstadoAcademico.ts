@@ -12,6 +12,8 @@ export type ResultadoCargaEstado =
       tieneCarreras: true;
       carreras: string[];
       careerIdActiva: string;
+      // Carreras del usuario cuyo plan no se pudo cargar (se muestran con error).
+      planesConError: string[];
       materias: MateriasEstado;
       detalles: DetallesMaterias;
     };
@@ -21,6 +23,9 @@ interface Dependencias {
   progresoRepository: ProgresoRepository;
   eventosRepository: EventosRepository;
   obtenerCareerData: (careerId: string) => CareerData;
+  // Trae los planes de estas carreras antes de usarlos (catálogo en la base).
+  // Devuelve los ids cuyo plan no cargó.
+  cargarPlanes: (careerIds: string[]) => Promise<string[]>;
 }
 
 // Orquesta la carga inicial del estado académico de un usuario: sus
@@ -42,7 +47,11 @@ export async function cargarEstadoAcademico(
 
   if (carreras.length === 0) return { tieneCarreras: false };
 
-  const careerIdActiva = careerIdPreferido && carreras.includes(careerIdPreferido) ? careerIdPreferido : carreras[0];
+  const planesConError = await deps.cargarPlanes(carreras);
+  const cargadas = carreras.filter((id) => !planesConError.includes(id));
+  if (cargadas.length === 0) throw new Error(`No se pudo cargar ningún plan: ${planesConError.join(', ')}`);
+
+  const careerIdActiva = careerIdPreferido && cargadas.includes(careerIdPreferido) ? careerIdPreferido : cargadas[0];
 
   const detalles: DetallesMaterias = {};
   for (const materiaId of Object.keys(detallesSinEventos)) {
@@ -55,7 +64,7 @@ export async function cargarEstadoAcademico(
   const careerData = deps.obtenerCareerData(careerIdActiva);
   const materias = evaluarCorrelatividades(materiasGuardadas, careerData);
 
-  return { tieneCarreras: true, carreras, careerIdActiva, materias, detalles };
+  return { tieneCarreras: true, carreras, careerIdActiva, materias, detalles, planesConError };
 }
 
 // Recalcula correlatividades + estadísticas al cambiar de carrera activa,

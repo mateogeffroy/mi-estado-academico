@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../src/lib/supabase';
-import Select from '../../../src/components/ui/Select';
 import LogoIcono from '../../../src/components/shell/LogoIcono';
-import { CARRERAS_POR_UNI, UNIVERSIDADES } from '../../../src/lib/data/carreras';
+import BuscadorCarrera from '../../../src/components/BuscadorCarrera';
 
 export default function OnboardingPage() {
   const [nombre, setNombre] = useState('');
-  const [universidad, setUniversidad] = useState('utn');
-  const [carreraId, setCarreraId] = useState(CARRERAS_POR_UNI.utn[0].id);
+  const [carreraId, setCarreraId] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,15 +18,14 @@ export default function OnboardingPage() {
     });
   }, []);
 
-  const elegirUniversidad = (id: string) => {
-    setUniversidad(id);
-    setCarreraId(CARRERAS_POR_UNI[id][0].id);
-  };
-
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nombre.trim()) {
       setError('Ingresá tu nombre o apodo.');
+      return;
+    }
+    if (!carreraId) {
+      setError('Elegí tu facultad y tu carrera.');
       return;
     }
     setGuardando(true);
@@ -62,15 +59,11 @@ export default function OnboardingPage() {
             <input className="ui-field" placeholder="Tu nombre o apodo" value={nombre} onChange={e => setNombre(e.target.value)} autoComplete="given-name" />
           </label>
           <div className="campo">
-            <span className="etiqueta">Universidad</span>
-            <Select ariaLabel="Universidad" value={universidad} onChange={elegirUniversidad} options={UNIVERSIDADES.map(u => ({ value: u.id, label: u.name }))} />
-          </div>
-          <div className="campo">
-            <span className="etiqueta">Carrera</span>
-            <Select ariaLabel="Carrera" value={carreraId} onChange={setCarreraId} options={CARRERAS_POR_UNI[universidad].map(c => ({ value: c.id, label: c.name }))} />
+            <span className="etiqueta">¿Dónde estudiás?</span>
+            <BuscadorCarrera valor={carreraId} onElegir={setCarreraId} />
           </div>
           {error && <p role="alert" className="ui-error">{error}</p>}
-          <button type="submit" className="boton login-enviar" disabled={guardando}>{guardando ? 'Guardando…' : 'Empezar'}</button>
+          <button type="submit" className="boton login-enviar" disabled={guardando || !carreraId}>{guardando ? 'Guardando…' : 'Empezar'}</button>
         </form>
         <p className="login-sub">Podés sumar otras carreras después, desde tu perfil.</p>
       </div>

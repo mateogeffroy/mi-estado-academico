@@ -1,17 +1,11 @@
 import Link from 'next/link';
-import { careersRegistry } from '../../../src/lib/data/registry';
-import * as Sistemas from '../../../src/lib/data/utn/sistemas-2023';
+import Sistemas from '../../../supabase/catalogo/planes/utn-sistemas-2023.json';
+import PlanesCargados from './PlanesCargados';
 import Tablero from './Tablero';
 
 // En el dominio principal "Entrar" lleva a /login, que se redirige a la app
 // (ver next.config.ts). En localhost es la ruta de la app directamente.
 const ENTRAR = '/login';
-
-const universidades = Object.values(careersRegistry).reduce<Record<string, { nombre: string; plan: string }[]>>((acc, c) => {
-  const { universidad, nombre, plan } = c.careerInfo;
-  (acc[universidad] ??= []).push({ nombre, plan });
-  return acc;
-}, {});
 
 const materias = Sistemas.SUBJECTS.map((m) => ({ id: m.id, nombre: m.name, nivel: m.level }));
 
@@ -67,19 +61,17 @@ export default function Presentacion() {
 
           <article className="lp-funcion">
             <div className="lp-funcion-texto">
-              <h3>El camino más corto al título</h3>
+              <h3>Qué podés cursar ahora</h3>
               <p>
-                El Roadmap prueba combinaciones y te muestra en qué orden cursar para terminar antes,
-                qué materia no podés postergar y cuántas electivas te faltan. En Sistemas de la UTN
-                también aprovecha el plan de 30 horas.
+                Marcás lo que aprobaste y lo que tenés cursado. La app revisa las correlativas y te
+                muestra qué materias ya podés cursar y cuáles te faltan para destrabar las que siguen.
               </p>
             </div>
             <ol className="lp-hoja lp-camino" aria-hidden="true">
-              <li><b>1C 2027</b><span>Simulación</span><em className="p1">Crítica</em></li>
-              <li><b>1C 2027</b><span>Investigación Operativa</span><em className="p2">Importante</em></li>
-              <li><b>2C 2027</b><span>Tecnologías de Automatización</span><em className="p3">Flexible</em></li>
-              <li><b>1C 2028</b><span>Proyecto Final</span><em className="p1">Crítica</em></li>
-              <li className="lp-camino-fin">Terminás de cursar en el 2º cuatrimestre de 2028</li>
+              <li><b>Podés cursar</b><span>Simulación</span></li>
+              <li><b>Podés cursar</b><span>Investigación Operativa</span></li>
+              <li><b>Te falta</b><span>Proyecto Final</span><em className="p1">Simulación</em></li>
+              <li className="lp-camino-fin">Aprobando Simulación destrabás 2 materias</li>
             </ol>
           </article>
 
@@ -101,15 +93,8 @@ export default function Presentacion() {
 
         <section className="lp-planes" aria-labelledby="lp-planes-titulo">
           <h2 id="lp-planes-titulo" className="lp-h2">Planes que ya están cargados</h2>
-          <div className="lp-planes-grilla">
-            {Object.entries(universidades).map(([u, carreras]) => (
-              <div key={u}>
-                <h3>{u}</h3>
-                <ul>{carreras.map((c) => <li key={c.nombre + c.plan}>{c.nombre} <span>{c.plan}</span></li>)}</ul>
-              </div>
-            ))}
-          </div>
-          <p className="lp-planes-nota">¿No está tu carrera? Escribinos desde la app y la sumamos.</p>
+          <PlanesCargados />
+          <p className="lp-planes-nota">¿No está tu facultad o tu carrera? Pedila en Instagram, en <a href="https://www.instagram.com/miestadoacademico.com.ar/" target="_blank" rel="noopener noreferrer">@miestadoacademico.com.ar</a>.</p>
         </section>
 
         <section className="lp-cierre">

@@ -1,4 +1,4 @@
-import { algunaCarreraUsaPrefijo, getCareerPrefix } from '../../lib/data/registry';
+import { algunaCarreraUsaPrefijo, prefijoDe } from '../../lib/catalogo/cliente';
 import { CarrerasRepository } from '../ports/CarrerasRepository';
 import { ProgresoRepository } from '../ports/ProgresoRepository';
 import { EventosRepository } from '../ports/EventosRepository';
@@ -21,7 +21,7 @@ interface DependenciasBorrado {
 }
 
 // Borrado en cascada de una carrera: materias/eventos exclusivos (por
-// prefijo, ver registry.ts sobre por qué algunas carreras no tienen uno
+// prefijo del plan, careerInfo.prefijoMaterias; ver por qué algunas carreras no tienen uno
 // seguro), materias/eventos básicos compartidos de UTN si no queda otra
 // carrera de UTN activa, y por último la relación usuario_carreras. Tira una
 // excepción si algo falla, en vez de tragarse el error como antes de la
@@ -32,7 +32,7 @@ export async function borrarCarrera(
   todasLasCarreras: string[],
   deps: DependenciasBorrado
 ): Promise<string[]> {
-  const prefijo = getCareerPrefix(carreraAEliminar);
+  const prefijo = prefijoDe(carreraAEliminar);
   const carrerasRestantes = todasLasCarreras.filter((id) => id !== carreraAEliminar);
   const errores: string[] = [];
 

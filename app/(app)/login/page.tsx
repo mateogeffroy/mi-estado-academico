@@ -8,7 +8,7 @@ import { supabase } from '../../../src/lib/supabase';
 import LogoIcono from '../../../src/components/shell/LogoIcono';
 import { ICONOS } from '../../../src/components/shell/navegacion';
 import { IconoCheck } from '../../../src/components/ui/IconoCerrar';
-import { CARRERAS_POR_UNI, UNIVERSIDADES } from '../../../src/lib/data/carreras';
+import { usePlanesPorFacultad } from '../../../src/lib/catalogo/usePlanesPorFacultad';
 
 const FUNCIONES = [
   { icono: ICONOS.plan, titulo: 'Tu plan de estudios', texto: 'Marcá lo que aprobaste y cursás, y mirá qué materias destrabás.' },
@@ -58,6 +58,7 @@ function CampoClave({ label, value, onChange, autoComplete }: { label: string; v
 }
 
 export default function LoginPage() {
+  const planesPorFacultad = usePlanesPorFacultad();
   const router = useRouter();
   const [registro, setRegistro] = useState(false);
   const [email, setEmail] = useState('');
@@ -141,13 +142,13 @@ export default function LoginPage() {
         </ul>
 
         <div className="login-carreras">
-          {UNIVERSIDADES.map(u => (
-            <div key={u.id}>
-              <span className="etiqueta">{u.name}</span>
-              <p>{CARRERAS_POR_UNI[u.id].map(c => c.name.replace(/ \(Plan \d+\)$/, '')).join(' · ')}</p>
+          {planesPorFacultad?.map(g => (
+            <div key={g.id}>
+              <span className="etiqueta">{g.titulo}</span>
+              <p>{g.planes.map(p => p.nombre).join(' · ')}</p>
             </div>
           ))}
-          <p className="login-sub">¿No está tu carrera? Escribinos a <a className="ui-link" href="mailto:mateogeffroy.dev@gmail.com">mateogeffroy.dev@gmail.com</a></p>
+          <p className="login-sub">¿No está tu facultad o tu carrera? Pedila en Instagram, en <a className="ui-link" href="https://www.instagram.com/miestadoacademico.com.ar/" target="_blank" rel="noopener noreferrer">@miestadoacademico.com.ar</a>.</p>
         </div>
       </section>
 

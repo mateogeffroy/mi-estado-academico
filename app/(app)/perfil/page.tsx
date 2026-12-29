@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { supabase } from '../../../src/lib/supabase';
 import { useRouter } from 'next/navigation';
 import { usePlan } from '../../../src/context/PlanContext';
 import { authPort } from '../../../src/infrastructure/repositorios';
@@ -14,12 +15,18 @@ import Select from '../../../src/components/ui/Select';
 import PanelLateral from '../../../src/components/materia/PanelLateral';
 import { IconoMas } from '../../../src/components/ui/IconoCerrar';
 import { aprobadasPorAnio, proyectarEgreso, ritmoAnual } from '../../../src/domain/services/proyeccion';
-import { CARRERAS_POR_UNI, UNIVERSIDADES, nombreCarrera } from '../../../src/lib/data/carreras';
+import { nombreLargo as nombreCarrera } from '../../../src/lib/catalogo/cliente';
+import BuscadorCarrera from '../../../src/components/BuscadorCarrera';
 
 export default function PerfilPage() {
   const router = useRouter();
   // Traemos las nuevas funciones del Contexto Multi-Carrera
-  const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera } = usePlan();
+  const { materias, stats, detalles, actualizarDetalleMateria, careerData, careerId, todasLasCarreras, agregarCarrera, setCarreraActiva, borrarCarrera, user } = usePlan();
+  // Enlace al panel solo para quien figura en administradores (RLS: cada uno ve su fila).
+  const [esAdmin, setEsAdmin] = useState(false);
+  useEffect(() => {
+    if (user) supabase.from('administradores').select('user_id').eq('user_id', user.id).maybeSingle().then(({ data }) => setEsAdmin(!!data));
+  }, [user]);
   const { ALL } = careerData;
   const restantes = Math.max(stats.totalMaterias - stats.aprobadas, 0);
   // Ritmo real: promedio de aprobadas por año en toda la carrera (por cuatrimestre, la mitad);
@@ -38,7 +45,6 @@ export default function PerfilPage() {
   const [tempNombre, setTempNombre] = useState('');
   
   // Estados para el selector de nueva carrera
-  const [universidad, setUniversidad] = useState('utn');
   const [nuevaCarreraId, setNuevaCarreraId] = useState('');
   const [isAddingMode, setIsAddingMode] = useState(false);
   
@@ -70,16 +76,7 @@ export default function PerfilPage() {
       }
     };
     fetchUserData();
-
-    // Inicializar el selector con la primera carrera disponible
-    setNuevaCarreraId(CARRERAS_POR_UNI['utn'][0].id);
   }, []);
-
-  useEffect(() => {
-    if (CARRERAS_POR_UNI[universidad]) {
-      setNuevaCarreraId(CARRERAS_POR_UNI[universidad][0].id);
-    }
-  }, [universidad]);
 
   // #chart-container solo existe en el DOM cuando la tab "Evolución" está
   // abierta (antes la sección siempre estaba montada). Sin historialTab en
@@ -112,8 +109,13 @@ export default function PerfilPage() {
       return;
     }
     setErrorPerfil(null);
-    await agregarCarrera(nuevaCarreraId);
-    setIsAddingMode(false);
+    try {
+      await agregarCarrera(nuevaCarreraId);
+      setIsAddingMode(false);
+    } catch (e) {
+      setErrorPerfil(e instanceof Error ? e.message : 'No se pudo agregar la carrera.');
+      setIsAddingMode(false);
+    }
   };
 
   // El borrado en cascada (materias/eventos exclusivos + materias compartidas
@@ -231,6 +233,7 @@ export default function PerfilPage() {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
               </button>
             </p>
+            {esAdmin && <Link href="/admin" className="ui-link">Administración</Link>}
           </header>
 
           {isEditingName && (
@@ -269,16 +272,12 @@ export default function PerfilPage() {
               <div className="md">
                 <h2 className="md-titulo">Agregar carrera</h2>
                 <div className="campo">
-                  <span className="etiqueta">Universidad</span>
-                  <Select ariaLabel="Universidad" value={universidad} onChange={setUniversidad} options={UNIVERSIDADES.map(uni => ({ value: uni.id, label: uni.name }))} />
-                </div>
-                <div className="campo">
-                  <span className="etiqueta">Carrera</span>
-                  <Select ariaLabel="Carrera" value={nuevaCarreraId || null} onChange={setNuevaCarreraId} placeholder="Elegí una carrera" options={(CARRERAS_POR_UNI[universidad] ?? []).map(c => ({ value: c.id, label: todasLasCarreras.includes(c.id) ? `${c.name} (ya inscripto)` : c.name, disabled: todasLasCarreras.includes(c.id) }))} />
+                  <span className="etiqueta">Facultad y carrera</span>
+                  <BuscadorCarrera valor={nuevaCarreraId} onElegir={setNuevaCarreraId} deshabilitados={todasLasCarreras} />
                 </div>
                 <div className="md-acciones">
                   <button type="button" className="boton secundario" onClick={() => setIsAddingMode(false)}>Cancelar</button>
-                  <button type="button" className="boton" onClick={handleInscribirse} disabled={todasLasCarreras.includes(nuevaCarreraId)}>Confirmar inscripción</button>
+                  <button type="button" className="boton" onClick={handleInscribirse} disabled={!nuevaCarreraId || todasLasCarreras.includes(nuevaCarreraId)}>Confirmar inscripción</button>
                 </div>
               </div>
             </PanelLateral>

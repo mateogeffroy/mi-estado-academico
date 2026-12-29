@@ -22,6 +22,16 @@ function careerDeMuestra(): CareerData {
 }
 
 describe('calcularEstadisticas', () => {
+  it('ignora progreso de materias que ya no están en el plan', () => {
+    const stats = calcularEstadisticas(
+      { A: 'aprobada', BORRADA: 'aprobada' },
+      { BORRADA: { ...detalleVacio(), notaFinal: 2 } },
+      careerDeMuestra()
+    );
+    expect(stats.aprobadas).toBe(1);
+    expect(stats.promedio).toBe(0);
+  });
+
   it('cuenta aprobadas, cursadas y cursando por separado', () => {
     const stats = calcularEstadisticas(
       { A: 'aprobada', B: 'cursada', C: 'cursando' },

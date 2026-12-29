@@ -14,7 +14,7 @@ import ComisionesMateria from '../../../src/components/materia/ComisionesMateria
 import { carreraDeComision, carreraPropia } from '../../../src/domain/services/comisiones';
 import GradeModal from '../../../src/components/GradeModal';
 import Select from '../../../src/components/ui/Select';
-import { NOMBRES_CARRERAS } from '../../../src/lib/data/registry';
+import { nombreCorto } from '../../../src/lib/catalogo/cliente';
 
 const TAB_STORAGE_KEY = 'plan_ultima_tab';
 
@@ -190,7 +190,7 @@ export default function PlanDeEstudios() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 
             {todasLasCarreras?.length > 1 && (
-              <Select ariaLabel="Cambiar carrera actual" className="career-selector" value={careerId} onChange={setCarreraActiva} options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))} />
+              <Select ariaLabel="Cambiar carrera actual" className="career-selector" value={careerId} onChange={setCarreraActiva} options={todasLasCarreras.map(id => ({ value: id, label: nombreCorto(id) }))} />
             )}
               <button type="button" className="boton secundario" onClick={() => setIsSimuladorOpen(true)}>¿Qué destrabo?</button>
             </div>
