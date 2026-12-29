@@ -6,7 +6,9 @@ import Lenis from 'lenis';
 type Materia = { id: string; nombre: string; nivel: number };
 
 const ANIOS = [1, 2, 3, 4, 5];
-const PASOS = 240;
+// Un ciclo: el plan se llena en LLENADO ms, queda completo QUIETO ms y vuelve a empezar.
+const LLENADO = 6000;
+const QUIETO = 1800;
 // Cada materia pasa por cursando y cursada antes de quedar aprobada.
 const TRAMO = 0.05;
 
@@ -15,73 +17,60 @@ const estadoDe = (p: number, t: number) =>
 
 const LEYENDA = ['aprobada', 'cursada', 'cursando', 'pendiente'] as const;
 
-// El plan se completa a medida que se scrollea la sección (sticky). Lenis
-// suaviza el scroll de toda la landing; con "reducir movimiento" no se usa.
+// El plan se completa solo, en loop, mientras está en pantalla. Con "reducir
+// movimiento" queda quieto a mitad de carrera. Lenis suaviza el scroll de la landing.
 export default function Tablero({ materias, titulo }: { materias: Materia[]; titulo: string }) {
   const ref = useRef<HTMLElement>(null);
-  const [paso, setPaso] = useState(0);
+  const [p, setP] = useState(0.6);
 
   useEffect(() => {
-    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lenis = quieto ? null : new Lenis({ autoRaf: true });
-
-    const medir = () => {
-      const el = ref.current;
-      if (!el) return;
-      const { top, height } = el.getBoundingClientRect();
-      const recorrido = height - window.innerHeight;
-      const p = Math.min(1, Math.max(0, -top / recorrido));
-      setPaso(Math.round(p * PASOS));
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ autoRaf: true });
+    let frame = 0;
+    let visible = false;
+    let inicio = performance.now();
+    const paso = (t: number) => {
+      const ciclo = (t - inicio) % (LLENADO + QUIETO);
+      setP(Math.min(1, ciclo / LLENADO));
+      frame = requestAnimationFrame(paso);
     };
-    medir();
-    window.addEventListener('scroll', medir, { passive: true });
-    window.addEventListener('resize', medir);
-    return () => {
-      window.removeEventListener('scroll', medir);
-      window.removeEventListener('resize', medir);
-      lenis?.destroy();
-    };
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !visible) { inicio = performance.now(); frame = requestAnimationFrame(paso); }
+      if (!e.isIntersecting) cancelAnimationFrame(frame);
+      visible = e.isIntersecting;
+    });
+    if (ref.current) obs.observe(ref.current);
+    return () => { obs.disconnect(); cancelAnimationFrame(frame); lenis.destroy(); };
   }, []);
 
-  const p = paso / PASOS;
-  const umbral = (i: number) => 0.04 + (0.78 * i) / materias.length;
+  const umbral = (i: number) => 0.02 + (0.85 * i) / materias.length;
   const estados = materias.map((m, i) => estadoDe(p, umbral(i)));
   const aprobadas = estados.filter((e) => e === 'aprobada').length;
   const completo = aprobadas === materias.length;
   const frente = estados.findIndex((e) => e !== 'aprobada');
   const anio = completo ? null : materias[Math.max(0, frente)].nivel;
 
-  const texto = completo
-    ? `Plan completo. ${titulo}.`
-    : p < 0.3
-      ? 'Marcás lo que aprobaste y lo que estás cursando. Tu plan queda al día en un par de minutos.'
-      : p < 0.6
-        ? 'Las correlativas se calculan solas: cada final que aprobás destraba lo que sigue.'
-        : 'Con tu ritmo, la app proyecta en qué cuatrimestre terminás de cursar.';
-
   return (
-    <section ref={ref} className="lp-recorrido" aria-label="Un plan de estudios completándose">
-      <div className="lp-recorrido-fijo">
-        <div className="lp-recorrido-texto">
-          <p className="lp-anio" aria-live="polite">{anio ? `${anio}º año` : 'Recibido'}</p>
-          <p className="lp-recorrido-bajada">{texto}</p>
-          <p className="lp-contador">
-            <b>{aprobadas}</b> de {materias.length} aprobadas
-          </p>
-          <ul className="lp-leyenda">
-            {LEYENDA.map((e) => <li key={e} className={e}>{e[0].toUpperCase() + e.slice(1)}</li>)}
-          </ul>
-        </div>
-        <div className="lp-plan" data-completo={completo || undefined}>
-          {ANIOS.map((n) => (
-            <div key={n} className="lp-columna">
-              <span className="lp-columna-titulo">{n}º</span>
-              {materias.map((m, i) => m.nivel === n && (
-                <span key={m.id} className={`lp-materia ${estados[i]}`}>{m.nombre}</span>
-              ))}
-            </div>
-          ))}
-        </div>
+    <section ref={ref} className="lp-sec lp-recorrido" aria-label="Un plan de estudios completándose">
+      <div className="lp-recorrido-texto">
+        <p className="lp-anio">{anio ? `${anio}º año` : 'Recibido'}</p>
+        <p className="lp-recorrido-bajada">
+          {completo ? `Plan completo. ${titulo}.` : 'Cada final que aprobás destraba lo que sigue. Las correlativas se calculan solas.'}
+        </p>
+        <p className="lp-contador"><b>{aprobadas}</b> de {materias.length} aprobadas</p>
+        <ul className="lp-leyenda">
+          {LEYENDA.map((e) => <li key={e} className={e}>{e[0].toUpperCase() + e.slice(1)}</li>)}
+        </ul>
+      </div>
+      <div className="lp-plan" data-completo={completo || undefined} aria-hidden="true">
+        {ANIOS.map((n) => (
+          <div key={n} className="lp-columna">
+            <span className="lp-columna-titulo">{n}º</span>
+            {materias.map((m, i) => m.nivel === n && (
+              <span key={m.id} className={`lp-materia ${estados[i]}`}>{m.nombre}</span>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );
