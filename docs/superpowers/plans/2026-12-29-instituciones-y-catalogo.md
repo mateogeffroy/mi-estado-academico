@@ -349,12 +349,13 @@ Qué cambia:
 
 ### Task 10: Integración y salida
 
-- [ ] **Step 1:** Push de `feat/instituciones` y PR a `develop`, con el permiso del dueño.
-- [ ] **Step 2: Lo que hace el dueño en producción, en este orden y desde el SQL Editor:**
+- [ ] **Step 1: Lo que hace el dueño en producción ANTES de mergear a `develop`** (el Worker de develop usa la base de producción; el código de `main` no lee estas tablas, así que no hay ventana sin planes). En el SQL Editor, en este orden:
   1. Revisar que las tablas viejas del catálogo estén vacías o no existan: `select to_regclass('public.materias'), to_regclass('public.universidades');` y, si existen, `select count(*)` de cada una.
   2. Correr `20261229120000_catalogo_por_facultad.sql`.
-  3. Correr cada archivo de `supabase/catalogo/sql/`, empezando por `00-instituciones.sql`.
-  4. Darse el rol de superadmin: `insert into administradores (user_id) select id from auth.users where email = '<tu email>';`.
+  3. Correr cada archivo de `supabase/catalogo/sql/`, empezando por `00-instituciones.sql`. Una sola vez: volver a correrlos pisa lo editado desde `/admin`.
+  4. Revisar que no haya carreras de usuarios sin plan: `select carrera_id, count(*) from usuario_carreras where carrera_id not in (select id from planes) group by 1;`. Lo esperado: sin filas. Si aparece alguna, avisar antes de seguir.
+  5. Darse el rol de superadmin: `insert into administradores (user_id) select id from auth.users where email = '<tu email>';`.
+- [ ] **Step 2:** Push de `feat/instituciones` y PR a `develop`, con el permiso del dueño.
 - [ ] **Step 3: Probar en develop.**
   - app-develop: registro con el buscador, plan de un usuario existente intacto y `/admin` abre.
   - develop: la landing muestra los planes desde la base.

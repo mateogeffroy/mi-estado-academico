@@ -1,7 +1,9 @@
 // src/components/MaintenanceScreen.tsx
 'use client';
 
-export default function MaintenanceScreen() {
+// Sin props: el texto de mantenimiento de siempre. Con titulo/texto, otro error
+// de carga (por ejemplo, el plan de estudios).
+export default function MaintenanceScreen({ titulo = 'Servidores en Mantenimiento', texto = 'Estamos experimentando intermitencias con nuestra base de datos o aplicando mejoras en el sistema. Volveremos a estar en línea en unos minutos.' }: { titulo?: string; texto?: string }) {
   const handleReload = () => {
     window.location.reload();
   };
@@ -34,11 +36,11 @@ export default function MaintenanceScreen() {
         </svg>
 
         <h1 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '15px' }}>
-          Servidores en Mantenimiento
+          {titulo}
         </h1>
         
         <p style={{ color: 'var(--muted, #a3a3a3)', marginBottom: '30px', fontSize: '1rem', lineHeight: '1.5' }}>
-          Estamos experimentando intermitencias con nuestra base de datos o aplicando mejoras en el sistema. Volveremos a estar en línea en unos minutos.
+          {texto}
         </p>
 
         <button 

@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { useRouter } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import { CareerData } from '../domain/entities/Materia';
-import { cargarPlanes, getCareerData } from '../lib/catalogo/cliente';
+import { cargarPlanes, getCareerData, nombreCorto } from '../lib/catalogo/cliente';
 import { UsuarioAutenticado } from '../application/ports/AuthPort';
 import { DetalleMateria, DetallesMaterias, EstadisticasCarrera, MateriasEstado, detalleVacio } from '../domain/entities/Progreso';
 import { calcularEstadisticas } from '../domain/services/calcularEstadisticas';
@@ -62,6 +62,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UsuarioAutenticado | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
+  const [sinPlanes, setSinPlanes] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stats, setStats] = useState<EstadisticasCarrera>(STATS_INICIALES);
 
@@ -87,9 +88,14 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
       setMaterias(resultado.materias);
       setDetalles(resultado.detalles);
       setStats(calcularEstadisticas(resultado.materias, resultado.detalles, getCareerData(resultado.careerIdActiva)));
+      if (resultado.planesConError.length) {
+        Sentry.captureMessage(`Planes que no cargaron: ${resultado.planesConError.join(', ')}`, 'warning');
+        setError(`No se pudo cargar el plan de ${resultado.planesConError.map(nombreCorto).join(', ')}. Recargá la página para reintentar; si sigue, podés quitar esa carrera desde tu perfil.`);
+      }
       setLoading(false);
     } catch (e) {
       Sentry.captureException(e);
+      if (e instanceof Error && e.message.startsWith('No se pudo cargar ningún plan')) setSinPlanes(true);
       setIsOffline(true);
     }
   });
@@ -139,7 +145,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   const agregarCarrera = async (nuevaId: string) => {
     if (!user || todasLasCarreras.includes(nuevaId)) return;
     return Sentry.startSpan({ name: 'usecase.agregarCarrera', op: 'usecase' }, async () => {
-      await cargarPlanes([nuevaId]);
+      if ((await cargarPlanes([nuevaId])).length) throw new Error('No se pudo cargar el plan de esa carrera. Probá de nuevo en un rato.');
       const nuevasCarreras = await agregarCarreraUseCase(user.id, nuevaId, todasLasCarreras, carrerasRepository);
       setTodasLasCarreras(nuevasCarreras);
       setCarreraActiva(nuevaId);
@@ -230,7 +236,9 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  if (isOffline) return <MaintenanceScreen />;
+  if (isOffline) return sinPlanes
+    ? <MaintenanceScreen titulo="No se pudo cargar tu plan" texto="No pudimos traer el plan de estudios de tu carrera. Revisá tu conexión y reintentá." />
+    : <MaintenanceScreen />;
 
   return (
     <PlanContext.Provider value={{

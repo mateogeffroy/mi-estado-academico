@@ -29,17 +29,19 @@ export function registrarPlan(id: string, datos: PlanDatos) {
   planes.set(id, armarCareerData(datos));
 }
 
-export async function cargarPlanes(ids: string[]): Promise<void> {
+// Devuelve los ids que no se pudieron cargar: uno roto no frena los demás.
+export async function cargarPlanes(ids: string[]): Promise<string[]> {
   const faltan = ids.filter(id => !planes.has(id));
-  if (!faltan.length) return;
+  if (!faltan.length) return [];
   const versiones = new Map((await cargarIndice()).planes.map(p => [p.id, p.version]));
-  await Promise.all(faltan.map(async id => {
+  const resultados = await Promise.allSettled(faltan.map(async id => {
     // Un plan despublicado no está en el índice: se pide sin versión.
     const v = versiones.get(id);
     const r = await fetch(`/api/planes/${encodeURIComponent(id)}${v ? `?v=${encodeURIComponent(v)}` : ''}`);
     if (!r.ok) throw new Error(`plan ${id}: HTTP ${r.status}`);
     registrarPlan(id, await r.json());
   }));
+  return faltan.filter((_, i) => resultados[i].status === 'rejected');
 }
 
 export const getCareerData = (id: string): CareerData => planes.get(id) ?? PLAN_VACIO;

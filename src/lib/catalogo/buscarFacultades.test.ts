@@ -11,6 +11,9 @@ describe('buscarFacultades', () => {
   it('encuentra la FRLP por sigla, ciudad, apodo o nombre', () => {
     for (const t of ['utn la plata', 'FRLP', '  regional  ', 'Facultad Regional La Plata']) expect(ids(t)).toEqual(['utn-frlp']);
   });
+  it('acepta artículos, guiones y comas', () => {
+    for (const t of ['UTN Facultad Regional de La Plata', 'UTN-FRLP', 'utn, la plata']) expect(ids(t)).toEqual(['utn-frlp']);
+  });
   it('ignora tildes, mayúsculas y el orden de las palabras', () => {
     expect(ids('informática unlp')).toContain('unlp-informatica');
     expect(ids('unlp informatica')).toContain('unlp-informatica');

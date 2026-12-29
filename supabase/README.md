@@ -59,7 +59,8 @@ npx tsx scripts/sql-catalogo.ts
 ```
 
 En producción, cada archivo de `supabase/catalogo/sql/` se pega en el SQL
-Editor (primero `00-instituciones.sql`).
+Editor (primero `00-instituciones.sql`), una sola vez: hacen upsert, así que
+volver a correrlos pisa lo editado desde `/admin`.
 
 ## Estado de esta migración (Fase 1 de la auditoría)
 

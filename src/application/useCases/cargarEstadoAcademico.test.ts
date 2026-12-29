@@ -52,7 +52,7 @@ function depsFake(config: {
     progresoRepository,
     eventosRepository,
     obtenerCareerData: () => careerDeMuestra(),
-    cargarPlanes: vi.fn(async () => {}),
+    cargarPlanes: vi.fn(async () => [] as string[]),
   };
 }
 
@@ -61,6 +61,18 @@ describe('cargarEstadoAcademico', () => {
     const deps = depsFake({ carreras: [] });
     const resultado = await cargarEstadoAcademico('u1', null, deps);
     expect(resultado).toEqual({ tieneCarreras: false });
+  });
+
+  it('si el plan de la preferida no carga, activa otra y avisa cuál falló', async () => {
+    const deps = { ...depsFake({ carreras: ['utn-sistemas-2023', 'utn-civil-2023'] }), cargarPlanes: vi.fn(async () => ['utn-civil-2023']) };
+    const r = await cargarEstadoAcademico('u1', 'utn-civil-2023', deps);
+    expect(r.tieneCarreras && r.careerIdActiva).toBe('utn-sistemas-2023');
+    expect(r.tieneCarreras && r.planesConError).toEqual(['utn-civil-2023']);
+  });
+
+  it('si no carga ningún plan, falla', async () => {
+    const deps = { ...depsFake({ carreras: ['utn-sistemas-2023'] }), cargarPlanes: vi.fn(async () => ['utn-sistemas-2023']) };
+    await expect(cargarEstadoAcademico('u1', null, deps)).rejects.toThrow();
   });
 
   it('usa la carrera preferida si es una de las del usuario', async () => {

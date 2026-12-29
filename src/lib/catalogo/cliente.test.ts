@@ -20,8 +20,11 @@ describe('cliente del catálogo', () => {
     expect(getCareerData('no-cargado')).toBe(PLAN_VACIO);
     expect(PLAN_VACIO.ALL).toEqual([]);
   });
-  it('si el plan falla, rechaza', async () => {
-    vi.stubGlobal('fetch', responder(500));
-    await expect(cargarPlanes(['a'])).rejects.toThrow('HTTP 500');
+  it('si un plan falla, carga los demás y devuelve cuáles fallaron', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      url === '/api/catalogo' ? Response.json(indice) : url.startsWith('/api/planes/a') ? Response.json(datos) : new Response('', { status: 404 })));
+    expect(await cargarPlanes(['a', 'roto'])).toEqual(['roto']);
+    expect(getCareerData('a').ALL).toHaveLength(1);
+    expect(getCareerData('roto')).toBe(PLAN_VACIO);
   });
 });

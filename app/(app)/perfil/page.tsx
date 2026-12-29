@@ -109,8 +109,13 @@ export default function PerfilPage() {
       return;
     }
     setErrorPerfil(null);
-    await agregarCarrera(nuevaCarreraId);
-    setIsAddingMode(false);
+    try {
+      await agregarCarrera(nuevaCarreraId);
+      setIsAddingMode(false);
+    } catch (e) {
+      setErrorPerfil(e instanceof Error ? e.message : 'No se pudo agregar la carrera.');
+      setIsAddingMode(false);
+    }
   };
 
   // El borrado en cascada (materias/eventos exclusivos + materias compartidas
