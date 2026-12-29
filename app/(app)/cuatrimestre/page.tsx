@@ -294,7 +294,9 @@ export default function Cuatrimestre() {
             <PlanAnios
               storageKey="cuatri_ultima_tab"
               visible={(_, estado) => estado !== 'aprobada' && estado !== 'disabled'}
-              onMateria={m => setAbierta(m.id)}
+              // Tocar una materia la suma al cuatrimestre (con la comisión que no se
+              // pisa) y abre su ficha para elegir otra. Las que no se dictan solo se abren.
+              onMateria={m => { if (!(m.id in borrador.elecciones) && !noSeDicta(m)) alternar(m); setAbierta(m.id); }}
               clase={claseTarjeta}
               extra={extraTarjeta}
             />
@@ -358,6 +360,7 @@ export default function Cuatrimestre() {
         careerData={careerData}
         onCambiarEstado={accion => materiaAbierta && cambiarEstadoMateria(materiaAbierta.id, accion)}
         segunda={materiaAbierta && segundaColumna(materiaAbierta)}
+        sinMarcar
       />
 
       {verResumen && (
