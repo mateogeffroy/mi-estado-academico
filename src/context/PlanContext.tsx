@@ -3,7 +3,8 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
-import { getCareerData, CareerData } from '../lib/data/registry';
+import { CareerData } from '../domain/entities/Materia';
+import { cargarPlanes, getCareerData } from '../lib/catalogo/cliente';
 import { UsuarioAutenticado } from '../application/ports/AuthPort';
 import { DetalleMateria, DetallesMaterias, EstadisticasCarrera, MateriasEstado, detalleVacio } from '../domain/entities/Progreso';
 import { calcularEstadisticas } from '../domain/services/calcularEstadisticas';
@@ -46,7 +47,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
 
   const [careerId, setCareerId] = useState('');
   const [todasLasCarreras, setTodasLasCarreras] = useState<string[]>([]);
-  const careerData = getCareerData(careerId || 'utn-sistemas-2023');
+  const careerData = getCareerData(careerId);
 
   const [materias, setMaterias] = useState<MateriasEstado>({});
   const [detalles, setDetalles] = useState<DetallesMaterias>({});
@@ -72,7 +73,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     try {
       const activeIdGuardado = localStorage.getItem('active_career_id');
       const resultado = await cargarEstadoAcademico(userId, activeIdGuardado, {
-        carrerasRepository, progresoRepository, eventosRepository, obtenerCareerData: getCareerData,
+        carrerasRepository, progresoRepository, eventosRepository, obtenerCareerData: getCareerData, cargarPlanes,
       });
 
       if (!resultado.tieneCarreras) {
@@ -138,6 +139,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   const agregarCarrera = async (nuevaId: string) => {
     if (!user || todasLasCarreras.includes(nuevaId)) return;
     return Sentry.startSpan({ name: 'usecase.agregarCarrera', op: 'usecase' }, async () => {
+      await cargarPlanes([nuevaId]);
       const nuevasCarreras = await agregarCarreraUseCase(user.id, nuevaId, todasLasCarreras, carrerasRepository);
       setTodasLasCarreras(nuevasCarreras);
       setCarreraActiva(nuevaId);

@@ -8,7 +8,7 @@ import { useAhora, useCursada } from '../../src/context/useCursada';
 import { agendaDelDia, fechaISO, parseFechaLocal } from '../../src/domain/services/agenda';
 import { proximosExamenes } from '../../src/domain/services/examenes';
 import { getInhabiles } from '../../src/lib/data/calendario';
-import { NOMBRES_CARRERAS } from '../../src/lib/data/registry';
+import { nombreCorto } from '../../src/lib/catalogo/cliente';
 import { estadosVisibles } from '../../src/domain/entities/Progreso';
 import Select from '../../src/components/ui/Select';
 import HoyTimeline from '../../src/components/inicio/HoyTimeline';
@@ -86,7 +86,7 @@ export default function Inicio() {
                 className="selector-carrera"
                 value={careerId}
                 onChange={setCarreraActiva}
-                options={todasLasCarreras.map(id => ({ value: id, label: NOMBRES_CARRERAS[id] || id }))}
+                options={todasLasCarreras.map(id => ({ value: id, label: nombreCorto(id) }))}
               />
             )}
           </header>

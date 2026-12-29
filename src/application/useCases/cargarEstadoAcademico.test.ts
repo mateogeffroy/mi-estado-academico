@@ -52,6 +52,7 @@ function depsFake(config: {
     progresoRepository,
     eventosRepository,
     obtenerCareerData: () => careerDeMuestra(),
+    cargarPlanes: vi.fn(async () => {}),
   };
 }
 

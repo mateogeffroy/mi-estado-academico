@@ -1707,3 +1707,13 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 /* Bloqueadas: la duración se ve, pero apagada como el resto de la tarjeta. */
 .subject-card.disabled .subject-duraciones { filter: grayscale(1); opacity: .55; }
 .cuatri-reacomodo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 0; font-size: 13px; }
+
+/* Buscador de facultad y carrera (registro y perfil). */
+.buscador-carrera { display: flex; flex-direction: column; gap: 8px; }
+.buscador-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.buscador-lista button { width: 100%; text-align: left; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.buscador-lista button:hover:not(:disabled) { border-color: var(--cursando); }
+.buscador-lista button:focus-visible { outline: 2px solid var(--cursando); outline-offset: 1px; }
+.buscador-lista button.elegida { border-color: var(--cursando); background: color-mix(in srgb, var(--cursando) 12%, var(--panel)); color: var(--text-strong); }
+.buscador-lista button:disabled { opacity: .55; cursor: default; }
+.buscador-elegida { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }

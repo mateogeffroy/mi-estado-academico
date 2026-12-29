@@ -1,17 +1,11 @@
 import Link from 'next/link';
-import { careersRegistry } from '../../../src/lib/data/registry';
-import * as Sistemas from '../../../src/lib/data/utn/sistemas-2023';
+import Sistemas from '../../../supabase/catalogo/planes/utn-sistemas-2023.json';
+import PlanesCargados from './PlanesCargados';
 import Tablero from './Tablero';
 
 // En el dominio principal "Entrar" lleva a /login, que se redirige a la app
 // (ver next.config.ts). En localhost es la ruta de la app directamente.
 const ENTRAR = '/login';
-
-const universidades = Object.values(careersRegistry).reduce<Record<string, { nombre: string; plan: string }[]>>((acc, c) => {
-  const { universidad, nombre, plan } = c.careerInfo;
-  (acc[universidad] ??= []).push({ nombre, plan });
-  return acc;
-}, {});
 
 const materias = Sistemas.SUBJECTS.map((m) => ({ id: m.id, nombre: m.name, nivel: m.level }));
 
@@ -99,15 +93,8 @@ export default function Presentacion() {
 
         <section className="lp-planes" aria-labelledby="lp-planes-titulo">
           <h2 id="lp-planes-titulo" className="lp-h2">Planes que ya están cargados</h2>
-          <div className="lp-planes-grilla">
-            {Object.entries(universidades).map(([u, carreras]) => (
-              <div key={u}>
-                <h3>{u}</h3>
-                <ul>{carreras.map((c) => <li key={c.nombre + c.plan}>{c.nombre} <span>{c.plan}</span></li>)}</ul>
-              </div>
-            ))}
-          </div>
-          <p className="lp-planes-nota">¿No está tu carrera? Escribinos desde la app y la sumamos.</p>
+          <PlanesCargados />
+          <p className="lp-planes-nota">¿No está tu facultad o tu carrera? Pedila en Instagram, en <a href="https://www.instagram.com/miestadoacademico.com.ar/" target="_blank" rel="noopener noreferrer">@miestadoacademico.com.ar</a>.</p>
         </section>
 
         <section className="lp-cierre">

@@ -21,6 +21,8 @@ interface Dependencias {
   progresoRepository: ProgresoRepository;
   eventosRepository: EventosRepository;
   obtenerCareerData: (careerId: string) => CareerData;
+  // Trae los planes de estas carreras antes de usarlos (catálogo en la base).
+  cargarPlanes: (careerIds: string[]) => Promise<void>;
 }
 
 // Orquesta la carga inicial del estado académico de un usuario: sus
@@ -41,6 +43,8 @@ export async function cargarEstadoAcademico(
   ]);
 
   if (carreras.length === 0) return { tieneCarreras: false };
+
+  await deps.cargarPlanes(carreras);
 
   const careerIdActiva = careerIdPreferido && carreras.includes(careerIdPreferido) ? careerIdPreferido : carreras[0];
 
