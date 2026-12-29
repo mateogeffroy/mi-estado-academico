@@ -208,8 +208,17 @@ interface PropsFila {
 
 function FilaEditor({ f, i, abierta, materias, cambiar, cambiarComision, alternar, quitar }: PropsFila) {
   const otros = materias.filter(m => m.id && m.id !== f.id);
-  const elegir = (campo: 'correlCursada' | 'correlAprobada') => (e: React.ChangeEvent<HTMLSelectElement>) =>
-    cambiar(i, { [campo]: [...e.target.selectedOptions].map(o => o.value) });
+  const alternarCorrelativa = (campo: 'correlCursada' | 'correlAprobada', id: string) => {
+    const actual = f[campo] ?? [];
+    cambiar(i, { [campo]: actual.includes(id) ? actual.filter(x => x !== id) : [...actual, id] });
+  };
+  const lista = (campo: 'correlCursada' | 'correlAprobada') => (
+    <div className="admin-checks" role="group">
+      {otros.map(m => (
+        <label key={m.id} className="admin-check"><input type="checkbox" checked={(f[campo] ?? []).includes(m.id)} onChange={() => alternarCorrelativa(campo, m.id)} /> {m.id} · {m.name}</label>
+      ))}
+    </div>
+  );
   const comisiones = f.comisiones ?? [];
   return (
     <>
@@ -231,12 +240,8 @@ function FilaEditor({ f, i, abierta, materias, cambiar, cambiarComision, alterna
         <tr className="admin-detalle">
           <td colSpan={9}>
             <div className="admin-grilla">
-              <label className="campo"><span className="etiqueta">Para cursarla, cursadas (Ctrl + clic para varias)</span>
-                <select multiple size={6} className="ui-field" value={f.correlCursada ?? []} onChange={elegir('correlCursada')}>{otros.map(m => <option key={m.id} value={m.id}>{m.id} · {m.name}</option>)}</select>
-              </label>
-              <label className="campo"><span className="etiqueta">Para cursarla, aprobadas</span>
-                <select multiple size={6} className="ui-field" value={f.correlAprobada ?? []} onChange={elegir('correlAprobada')}>{otros.map(m => <option key={m.id} value={m.id}>{m.id} · {m.name}</option>)}</select>
-              </label>
+              <div className="campo"><span className="etiqueta">Para cursarla, cursadas</span>{lista('correlCursada')}</div>
+              <div className="campo"><span className="etiqueta">Para cursarla, aprobadas</span>{lista('correlAprobada')}</div>
               <label className="admin-check"><input type="checkbox" checked={!!f.isElectivePlaceholder} onChange={e => cambiar(i, { isElectivePlaceholder: e.target.checked || undefined })} /> Es el casillero de horas electivas del nivel</label>
               {f.isElectivePlaceholder && (
                 <label className="campo"><span className="etiqueta">Horas electivas que pide</span>
@@ -252,8 +257,8 @@ function FilaEditor({ f, i, abierta, materias, cambiar, cambiarComision, alterna
                 {c.dias.map((d, j) => (
                   <span key={j} className="admin-dia">
                     <input className="ui-field" aria-label="Día" value={d.nombre} onChange={e => cambiarComision(i, k, { dias: c.dias.map((x, y) => (y === j ? { ...x, nombre: e.target.value } : x)) })} />
-                    <input className="ui-field corto" type="time" aria-label="Inicio" value={d.inicio} onChange={e => cambiarComision(i, k, { dias: c.dias.map((x, y) => (y === j ? { ...x, inicio: e.target.value } : x)) })} />
-                    <input className="ui-field corto" type="time" aria-label="Fin" value={d.fin} onChange={e => cambiarComision(i, k, { dias: c.dias.map((x, y) => (y === j ? { ...x, fin: e.target.value } : x)) })} />
+                    <input className="ui-field corto" aria-label="Inicio" placeholder="18:00" inputMode="numeric" value={d.inicio} onChange={e => cambiarComision(i, k, { dias: c.dias.map((x, y) => (y === j ? { ...x, inicio: e.target.value } : x)) })} />
+                    <input className="ui-field corto" aria-label="Fin" placeholder="20:00" inputMode="numeric" value={d.fin} onChange={e => cambiarComision(i, k, { dias: c.dias.map((x, y) => (y === j ? { ...x, fin: e.target.value } : x)) })} />
                     <button type="button" className="ui-link peligro" onClick={() => cambiarComision(i, k, { dias: c.dias.filter((_, y) => y !== j) })}>Quitar día</button>
                   </span>
                 ))}
