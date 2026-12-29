@@ -1,6 +1,6 @@
 # Próxima versión: instituciones, catálogo en la base y panel de administración
 
-Fecha: 29/12/2026. Estado: borrador para aprobar.
+Fecha: 29/12/2026. Estado: aprobado por el dueño el 29/12/2026.
 
 ## Por qué
 
@@ -99,9 +99,14 @@ administradores user_id, facultad_id (null = superadmin)
 - Permisos (RLS): todos leen lo publicado; escribe el superadmin, o el
   administrador de esa facultad sobre sus planes. Solo el superadmin crea
   universidades, facultades y administradores.
-- Las facultades actuales: UTN Facultad Regional La Plata; UNLP Informática,
-  Psicología, Ingeniería y Artes (la Tecnicatura en Sonido). A confirmar por el
-  dueño.
+- Las facultades actuales (confirmadas por el dueño): UTN Facultad Regional La
+  Plata; UNLP Informática, Psicología, Ingeniería y Artes (la Tecnicatura en
+  Sonido). Apodos iniciales (propuesta de Claude, se corrigen desde el panel):
+  - UTN FRLP: "UTN La Plata", "FRLP", "Facultad Regional La Plata", "Regional La Plata".
+  - UNLP Informática: "Facultad de Informática", "Info UNLP".
+  - UNLP Psicología: "Facultad de Psicología", "Psico UNLP".
+  - UNLP Ingeniería: "Facultad de Ingeniería", "Ingeniería UNLP".
+  - UNLP Artes: "Facultad de Artes", "Bellas Artes", "FBA".
 
 ## Buscador de instituciones
 
@@ -156,9 +161,9 @@ Requisito: abrir la app no puede costar una lectura de Supabase por visita.
   `next.config.ts` y el bloque "Para cada cuatrimestre" de la landing que lo
   describe (`app/(landing)/presentacion/page.tsx`).
 - `/roadmap` redirige a `/cuatrimestre` por si alguien tiene el enlace.
-- Cuatrimestre usa `simularCarrera` para la barra "Terminás: …". Propuesta: se
-  saca también, porque es una proyección del estilo Roadmap y hoy se lee raro
-  con 0 materias ("1C 2036"). **A confirmar por el dueño.**
+- Se saca también la barra "Terminás: …" de Cuatrimestre (decisión del dueño):
+  es una proyección del estilo Roadmap y se leía raro con 0 materias ("1C 2036").
+  Si después de eso `simularCarrera` no tiene más usos, se borra con su test.
 
 ## Cambios de Cuatrimestre ya pedidos
 
@@ -231,7 +236,6 @@ el uso se acerca a los límites gratis de Supabase.
   de producción (las migraciones se corren a mano y el historial remoto está
   vacío). Si existen y están vacías, la migración nueva las borra; si no, no se
   crean.
-- La lista de facultades actuales y sus apodos.
 
 ## Despliegue
 
