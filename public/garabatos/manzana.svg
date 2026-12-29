@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#7aa6f2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Manzana en lapicera: cuerpo, cabito y hoja, con un brillo. -->
+  <g stroke-dasharray="26 3 18 4 9 3">
+    <path d="M50 30 C42 23 24 22 17 37 C10 53 18 79 33 88 C40 92 45 89 50 87 C55 89 61 92 68 88 C83 79 90 53 83 37 C76 22 58 23 50 30 Z" />
+    <path d="M48 31 C40 25 26 25 20 38" opacity="0.5" />
+  </g>
+  <path d="M50 30 C50 22 52 15 56 9" />
+  <path d="M53 18 C58 9 70 7 76 11 C71 19 60 21 53 18 Z" stroke-dasharray="14 3" />
+  <path d="M28 46 C27 52 28 58 31 63" opacity="0.6" stroke-dasharray="5 4" />
+</svg>

@@ -2,86 +2,137 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import Sistemas from '../../../supabase/catalogo/planes/utn-sistemas-2023.json';
+import { CareerData } from '../../../src/domain/entities/Materia';
+import { MateriasEstado } from '../../../src/domain/entities/Progreso';
+import { armarCareerData } from '../../../src/lib/catalogo/armar';
+import { cargarIndice, cargarPlanes, getCareerData } from '../../../src/lib/catalogo/cliente';
+import { PlanDatos } from '../../../src/lib/catalogo/tipos';
+import { evaluarCorrelatividades } from '../../../src/domain/services/evaluarCorrelatividades';
+import { iconoEstado } from '../../../src/components/plan/PlanAnios';
+import { armarRecorrido, materiasDeLosAnios } from '../../../src/lib/landing/recorrido';
 
-type Materia = { id: string; nombre: string; nivel: number };
+const PASO = 380; // ms entre materia y materia
+const INICIO = 1400; // ms con el plan sin marcar
+const FINAL = 2600; // ms con el recorrido terminado
 
-const ANIOS = [1, 2, 3, 4, 5];
-const PASOS = 240;
-// Cada materia pasa por cursando y cursada antes de quedar aprobada.
-const TRAMO = 0.05;
+type Ejemplo = { career: CareerData; carrera: string; facultad: string };
+const RESPALDO: Ejemplo = { career: armarCareerData(Sistemas as unknown as PlanDatos), carrera: 'Ingeniería en Sistemas de Información', facultad: 'UTN Facultad Regional La Plata' };
 
-const estadoDe = (p: number, t: number) =>
-  p < t ? 'pendiente' : p < t + TRAMO ? 'cursando' : p < t + 2 * TRAMO ? 'cursada' : 'aprobada';
+// Un plan cargado al azar en cada visita.
+async function elegirEjemplo(): Promise<Ejemplo> {
+  const indice = await cargarIndice();
+  const candidatos = [...indice.planes].sort(() => Math.random() - 0.5);
+  for (const p of candidatos) {
+    if ((await cargarPlanes([p.id])).length) continue;
+    const career = getCareerData(p.id);
+    const [a, b] = materiasDeLosAnios(career);
+    // Que se vea el destrabe: al menos 3 de 2º arrancan bloqueadas y se habilitan
+    // en un recorrido de prueba.
+    const pasos = armarRecorrido(career);
+    const seDestraban = b.filter(m => pasos[0][m.id] === 'disabled' && pasos[pasos.length - 1][m.id] !== 'disabled').length;
+    if (a.length >= 3 && seDestraban >= 3) {
+      return { career, carrera: p.nombre, facultad: indice.facultades.find(f => f.id === p.facultad_id)?.nombre ?? '' };
+    }
+  }
+  return RESPALDO;
+}
 
-const LEYENDA = ['aprobada', 'cursada', 'cursando', 'pendiente'] as const;
+const LEYENDA = [['aprobada', 'Aprobada'], ['cursada', 'Cursada'], ['cursando', 'Cursando'], ['pendiente', 'Disponible'], ['bloqueada', 'Bloqueada']] as const;
 
-// El plan se completa a medida que se scrollea la sección (sticky). Lenis
-// suaviza el scroll de toda la landing; con "reducir movimiento" no se usa.
-export default function Tablero({ materias, titulo }: { materias: Materia[]; titulo: string }) {
+// 1º y 2º año de un plan de ejemplo: se marcan las de 1º al azar y las de 2º
+// se van destrabando con el motor real de correlativas; las que quedan
+// disponibles pasan a cursando. Después vuelve a empezar con otro recorrido.
+// Con "reducir movimiento" se muestra un recorrido ya terminado.
+export default function Tablero() {
   const ref = useRef<HTMLElement>(null);
-  const [paso, setPaso] = useState(0);
+  const [ejemplo, setEjemplo] = useState<Ejemplo | null>(null);
+  const [estados, setEstados] = useState<MateriasEstado>({});
+  // Las de 2º que se destrabaron en el último paso: se resaltan un momento.
+  const [nuevas, setNuevas] = useState<string[]>([]);
 
   useEffect(() => {
-    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lenis = quieto ? null : new Lenis({ autoRaf: true });
-
-    const medir = () => {
-      const el = ref.current;
-      if (!el) return;
-      const { top, height } = el.getBoundingClientRect();
-      const recorrido = height - window.innerHeight;
-      const p = Math.min(1, Math.max(0, -top / recorrido));
-      setPaso(Math.round(p * PASOS));
-    };
-    medir();
-    window.addEventListener('scroll', medir, { passive: true });
-    window.addEventListener('resize', medir);
-    return () => {
-      window.removeEventListener('scroll', medir);
-      window.removeEventListener('resize', medir);
-      lenis?.destroy();
-    };
+    let vivo = true;
+    elegirEjemplo().catch(() => RESPALDO).then(e => { if (vivo) setEjemplo(e); });
+    return () => { vivo = false; };
   }, []);
 
-  const p = paso / PASOS;
-  const umbral = (i: number) => 0.04 + (0.78 * i) / materias.length;
-  const estados = materias.map((m, i) => estadoDe(p, umbral(i)));
-  const aprobadas = estados.filter((e) => e === 'aprobada').length;
-  const completo = aprobadas === materias.length;
-  const frente = estados.findIndex((e) => e !== 'aprobada');
-  const anio = completo ? null : materias[Math.max(0, frente)].nivel;
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ autoRaf: true });
+    return () => lenis.destroy();
+  }, []);
 
-  const texto = completo
-    ? `Plan completo. ${titulo}.`
-    : p < 0.3
-      ? 'Marcás lo que aprobaste y lo que estás cursando. Tu plan queda al día en un par de minutos.'
-      : p < 0.6
-        ? 'Las correlativas se calculan solas: cada final que aprobás destraba lo que sigue.'
-        : 'Con tu ritmo, la app proyecta en qué cuatrimestre terminás de cursar.';
+  useEffect(() => {
+    if (!ejemplo) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const pasos = armarRecorrido(ejemplo.career);
+      const id = window.setTimeout(() => setEstados(pasos[pasos.length - 1]), 0);
+      return () => window.clearTimeout(id);
+    }
+    // Un solo ciclo a la vez: al arrancar uno o al salir de pantalla se cortan
+    // los pasos pendientes (si no, al volver a la sección corrían dos recorridos
+    // intercalados).
+    const timers: number[] = [];
+    const cortar = () => { timers.forEach(window.clearTimeout); timers.length = 0; };
+    const ciclo = () => {
+      cortar();
+      const pasos = armarRecorrido(ejemplo.career);
+      pasos.forEach((p, i) => {
+        const destrabadas = i === 0 ? [] : Object.keys(p).filter(id => pasos[i - 1][id] === 'disabled' && p[id] !== 'disabled');
+        timers.push(window.setTimeout(() => { setEstados(p); setNuevas(destrabadas); }, i === 0 ? 0 : INICIO + (i - 1) * PASO));
+      });
+      timers.push(window.setTimeout(ciclo, INICIO + pasos.length * PASO + FINAL));
+    };
+    // Si ya está corriendo, volver a entrar en pantalla no lo reinicia.
+    const obs = new IntersectionObserver(([e]) => { if (!e.isIntersecting) cortar(); else if (!timers.length) ciclo(); });
+    if (ref.current) obs.observe(ref.current);
+    return () => {
+      obs.disconnect();
+      cortar();
+    };
+  }, [ejemplo]);
+
+  const { career, carrera, facultad } = ejemplo ?? RESPALDO;
+  const [primero, segundo] = materiasDeLosAnios(career);
+  // Hasta que arranca la animación, el plan sin marcar.
+  const vistos = Object.keys(estados).length ? estados : evaluarCorrelatividades({}, career);
+  const destrabadas = segundo.filter(m => vistos[m.id] && vistos[m.id] !== 'disabled').length;
 
   return (
-    <section ref={ref} className="lp-recorrido" aria-label="Un plan de estudios completándose">
-      <div className="lp-recorrido-fijo">
-        <div className="lp-recorrido-texto">
-          <p className="lp-anio" aria-live="polite">{anio ? `${anio}º año` : 'Recibido'}</p>
-          <p className="lp-recorrido-bajada">{texto}</p>
-          <p className="lp-contador">
-            <b>{aprobadas}</b> de {materias.length} aprobadas
-          </p>
-          <ul className="lp-leyenda">
-            {LEYENDA.map((e) => <li key={e} className={e}>{e[0].toUpperCase() + e.slice(1)}</li>)}
-          </ul>
-        </div>
-        <div className="lp-plan" data-completo={completo || undefined}>
-          {ANIOS.map((n) => (
-            <div key={n} className="lp-columna">
-              <span className="lp-columna-titulo">{n}º</span>
-              {materias.map((m, i) => m.nivel === n && (
-                <span key={m.id} className={`lp-materia ${estados[i]}`}>{m.nombre}</span>
-              ))}
+    <section ref={ref} className="lp-sec lp-recorrido" aria-label="Un plan de estudios destrabándose">
+      <div className="lp-recorrido-texto">
+        <p className="lp-anio">Cada materia destraba la que sigue</p>
+        <p className="lp-recorrido-bajada">
+          Marcás lo que aprobaste y lo que tenés cursado, y la app calcula las correlativas por vos.
+        </p>
+        <p className="lp-contador"><b>{destrabadas}</b> de {segundo.length} materias de 2º disponibles</p>
+        <ul className="lp-leyenda">
+          {LEYENDA.map(([c, t]) => <li key={c} className={c}>{t}</li>)}
+        </ul>
+        <p className="lp-ejemplo">Ejemplo: {carrera}{facultad && `, ${facultad}`}</p>
+      </div>
+      {/* Las mismas tarjetas que la sección Plan de la app. */}
+      <div className="lp-plan" aria-hidden="true">
+        {[primero, segundo].map((materias, n) => (
+          <div key={n} className="year-panel">
+            <div className="year-panel-header">
+              <h2 className="year-panel-title" style={{ color: `var(--n${n + 1})` }}>Año {n + 1}</h2>
             </div>
-          ))}
-        </div>
+            <div className="subject-grid">
+              {materias.map(m => {
+                const estado = vistos[m.id] ?? 'available';
+                return (
+                  <div key={m.id} className={`subject-card ${estado}${nuevas.includes(m.id) ? ' lp-destrabada' : ''}`}>
+                    <div className="subject-num">{m.num}</div>
+                    <div className="subject-name">{m.name}</div>
+                    <div className="subject-status-icon">{iconoEstado(estado)}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

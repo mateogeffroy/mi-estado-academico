@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#7aa6f2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Bola 8 en lapicera: círculo repasado, el círculo chico y el 8. -->
+  <g stroke-dasharray="22 3 30 4 12 3">
+    <path d="M50 9 C74 8 92 27 91 51 C90 75 72 92 49 91 C26 90 9 73 10 49 C11 27 28 10 52 10" />
+    <path d="M53 12 C75 14 89 31 88 52" opacity="0.5" />
+    <path d="M58 30 C70 29 77 38 76 49 C75 61 66 67 56 66 C45 65 38 57 39 46 C40 36 48 30 60 31" />
+  </g>
+  <path d="M57.5 47 C52 46 51 39 57 38.5 C63 38 63 46 57.5 47 C51 48 50 57 57.5 57.5 C65 58 64 48 57.5 47" />
+  <path d="M22 34 Q26 25 34 21" opacity="0.6" stroke-dasharray="6 4" />
+</svg>

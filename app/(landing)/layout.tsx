@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import { Syne, Instrument_Sans } from 'next/font/google';
 import 'lenis/dist/lenis.css';
+import '../(app)/globals.css';
 import './landing.css';
-
-const display = Syne({ subsets: ['latin'], weight: ['700', '800'], variable: '--lp-display' });
-const texto = Instrument_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--lp-texto' });
+import { ThemeProvider } from '../../src/components/ThemeProvider';
 
 const descripcion =
   'Seguí tu plan de estudios materia por materia: correlativas, horario sin superposiciones, parciales y finales, y el camino más corto para recibirte.';
@@ -29,9 +27,10 @@ export const metadata: Metadata = {
 };
 
 // Root layout propio: la landing no carga la sesión ni los datos del plan.
+// Usa los estilos y el tema de la app (oscuro por defecto, con botón para el claro).
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${display.variable} ${texto.variable}`}>
+    <html lang="es" suppressHydrationWarning>
       <body className="lp-body">
         <Script
           id="adsbygoogle-init"
@@ -39,7 +38,9 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
           crossOrigin="anonymous"
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3038983835600086"
         />
-        {children}
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

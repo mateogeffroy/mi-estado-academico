@@ -1,5 +1,6 @@
-import Link from 'next/link';
-import Sistemas from '../../../supabase/catalogo/planes/utn-sistemas-2023.json';
+import Barra from './Barra';
+import Garabatos from './Garabatos';
+import Modulos, { Celular } from './Modulos';
 import PlanesCargados from './PlanesCargados';
 import Tablero from './Tablero';
 
@@ -7,26 +8,19 @@ import Tablero from './Tablero';
 // (ver next.config.ts). En localhost es la ruta de la app directamente.
 const ENTRAR = '/login';
 
-const materias = Sistemas.SUBJECTS.map((m) => ({ id: m.id, nombre: m.name, nivel: m.level }));
-
 export default function Presentacion() {
   return (
     <>
-      <header className="lp-barra">
-        <Link href="/" className="lp-marca">
-          <img src="/icon.png" alt="" width={28} height={28} />
-          Mi Estado Académico
-        </Link>
-        <a href={ENTRAR} className="lp-entrar-chico">Entrar</a>
-      </header>
+      <Garabatos />
+      <Barra entrar={ENTRAR} />
 
       <main>
-        <section className="lp-hero">
-          <h1 className="lp-titular">Tu carrera,<br /> materia por<br /> materia.</h1>
+        <section className="lp-sec lp-hero">
+          <h1 className="lp-titular">La gestión de tu<br /> carrera universitaria,<br /> en un solo lugar.</h1>
           <div className="lp-hero-pie">
             <p className="lp-bajada">
               Marcás lo que aprobaste y lo que estás cursando. La app te dice qué podés cursar,
-              arma tu horario sin que se pisen las materias y calcula cuándo te recibís.
+              arma tu horario sin que se pisen las materias y te recuerda parciales, entregas y finales.
             </p>
             <div className="lp-cta">
               <a href={ENTRAR} className="lp-boton">Entrar a la app</a>
@@ -35,69 +29,32 @@ export default function Presentacion() {
           </div>
         </section>
 
-        <Tablero materias={materias} titulo={Sistemas.careerInfo.tituloFinal} />
+        <Tablero />
 
-        <section className="lp-funciones" aria-labelledby="lp-funciones-titulo">
-          <h2 id="lp-funciones-titulo" className="lp-h2">Para cada cuatrimestre</h2>
-
-          <article className="lp-funcion">
-            <div className="lp-funcion-texto">
-              <h3>Un horario donde nada se pisa</h3>
-              <p>
-                Elegís las materias del cuatrimestre y la app busca comisiones que no se superpongan.
-                Si dos chocan, te avisa y te propone otra combinación.
-              </p>
-            </div>
-            <div className="lp-hoja lp-semana" aria-hidden="true">
-              {['Lun', 'Mar', 'Mié', 'Jue', 'Vie'].map((d) => <span key={d} className="lp-dia">{d}</span>)}
-              <span className="lp-clase" style={{ gridColumn: 1, gridRow: '2 / 4' }}>Simulación<small>S42</small></span>
-              <span className="lp-clase b" style={{ gridColumn: 2, gridRow: '3 / 5' }}>Investigación Operativa<small>S41</small></span>
-              <span className="lp-clase c" style={{ gridColumn: 3, gridRow: '2 / 4' }}>Administración de SI<small>S42</small></span>
-              <span className="lp-clase b" style={{ gridColumn: 4, gridRow: '4 / 6' }}>Protocolos<small>S51</small></span>
-              <span className="lp-clase c" style={{ gridColumn: 5, gridRow: '2 / 4' }}>Tecnologías para la Industria<small>S51</small></span>
-              <p className="lp-aviso">Protocolos en S52 se pisaba con Simulación. Te pasamos a S51.</p>
-            </div>
-          </article>
-
-          <article className="lp-funcion">
-            <div className="lp-funcion-texto">
-              <h3>Qué podés cursar ahora</h3>
-              <p>
-                Marcás lo que aprobaste y lo que tenés cursado. La app revisa las correlativas y te
-                muestra qué materias ya podés cursar y cuáles te faltan para destrabar las que siguen.
-              </p>
-            </div>
-            <ol className="lp-hoja lp-camino" aria-hidden="true">
-              <li><b>Podés cursar</b><span>Simulación</span></li>
-              <li><b>Podés cursar</b><span>Investigación Operativa</span></li>
-              <li><b>Te falta</b><span>Proyecto Final</span><em className="p1">Simulación</em></li>
-              <li className="lp-camino-fin">Aprobando Simulación destrabás 2 materias</li>
-            </ol>
-          </article>
-
-          <article className="lp-funcion">
-            <div className="lp-funcion-texto">
-              <h3>Parciales y finales a la vista</h3>
-              <p>
-                Cargás las fechas de parciales, entregas y mesas de final. Al abrir la app ves lo que
-                tenés hoy y cuánto falta para lo próximo.
-              </p>
-            </div>
-            <ul className="lp-hoja lp-eventos" aria-hidden="true">
-              <li><time>14<small>nov</small></time><span>Parcial de Simulación</span><em>faltan 3 días</em></li>
-              <li><time>21<small>nov</small></time><span>Entrega del TP de Protocolos</span><em>faltan 10 días</em></li>
-              <li><time>9<small>dic</small></time><span>Final de Investigación Operativa</span><em>faltan 28 días</em></li>
-            </ul>
-          </article>
+        <section className="lp-sec lp-funciones" aria-labelledby="lp-funciones-titulo">
+          <h2 id="lp-funciones-titulo" className="lp-h2">Qué tiene la app</h2>
+          <Modulos />
         </section>
 
-        <section className="lp-planes" aria-labelledby="lp-planes-titulo">
+        <section className="lp-sec lp-movil" aria-labelledby="lp-movil-titulo">
+          <div className="lp-funcion-texto">
+            <h2 id="lp-movil-titulo" className="lp-h2">También en el celular</h2>
+            <p>
+              La misma app desde el navegador del celular, sin instalar nada: las clases de hoy,
+              lo próximo que rendís y tu plan, siempre a mano. Lo que marcás en la compu aparece en el
+              celular y al revés.
+            </p>
+          </div>
+          <Celular />
+        </section>
+
+        <section className="lp-sec lp-planes" aria-labelledby="lp-planes-titulo">
           <h2 id="lp-planes-titulo" className="lp-h2">Planes que ya están cargados</h2>
           <PlanesCargados />
           <p className="lp-planes-nota">¿No está tu facultad o tu carrera? Pedila en Instagram, en <a href="https://www.instagram.com/miestadoacademico.com.ar/" target="_blank" rel="noopener noreferrer">@miestadoacademico.com.ar</a>.</p>
         </section>
 
-        <section className="lp-cierre">
+        <section className="lp-sec lp-cierre">
           <h2 className="lp-titular chico">Tu plan, al día.</h2>
           <a href={ENTRAR} className="lp-boton">Entrar a la app</a>
         </section>

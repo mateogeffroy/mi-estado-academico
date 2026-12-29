@@ -21,6 +21,22 @@ const leerTabGuardada = (key: string): ActiveLevel | null => {
 // El plan por años (pestañas, tarjetas y electivas), tal como se ve en /plan.
 // Lo usan el Plan y Cuatrimestre; este último lo filtra con `visible` y le
 // agrega a cada tarjeta lo suyo con `extra` y `clase`.
+// Ícono de la esquina de cada tarjeta según su estado (también lo usa la landing).
+export function iconoEstado(status: string) {
+  switch (status) {
+    case 'aprobada':
+      return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>;
+    case 'cursada':
+      return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
+    case 'cursando':
+      return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>;
+    case 'disabled':
+      return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
+    default:
+      return null;
+  }
+}
+
 export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNivel, shakeId, storageKey }: {
   onMateria: (subject: Materia, estado: EstadoMateria) => void;
   visible?: (subject: Materia, estado: EstadoMateria) => boolean;
@@ -150,21 +166,6 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
     const isShaking = shakeId === subject.id;
     const isPlaceholderOpen = subject.isElectivePlaceholder && !!electivasAbiertas[subject.level];
 
-    const getStatusIcon = (status: string) => {
-      switch (status) {
-        case 'aprobada':
-          return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>;
-        case 'cursada':
-          return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
-        case 'cursando':
-          return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>;
-        case 'disabled':
-          return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
-        default:
-          return null;
-      }
-    };
-
     let durationBadges = null;
 
     if (!subject.isElectivePlaceholder) {
@@ -289,7 +290,7 @@ export default function PlanAnios({ onMateria, visible, extra, clase, onMarcarNi
         <div className="subject-status-icon" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {subject.isElectivePlaceholder
             ? <svg className="electiva-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-            : getStatusIcon(estadoActual)}
+            : iconoEstado(estadoActual)}
         </div>
       </div>
     );

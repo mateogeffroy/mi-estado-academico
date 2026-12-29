@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#7aa6f2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Taza de café en lapicera: taza, asa, plato y vapor. -->
+  <g stroke-dasharray="24 3 16 4 10 3">
+    <path d="M20 45 L78 44 C77 62 72 78 57 84 L42 84 C27 78 21 62 20 45 Z" />
+    <path d="M22 47 L76 46.5" opacity="0.5" />
+    <path d="M77 52 C88 50 92 58 87 65 C83 70 76 70 72 68" />
+    <path d="M10 87 C30 92 70 92 90 86" />
+  </g>
+  <path d="M36 37 C31 31 41 26 36 19" stroke-dasharray="5 3" />
+  <path d="M50 36 C45 29 55 24 50 15" stroke-dasharray="6 3" />
+  <path d="M63 37 C58 31 68 26 63 20" stroke-dasharray="5 3" />
+</svg>
