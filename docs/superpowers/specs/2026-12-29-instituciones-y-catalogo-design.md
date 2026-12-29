@@ -182,12 +182,23 @@ Requisito: abrir la app no puede costar una lectura de Supabase por visita.
 El catálogo en la base suma poco: un plan ronda 50–100 KB, así que veinte
 planes son unos 2 MB.
 
-### Lo que falta medir (lo ve el dueño en los paneles)
+### Lo que se midió en los paneles (30 días al 29/12/2026)
 
-- Cloudflare → Workers → `mi-estado-academico` → Métricas: pedidos por día de los
-  últimos 30 días, y el pico. El plan gratis corta a 100.000 por día.
-- Supabase → Usage: usuarios activos del mes (MAU, límite gratis 50.000) y
-  egreso (límite 5 GB por mes).
+| Medida | Hoy | Límite gratis | Uso |
+|---|---|---|---|
+| Pedidos al dominio (Cloudflare, total del mes) | 121.660 | — | — |
+| Pico de pedidos en un día | ~12.000 (27/12) | 100.000 por día | 12 % |
+| Visitantes únicos del mes | 2.500 | — | — |
+| Pedidos servidos desde caché | 26 % | — | — |
+| Egreso de Supabase por día (pico) | ~3 MB (26/12) | 5 GB por mes | menos del 2 % del mes |
+
+- El conteo de Cloudflare es del dominio entero, así que incluye archivos
+  estáticos, que no cuentan para el límite del Worker: los pedidos reales del
+  Worker son menos todavía.
+- El egreso de Supabase es mitad login y mitad consultas de datos.
+- Falta: usuarios activos del mes (Supabase → Usage → Monthly Active Users).
+- Margen: el pico diario tendría que multiplicarse por ~6 para llegar al umbral
+  de Workers Paid, y el egreso por más de 50 para acercarse al de Supabase.
 
 ### Cuándo pasar a pago
 
