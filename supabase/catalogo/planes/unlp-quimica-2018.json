@@ -1,0 +1,1025 @@
+{
+  "careerInfo": {
+    "id": "unlp-quimica-2018",
+    "universidad": "UNLP",
+    "nombre": "Ingeniería Química",
+    "plan": "Plan 2018",
+    "tituloIntermedio": "No posee",
+    "tituloFinal": "Ingeniero/a Químico/a",
+    "creditosTotales": 0
+  },
+  "SUBJECTS": [
+    {
+      "id": "D1001",
+      "name": "Matemática para Ingeniería",
+      "hours": "Ingreso",
+      "duration": "Ingreso",
+      "level": 1,
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "F1301",
+      "name": "Matemática A",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": [
+        "D1001"
+      ]
+    },
+    {
+      "id": "Q1001",
+      "name": "Introducción a la Ingeniería Química",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "U1901",
+      "name": "Química para Ingeniería",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "F1302",
+      "name": "Matemática B",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [
+        "F1301"
+      ],
+      "correlAprobada": [
+        "D1001"
+      ]
+    },
+    {
+      "id": "F1303",
+      "name": "Física I",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [
+        "F1301"
+      ],
+      "correlAprobada": [
+        "D1001"
+      ]
+    },
+    {
+      "id": "U1903",
+      "name": "Química Inorgánica",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [
+        "U1901"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "F1304",
+      "name": "Matemática C",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "F1302"
+      ],
+      "correlAprobada": [
+        "F1301"
+      ]
+    },
+    {
+      "id": "F1305",
+      "name": "Física II",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "F1302",
+        "F1303"
+      ],
+      "correlAprobada": [
+        "F1301"
+      ]
+    },
+    {
+      "id": "U1904",
+      "name": "Química Orgánica I",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "U1903"
+      ],
+      "correlAprobada": [
+        "U1901"
+      ]
+    },
+    {
+      "id": "F1308",
+      "name": "Física III",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "F1304",
+        "F1305"
+      ],
+      "correlAprobada": [
+        "F1302",
+        "F1303"
+      ]
+    },
+    {
+      "id": "F1315",
+      "name": "Probabilidades y Estadística",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "F1302"
+      ],
+      "correlAprobada": [
+        "F1301"
+      ]
+    },
+    {
+      "id": "M1602",
+      "name": "Gráfica para Ingeniería",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "U1905",
+      "name": "Química Orgánica II",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "U1904"
+      ],
+      "correlAprobada": [
+        "U1903"
+      ]
+    },
+    {
+      "id": "U1906",
+      "name": "Química Analítica General e Instrumental",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "F1305",
+        "U1903"
+      ],
+      "correlAprobada": [
+        "F1302",
+        "F1303",
+        "U1901"
+      ]
+    },
+    {
+      "id": "Q1801",
+      "name": "Termodinámica de Ingeniería Quimica I",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "F1303",
+        "F1304",
+        "U1901"
+      ],
+      "correlAprobada": [
+        "F1301",
+        "F1302"
+      ]
+    },
+    {
+      "id": "Q1804",
+      "name": "Transferencia de Cantidad de Movimiento",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "F1303",
+        "F1304"
+      ],
+      "correlAprobada": [
+        "F1301",
+        "F1302"
+      ]
+    },
+    {
+      "id": "Q1805",
+      "name": "Simulación de Procesos I",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "F1304"
+      ],
+      "correlAprobada": [
+        "F1302"
+      ]
+    },
+    {
+      "id": "U1907",
+      "name": "Fisicoquímica I",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "F1308",
+        "U1906"
+      ],
+      "correlAprobada": [
+        "F1302",
+        "F1304",
+        "F1305",
+        "U1903"
+      ]
+    },
+    {
+      "id": "Q1806",
+      "name": "Termodinámica de Ingeniería Química II",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "Q1801"
+      ],
+      "correlAprobada": [
+        "F1303",
+        "F1304",
+        "U1901"
+      ]
+    },
+    {
+      "id": "Q1807",
+      "name": "Transferencia de Energía y Materia",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "Q1804"
+      ],
+      "correlAprobada": [
+        "F1303",
+        "F1304"
+      ]
+    },
+    {
+      "id": "Q1808",
+      "name": "Simulación de Procesos II",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "F1315",
+        "Q1804",
+        "Q1805"
+      ],
+      "correlAprobada": [
+        "F1302",
+        "F1303",
+        "F1304"
+      ]
+    },
+    {
+      "id": "U1908",
+      "name": "Fisicoquímica II",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "U1907"
+      ],
+      "correlAprobada": [
+        "F1304",
+        "F1308",
+        "U1906"
+      ]
+    },
+    {
+      "id": "AFC1",
+      "name": "Actividades de Formación Complementaria I",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNLPIQ-HUM",
+      "name": "Electiva Humanística",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": [],
+      "isElectivePlaceholder": true,
+      "targetHours": 1
+    },
+    {
+      "id": "Q1809",
+      "name": "Ingeniería de las Operaciones Físicas I",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "Q1801",
+        "Q1804",
+        "Q1805"
+      ],
+      "correlAprobada": [
+        "F1303",
+        "F1304",
+        "U1901"
+      ]
+    },
+    {
+      "id": "Q1810",
+      "name": "Ingeniería de las Reacciones Químicas I",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "Q1806",
+        "Q1807",
+        "Q1808"
+      ],
+      "correlAprobada": [
+        "F1305",
+        "Q1801",
+        "Q1804",
+        "Q1805"
+      ]
+    },
+    {
+      "id": "Q1811",
+      "name": "Tecnología del Calor",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "Q1806",
+        "Q1807",
+        "Q1808"
+      ],
+      "correlAprobada": [
+        "F1315",
+        "Q1801",
+        "Q1804",
+        "Q1805"
+      ]
+    },
+    {
+      "id": "Q1815",
+      "name": "Ingeniería Bioquímica I",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "U1905",
+        "U1907"
+      ],
+      "correlAprobada": [
+        "F1304",
+        "F1308",
+        "U1904",
+        "U1906"
+      ]
+    },
+    {
+      "id": "AFC2",
+      "name": "Actividades de Formación Complementaria II",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "AFC1"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "Q1812",
+      "name": "Electroquímica",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "F1305",
+        "Q1807",
+        "U1908"
+      ],
+      "correlAprobada": [
+        "F1302",
+        "F1303",
+        "Q1804",
+        "U1907"
+      ]
+    },
+    {
+      "id": "Q1813",
+      "name": "Ingeniería de las Operaciones Físicas II",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "Q1806",
+        "Q1807",
+        "Q1809"
+      ],
+      "correlAprobada": [
+        "Q1801",
+        "Q1804",
+        "Q1805"
+      ]
+    },
+    {
+      "id": "Q1814",
+      "name": "Ingeniería de las Reacciones Químicas II",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "Q1810"
+      ],
+      "correlAprobada": [
+        "Q1806",
+        "Q1807",
+        "Q1808"
+      ]
+    },
+    {
+      "id": "Q1816",
+      "name": "Gestión de Empresas",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "Q1809",
+        "Q1810",
+        "Q1811"
+      ],
+      "correlAprobada": [
+        "Q1801",
+        "Q1804",
+        "Q1805",
+        "Q1806",
+        "Q1807",
+        "Q1808"
+      ]
+    },
+    {
+      "id": "Q1817",
+      "name": "Laboratorio de Ingeniería Química",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "Q1809",
+        "Q1810",
+        "Q1811"
+      ],
+      "correlAprobada": [
+        "Q1801",
+        "Q1804",
+        "Q1805",
+        "Q1806",
+        "Q1807",
+        "Q1808"
+      ]
+    },
+    {
+      "id": "AFC3",
+      "name": "Actividades de Formación Complementaria III",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "AFC2"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "Q1818",
+      "name": "Control De Procesos I",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "Q1810",
+        "Q1811",
+        "Q1813"
+      ],
+      "correlAprobada": [
+        "M0001",
+        "Q1806",
+        "Q1807",
+        "Q1808",
+        "Q1809"
+      ]
+    },
+    {
+      "id": "Q1819",
+      "name": "Materiales y Equipos Para Procesos Químicos",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "Q1810",
+        "Q1813"
+      ],
+      "correlAprobada": [
+        "M0001",
+        "Q1806",
+        "Q1807",
+        "Q1808",
+        "Q1809"
+      ]
+    },
+    {
+      "id": "Q1822",
+      "name": "Diseño Óptimo I",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "Q1810",
+        "Q1811",
+        "Q1813"
+      ],
+      "correlAprobada": [
+        "M0001",
+        "Q1806",
+        "Q1807",
+        "Q1808",
+        "Q1809"
+      ]
+    },
+    {
+      "id": "Q1823",
+      "name": "Industrias Quimicas",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "Q1813",
+        "Q1814",
+        "Q1816"
+      ],
+      "correlAprobada": [
+        "M0001",
+        "Q1806",
+        "Q1807",
+        "Q1809",
+        "Q1810",
+        "Q1811"
+      ]
+    },
+    {
+      "id": "Q1824",
+      "name": "Proyecto (anual)",
+      "level": 5,
+      "duration": "A",
+      "correlCursada": [
+        "M1602",
+        "Q1813",
+        "Q1814",
+        "Q1816"
+      ],
+      "correlAprobada": [
+        "M0001",
+        "Q1806",
+        "Q1807",
+        "Q1809",
+        "Q1810",
+        "Q1811"
+      ]
+    },
+    {
+      "id": "Q1850",
+      "name": "Fundamentos de Ingeniería Ambiental",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "Q1809",
+        "U1906"
+      ],
+      "correlAprobada": [
+        "F1305",
+        "M0001",
+        "Q1801",
+        "Q1804",
+        "Q1805",
+        "U1903"
+      ]
+    },
+    {
+      "id": "Q1851",
+      "name": "Higiene y Seguridad en el Trabajo",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": [
+        "M0001"
+      ]
+    },
+    {
+      "id": "AFC4",
+      "name": "Actividades de Formación Complementaria IV",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "AFC3"
+      ],
+      "correlAprobada": [
+        "M0001"
+      ]
+    },
+    {
+      "id": "P1759",
+      "name": "Ingeniería Legal y Ejercicio Profesional",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": [
+        "M0001"
+      ]
+    },
+    {
+      "id": "Q1825",
+      "name": "Práctica Profesional Supervisada",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "Q1811",
+        "Q1813",
+        "Q1814"
+      ],
+      "correlAprobada": [
+        "M0001",
+        "Q1806",
+        "Q1807",
+        "Q1808",
+        "Q1809",
+        "Q1810"
+      ]
+    },
+    {
+      "id": "AFC5",
+      "name": "Actividades de Formación Complementaria V",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "AFC4"
+      ],
+      "correlAprobada": [
+        "M0001"
+      ]
+    },
+    {
+      "id": "UNLPIQ-OPT",
+      "name": "Optativa",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": [],
+      "isElectivePlaceholder": true,
+      "targetHours": 1
+    },
+    {
+      "id": "M0001",
+      "name": "Inglés",
+      "level": 1,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    }
+  ],
+  "ELECTIVAS": {
+    "3": [
+      {
+        "id": "S0001",
+        "name": "Humanística A",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      },
+      {
+        "id": "S0012",
+        "name": "Historia Social de la Tecnología y la Ingeniería",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      },
+      {
+        "id": "S0016",
+        "name": "Cuestión Malvinas- Políticas Soberanas",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      },
+      {
+        "id": "S0017",
+        "name": "Educación, Ciencia, Tecnología e Industria",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      },
+      {
+        "id": "S0018",
+        "name": "Idioma Chino Básico",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      },
+      {
+        "id": "S2002",
+        "name": "Gestión de Cooperativas",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1816"
+        ],
+        "correlAprobada": [
+          "Q1809",
+          "Q1810",
+          "Q1811"
+        ]
+      },
+      {
+        "id": "S0002",
+        "name": "Humanística B",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      },
+      {
+        "id": "S0009",
+        "name": "Talleres de Herramientas Humanísticas",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      },
+      {
+        "id": "S0011",
+        "name": "Ingeniería Social",
+        "level": 3,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      }
+    ],
+    "5": [
+      {
+        "id": "D2005",
+        "name": "Idioma Chino Nivel HSK 1",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": []
+      },
+      {
+        "id": "D2001",
+        "name": "Industrialización de Hidrocarburos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": [
+          "M0001"
+        ]
+      },
+      {
+        "id": "Q1826",
+        "name": "Control De Procesos II",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1818"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1810",
+          "Q1811",
+          "Q1813"
+        ]
+      },
+      {
+        "id": "Q1827",
+        "name": "Ingeniería de Procesos Electroquímicos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1812",
+          "Q1814"
+        ],
+        "correlAprobada": [
+          "F1305",
+          "M0001",
+          "Q1807",
+          "Q1810",
+          "U1908"
+        ]
+      },
+      {
+        "id": "Q1828",
+        "name": "Diseño Óptimo II",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1822"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1810",
+          "Q1811",
+          "Q1813"
+        ]
+      },
+      {
+        "id": "Q1830",
+        "name": "Ingeniería de Reactores Heterogéneos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1814"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1810"
+        ]
+      },
+      {
+        "id": "Q1832",
+        "name": "Ingeniería Bioquímica II",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1814",
+          "Q1815"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1810",
+          "U1905",
+          "U1907"
+        ]
+      },
+      {
+        "id": "Q1833",
+        "name": "Microbiología y Toxicología de Alimentos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1815"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "U1905",
+          "U1907"
+        ]
+      },
+      {
+        "id": "Q1834",
+        "name": "Procesamiento de Alimentos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1810",
+          "Q1813",
+          "Q1815"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1806",
+          "Q1807",
+          "Q1808",
+          "Q1809",
+          "U1905",
+          "U1907"
+        ]
+      },
+      {
+        "id": "Q1835",
+        "name": "Operaciones en Ingeniería de Alimentos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1811",
+          "Q1813",
+          "Q1815"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1806",
+          "Q1807",
+          "Q1808",
+          "Q1809",
+          "U1905",
+          "U1907"
+        ]
+      },
+      {
+        "id": "Q1837",
+        "name": "Ingeniería Ambiental",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1850"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1809",
+          "U1906"
+        ]
+      },
+      {
+        "id": "Q1838",
+        "name": "Contaminación del Aire y Tratamiento de Efluentes Gaseosos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1813",
+          "Q1815",
+          "Q1850"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1806",
+          "Q1807",
+          "Q1809",
+          "U1905",
+          "U1906",
+          "U1907"
+        ]
+      },
+      {
+        "id": "Q1839",
+        "name": "Contaminación del Agua y Tratamiento de Efluentes Líquidos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1812",
+          "Q1813",
+          "Q1815",
+          "Q1850"
+        ],
+        "correlAprobada": [
+          "F1305",
+          "M0001",
+          "Q1806",
+          "Q1807",
+          "Q1809",
+          "U1905",
+          "U1906",
+          "U1907",
+          "U1908"
+        ]
+      },
+      {
+        "id": "Q1840",
+        "name": "Gestión Integral de Residuos",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [
+          "Q1815",
+          "Q1850"
+        ],
+        "correlAprobada": [
+          "M0001",
+          "Q1809",
+          "U1905",
+          "U1906",
+          "U1907"
+        ]
+      },
+      {
+        "id": "D1102",
+        "name": "Relaciones humanas en el ámbito del desarrollo de las Ingenierías",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": [
+          "M0001"
+        ]
+      },
+      {
+        "id": "D2003",
+        "name": "Logística Aplicada",
+        "level": 5,
+        "duration": "C",
+        "annualHours": 1,
+        "correlCursada": [],
+        "correlAprobada": [
+          "M0001"
+        ]
+      }
+    ]
+  }
+}

@@ -24,6 +24,6 @@ describe('buscarFacultades', () => {
   });
   it('sin coincidencias devuelve vacío y sin texto devuelve todas', () => {
     expect(ids('xyz')).toEqual([]);
-    expect(ids('')).toHaveLength(5);
+    expect(ids('')).toHaveLength(inst.facultades.length);
   });
 });

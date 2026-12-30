@@ -1,0 +1,371 @@
+{
+  "careerInfo": {
+    "id": "ungs-comunicacion-2018",
+    "universidad": "UNGS",
+    "nombre": "Licenciatura en Comunicación",
+    "plan": "Plan 2018",
+    "tituloIntermedio": "No posee",
+    "tituloFinal": "Licenciado/a en Comunicación",
+    "creditosTotales": 0,
+    "prefijoMaterias": "UNGS-COM-"
+  },
+  "SUBJECTS": [
+    {
+      "id": "UNGS-COM-TLE",
+      "name": "Taller Inicial Común: Taller de Lectura y Escritura",
+      "level": 1,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-TIO",
+      "name": "Taller Inicial Orientado: Ciencias Sociales o Ciencias Humanas",
+      "level": 1,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-TLED",
+      "name": "Taller de Lectura y Escritura en las Disciplinas",
+      "level": 1,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-TLE"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-PSC",
+      "name": "Problemas Socioeconómicos Contemporáneos",
+      "level": 1,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-TLE"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-LCC",
+      "name": "Lenguaje, Comunicación y Cultura",
+      "level": 1,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-TLE",
+        "UNGS-COM-TIO"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-HMC",
+      "name": "Historia Moderna y Contemporánea",
+      "level": 1,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-SCL",
+      "name": "Sociología Clásica",
+      "level": 1,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-IC",
+      "name": "Introducción a la Comunicación",
+      "level": 2,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-TLE",
+        "UNGS-COM-TIO"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-OP1",
+      "name": "Optativa I (Historia Argentina o Latinoamericana Contemporánea)",
+      "level": 2,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-HMC",
+        "UNGS-COM-TLE",
+        "UNGS-COM-TIO"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-SCO",
+      "name": "Sociología Contemporánea",
+      "level": 2,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-PSC",
+        "UNGS-COM-SCL",
+        "UNGS-COM-TLED"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-LCCI",
+      "name": "Lenguaje, Cultura y Comunicación de la Imagen",
+      "level": 2,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-LCC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-SCU",
+      "name": "Sociología de la Cultura",
+      "level": 2,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-SCO",
+        "UNGS-COM-TIO"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-OYC",
+      "name": "Organizaciones y Comunicación",
+      "level": 2,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-IC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-LCCE",
+      "name": "Lenguaje, Comunicación y Cultura Escrita",
+      "level": 2,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-LCC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-TEP1",
+      "name": "Taller de Escritura Periodística I",
+      "level": 3,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-IC",
+        "UNGS-COM-LCC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-CDC",
+      "name": "Concepciones de la Comunicación",
+      "level": 3,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-IC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-SMM",
+      "name": "Semiótica de los Medios Masivos",
+      "level": 3,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-LCC",
+        "UNGS-COM-IC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-MIC",
+      "name": "Metodología de la Investigación Cuantitativa",
+      "level": 3,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-IC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-OP2",
+      "name": "Optativa II",
+      "level": 3,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-TDG1",
+      "name": "Taller de Diseño y Producción de Medios Gráficos I",
+      "level": 3,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-LCCI"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-LAB",
+      "name": "Laboratorio Interdisciplinario",
+      "level": 3,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-MICU",
+      "name": "Metodología de la Investigación Cualitativa. Cultura y Comunicación",
+      "level": 4,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-MIC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-OP3",
+      "name": "Optativa III",
+      "level": 4,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-TR1",
+      "name": "Taller de Radio I",
+      "level": 4,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-TEP1"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-PEP",
+      "name": "Planificación y Evaluación de Proyectos Comunicativos",
+      "level": 4,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-CDC",
+        "UNGS-COM-MICU",
+        "UNGS-COM-OYC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-HTM",
+      "name": "Historia de las Técnicas y Medios de Comunicación",
+      "level": 4,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-HMC",
+        "UNGS-COM-OP1"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-OP4",
+      "name": "Optativa IV",
+      "level": 4,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-TPA1",
+      "name": "Taller de Producción Audiovisual I",
+      "level": 4,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-TR1"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-CIN",
+      "name": "Comunicación Institucional",
+      "level": 5,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-OYC",
+        "UNGS-COM-PEP"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-CME",
+      "name": "Comunicación Mediática",
+      "level": 5,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-CDC"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-OP5",
+      "name": "Optativa V",
+      "level": 5,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-TMI",
+      "name": "Taller de Medios Interactivos",
+      "level": 5,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-TDG1",
+        "UNGS-COM-TEP1"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-CMMC",
+      "name": "Comunicación Masiva y Matrices Culturales",
+      "level": 5,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-CDC",
+        "UNGS-COM-CME"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-OP6",
+      "name": "Optativa VI",
+      "level": 5,
+      "duration": "C",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-TPP",
+      "name": "Taller de Práctica Profesional",
+      "level": 5,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-PEP",
+        "UNGS-COM-TR1"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNGS-COM-DEM",
+      "name": "Derecho y Economía de los Medios",
+      "level": 5,
+      "duration": "C",
+      "correlCursada": [
+        "UNGS-COM-HTM"
+      ],
+      "correlAprobada": []
+    }
+  ],
+  "ELECTIVAS": {}
+}

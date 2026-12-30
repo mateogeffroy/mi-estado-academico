@@ -1,0 +1,432 @@
+{
+  "careerInfo": {
+    "id": "unc-fcefyn-quimica-2025",
+    "universidad": "UNC FCEFyN",
+    "nombre": "Ingeniería Química",
+    "plan": "Plan 2025",
+    "tituloIntermedio": "No posee",
+    "tituloFinal": "Ingeniero/a Químico/a",
+    "creditosTotales": 0,
+    "prefijoMaterias": "UNCIQ-"
+  },
+  "SUBJECTS": [
+    {
+      "id": "UNCIQ-01",
+      "name": "Introducción a la Ingeniería",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-02",
+      "name": "Análisis Matemático 1",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-03",
+      "name": "Química General",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-04",
+      "name": "Sistemas de Representación",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-05",
+      "name": "Álgebra Lineal",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-06",
+      "name": "Física 1",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-02"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-07",
+      "name": "Probabilidad y Estadística",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-02"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-08",
+      "name": "Fundamentos de los Procesos Químicos",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-03"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-09",
+      "name": "Análisis Matemático 2",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-02",
+        "UNCIQ-05"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-10",
+      "name": "Computación y Cálculo Numérico",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-02",
+        "UNCIQ-05"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-11",
+      "name": "Física 2",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-05",
+        "UNCIQ-06"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-12",
+      "name": "Química Inorgánica",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-08"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-13",
+      "name": "Estática y Resistencia de Materiales",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-06"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-14",
+      "name": "Termodinámica Química",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-08",
+        "UNCIQ-09"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-15",
+      "name": "Química Analítica General",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-07",
+        "UNCIQ-12"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-16",
+      "name": "Química Orgánica",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-08"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-17",
+      "name": "Módulo de Inglés",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-18",
+      "name": "Fenómenos de Transporte",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-14"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-19",
+      "name": "Química Física",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-11",
+        "UNCIQ-14"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-20",
+      "name": "Balance de Materia y Energía",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-06",
+        "UNCIQ-10"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-21",
+      "name": "Química Analítica Instrumental y Aplicada",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-15"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-22",
+      "name": "Gestión Institucional",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-01"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-23",
+      "name": "Materiales de la Industria Química",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-13",
+        "UNCIQ-19"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-24",
+      "name": "Microbiología Industrial y Aplicada",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-16"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-25",
+      "name": "Operaciones Unitarias 1",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-04",
+        "UNCIQ-18",
+        "UNCIQ-20"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-26",
+      "name": "Química Orgánica de los Productos Naturales",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-21",
+        "UNCIQ-24"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-27",
+      "name": "Bromatología y Toxicología",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-24"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-28",
+      "name": "Operaciones Unitarias 2",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-04",
+        "UNCIQ-18",
+        "UNCIQ-20"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-29",
+      "name": "Higiene y Seguridad Industrial",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-25"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-30",
+      "name": "Instrumental Industrial, Control y Electrotecnia",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-11"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-31",
+      "name": "Ingeniería de las Reacciones Químicas",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-18",
+        "UNCIQ-20"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-32",
+      "name": "Sistemas de Gestión de Calidad e Inocuidad",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-07",
+        "UNCIQ-27"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-33",
+      "name": "Mineralogía e Industrias Extractivas",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-28"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-34",
+      "name": "Gestión Empresarial",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-22"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-35",
+      "name": "Ingeniería de Procesos Industriales 1",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-25",
+        "UNCIQ-28",
+        "UNCIQ-31"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-36",
+      "name": "Procesos Biotecnológicos",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "UNCIQ-24",
+        "UNCIQ-28",
+        "UNCIQ-31"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-37",
+      "name": "Práctica Profesional Supervisada",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-38",
+      "name": "Proyecto Integrador",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-39",
+      "name": "Ingeniería de Procesos Industriales 2",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-23",
+        "UNCIQ-30",
+        "UNCIQ-35"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-40",
+      "name": "Gestión Ambiental",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-26",
+        "UNCIQ-32"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNCIQ-41",
+      "name": "Tecnología de los Alimentos",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "UNCIQ-27",
+        "UNCIQ-36"
+      ],
+      "correlAprobada": []
+    }
+  ],
+  "ELECTIVAS": {}
+}

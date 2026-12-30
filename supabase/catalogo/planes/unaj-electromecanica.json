@@ -1,0 +1,619 @@
+{
+  "careerInfo": {
+    "id": "unaj-electromecanica",
+    "universidad": "UNAJ",
+    "nombre": "Ingeniería Electromecánica",
+    "plan": "Plan nuevo",
+    "tituloIntermedio": "Técnico/a Universitario/a en Electromecánica",
+    "tituloFinal": "Ingeniero/a Electromecánico/a",
+    "creditosTotales": 0
+  },
+  "SUBJECTS": [
+    {
+      "id": "UNAJ-CI068",
+      "num": "CI068",
+      "name": "Introducción a la Matemática",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI009",
+      "num": "CI009",
+      "name": "Sistemas de Representación",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI021",
+      "num": "CI021",
+      "name": "Taller de Ingeniería",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI003",
+      "num": "CI003",
+      "name": "Problemas de Historia Argentina",
+      "level": 1,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI010",
+      "num": "CI010",
+      "name": "Fundamentos de Informática",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI069",
+      "num": "CI069",
+      "name": "Álgebra I",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI068"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI070",
+      "num": "CI070",
+      "name": "Cálculo I",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI068"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI004",
+      "num": "CI004",
+      "name": "Prácticas Culturales",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI001",
+      "num": "CI001",
+      "name": "Taller de Lectura y Escritura",
+      "level": 1,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI073",
+      "num": "CI073",
+      "name": "Cálculo II",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI070"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI075",
+      "num": "CI075",
+      "name": "Introducción al Tratamiento de Datos",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI068",
+        "UNAJ-CI010"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI074",
+      "num": "CI074",
+      "name": "Física I",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI070"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI047",
+      "num": "CI047",
+      "name": "Inglés Aplicado a Ingeniería I",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI044",
+      "num": "CI044",
+      "name": "Elementos de la Economía",
+      "level": 2,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI003",
+        "UNAJ-CI069"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI076",
+      "num": "CI076",
+      "name": "Física II",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI073",
+        "UNAJ-CI074"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI072",
+      "num": "CI072",
+      "name": "Álgebra II",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI069"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI034",
+      "num": "CI034",
+      "name": "Seguridad e Higiene Laboral",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI021",
+        "UNAJ-CI074"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI011",
+      "num": "CI011",
+      "name": "Química General",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI074"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI045",
+      "num": "CI045",
+      "name": "Organización Industrial",
+      "level": 2,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI044"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI080",
+      "num": "CI080",
+      "name": "Física III",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI075",
+        "UNAJ-CI076"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4020",
+      "num": "I4020",
+      "name": "Electrotecnia",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI076"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI024",
+      "num": "CI024",
+      "name": "Materiales",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI011"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI078",
+      "num": "CI078",
+      "name": "Cálculo III",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI009",
+        "UNAJ-CI073",
+        "UNAJ-CI075",
+        "UNAJ-CI072"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI030",
+      "num": "CI030",
+      "name": "Ingeniería Ambiental",
+      "level": 3,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI011"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI028",
+      "num": "CI028",
+      "name": "Física IV",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI080"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI040",
+      "num": "CI040",
+      "name": "Mecánica de los Fluidos",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI080",
+        "UNAJ-CI078"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4021",
+      "num": "I4021",
+      "name": "Electrónica",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-I4020"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4002",
+      "num": "I4002",
+      "name": "Máquinas Eléctricas",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-I4020"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI037",
+      "num": "CI037",
+      "name": "Estática y Resistencia de Materiales I",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI073",
+        "UNAJ-CI024"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI048",
+      "num": "CI048",
+      "name": "Inglés Aplicado a Ingeniería II",
+      "level": 3,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI047"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4019",
+      "num": "I4019",
+      "name": "Estática y Resistencia de Materiales II",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI037"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4027",
+      "num": "I4027",
+      "name": "Mecánica Racional",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI037"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI036",
+      "num": "CI036",
+      "name": "Ingeniería Legal",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI034",
+        "UNAJ-CI030"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I7035",
+      "num": "I7035",
+      "name": "Termodinámica I",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI011"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI029",
+      "num": "CI029",
+      "name": "Probabilidad y Estadística",
+      "level": 4,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI073",
+        "UNAJ-CI075",
+        "UNAJ-CI072"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI023",
+      "num": "CI023",
+      "name": "Ingeniería, Innovación y Tecnología",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI021",
+        "UNAJ-CI003"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4028",
+      "num": "I4028",
+      "name": "Mecanismos y Elementos de Máquinas",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-I4027"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4005",
+      "num": "I4005",
+      "name": "Dispositivos e Instalaciones Eléctricas",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-I4002"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4006",
+      "num": "I4006",
+      "name": "Circuitos y Máquinas Hidroneumáticas",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI040"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4007",
+      "num": "I4007",
+      "name": "Termodinámica II",
+      "level": 4,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-I7035"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4008",
+      "num": "I4008",
+      "name": "Tecnología Mecánica",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI024",
+        "UNAJ-I4028"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4009",
+      "num": "I4009",
+      "name": "Tecnologías de Fabricación",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI024",
+        "UNAJ-CI037"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4010",
+      "num": "I4010",
+      "name": "Máquinas Térmicas",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-CI037",
+        "UNAJ-I7035"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4029",
+      "num": "I4029",
+      "name": "Generación, Transporte y Distribución de la Energía Eléctrica I",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-I4005"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4012",
+      "num": "I4012",
+      "name": "Proyecto de Máquinas",
+      "level": 5,
+      "duration": "1",
+      "correlCursada": [
+        "UNAJ-I4028"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4013",
+      "num": "I4013",
+      "name": "Mantenimiento Industrial",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-CI034",
+        "UNAJ-CI029",
+        "UNAJ-I4028",
+        "UNAJ-I4005"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-CI046",
+      "num": "CI046",
+      "name": "Automatización y Control",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-I4021",
+        "UNAJ-I4005"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4015",
+      "num": "I4015",
+      "name": "Proyecto Integrador",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-I4005",
+        "UNAJ-I4007",
+        "UNAJ-I4012"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4030",
+      "num": "I4030",
+      "name": "Generación, Transporte y Distribución de la Energía Eléctrica II",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [
+        "UNAJ-I4029"
+      ],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-I4018",
+      "num": "I4018",
+      "name": "Práctica Profesional Supervisada",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": []
+    },
+    {
+      "id": "UNAJ-EM-OPT",
+      "name": "Materia Optativa",
+      "level": 5,
+      "duration": "2",
+      "correlCursada": [],
+      "correlAprobada": [],
+      "isElectivePlaceholder": true,
+      "targetHours": 4
+    }
+  ],
+  "ELECTIVAS": {
+    "5": [
+      {
+        "id": "UNAJ-OI014",
+        "num": "OI014",
+        "name": "Energías Renovables",
+        "level": 5,
+        "duration": "2",
+        "annualHours": 4,
+        "correlCursada": [
+          "UNAJ-I4005",
+          "UNAJ-I4010"
+        ],
+        "correlAprobada": []
+      },
+      {
+        "id": "UNAJ-53",
+        "num": "53",
+        "name": "Estaciones Transformadoras",
+        "level": 5,
+        "duration": "2",
+        "annualHours": 4,
+        "correlCursada": [
+          "UNAJ-I4029"
+        ],
+        "correlAprobada": []
+      },
+      {
+        "id": "UNAJ-54",
+        "num": "54",
+        "name": "Diseño de Cañerías y Ductos",
+        "level": 5,
+        "duration": "2",
+        "annualHours": 4,
+        "correlCursada": [
+          "UNAJ-I4019"
+        ],
+        "correlAprobada": []
+      }
+    ]
+  }
+}
