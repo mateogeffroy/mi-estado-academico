@@ -8,7 +8,6 @@ import { supabase } from '../../../src/lib/supabase';
 import LogoIcono from '../../../src/components/shell/LogoIcono';
 import { ICONOS } from '../../../src/components/shell/navegacion';
 import { IconoCheck } from '../../../src/components/ui/IconoCerrar';
-import { usePlanesPorFacultad } from '../../../src/lib/catalogo/usePlanesPorFacultad';
 
 const FUNCIONES = [
   { icono: ICONOS.plan, titulo: 'Tu plan de estudios', texto: 'Marcá lo que aprobaste y cursás, y mirá qué materias destrabás.' },
@@ -58,7 +57,6 @@ function CampoClave({ label, value, onChange, autoComplete }: { label: string; v
 }
 
 export default function LoginPage() {
-  const planesPorFacultad = usePlanesPorFacultad();
   const router = useRouter();
   const [registro, setRegistro] = useState(false);
   const [email, setEmail] = useState('');
@@ -140,16 +138,6 @@ export default function LoginPage() {
             </li>
           ))}
         </ul>
-
-        <div className="login-carreras">
-          {planesPorFacultad?.map(g => (
-            <div key={g.id}>
-              <span className="etiqueta">{g.titulo}</span>
-              <p>{g.planes.map(p => p.nombre).join(' · ')}</p>
-            </div>
-          ))}
-          <p className="login-sub">¿No está tu facultad o tu carrera? Pedila en Instagram, en <a className="ui-link" href="https://www.instagram.com/miestadoacademico.com.ar/" target="_blank" rel="noopener noreferrer">@miestadoacademico.com.ar</a>.</p>
-        </div>
       </section>
 
       <section className="login-acceso">

@@ -1494,10 +1494,7 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
   color: var(--estado-cursando); background: color-mix(in srgb, var(--estado-cursando) 12%, transparent);
 }
-.login-carreras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; padding-top: 22px; border-top: 1px solid var(--border); }
-.login-carreras p:not(.login-sub) { margin-top: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
 .login-logo-movil { display: none; padding: 0; }
-.login-carreras .login-sub { grid-column: 1 / -1; }
 .login-sub { color: var(--muted); font-size: 12.5px; }
 .login-acceso { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 48px 20px; }
 .login-card { width: min(400px, 100%); padding: 28px; display: flex; flex-direction: column; gap: 18px; border-radius: 18px; }
@@ -1523,7 +1520,7 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   .login { grid-template-columns: 1fr; }
   .login-acceso { order: -1; padding-top: 72px; }
   .login-marca { border-right: none; border-top: 1px solid var(--border); padding: 36px 20px; }
-  .login-funciones, .login-carreras { grid-template-columns: 1fr; }
+  .login-funciones { grid-template-columns: 1fr; }
   .login-marca .login-logo { display: none; }
   .login-logo-movil { display: flex; }
   .login-logo-movil .shell-logo-texto { font-size: 18px; }
