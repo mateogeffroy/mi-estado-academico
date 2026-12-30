@@ -63,6 +63,21 @@ describe('construirHorarioSemanal', () => {
     expect(construirHorarioSemanal([conComision], detalles, '2').Miércoles).toEqual([]);
   });
 
+  it('una anual con horario distinto por cuatrimestre muestra cada bloque en el suyo', () => {
+    const adr = {
+      id: 'adr', name: 'Administración',
+      comisiones: [{ id: 'S41', duration: 'A', dias: [
+        { nombre: 'Martes', inicio: '18:00', fin: '20:00' },
+        { nombre: 'Viernes (1°C)', inicio: '20:30', fin: '23:00' },
+        { nombre: 'Viernes (2°C)', inicio: '21:00', fin: '23:30' },
+      ] }],
+    } as Materia;
+    const d = { adr: { notaFinal: null, dificultad: null, comision: 'S41', horariosCustom: [], eventos: [] } };
+    expect(construirHorarioSemanal([adr], d, '1').Viernes.map(b => b.inicio)).toEqual(['20:30']);
+    expect(construirHorarioSemanal([adr], d, '2').Viernes.map(b => b.inicio)).toEqual(['21:00']);
+    expect(construirHorarioSemanal([adr], d, '2').Martes.map(b => b.inicio)).toEqual(['18:00']);
+  });
+
   it('usa los horarios cargados a mano cuando la materia no tiene comisiones', () => {
     const lunes = construirHorarioSemanal([sinComisiones], detalles, '1').Lunes;
     expect(lunes.map(b => [b.materia, b.inicio, b.comision, b.cuatrimestre])).toEqual([['Psicología', '18:00', null, '1']]);

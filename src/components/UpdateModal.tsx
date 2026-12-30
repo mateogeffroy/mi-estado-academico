@@ -8,7 +8,7 @@ export const UPDATE_VERSION_KEY = 'seen_update_v4';
 
 const NOVEDADES = [
   { icono: ICONOS.inicio, texto: 'Un inicio con lo que tenés hoy y lo que viene en la semana.' },
-  { icono: ICONOS.examenes, texto: 'Exámenes y finales con cuenta regresiva.' },
+  { icono: ICONOS.examenes, texto: 'Parciales, entregas y finales en Eventos, con cuenta regresiva.' },
   { icono: ICONOS.cuatrimestre, texto: 'Armá tu cuatrimestre y mirá los choques de horario.' },
   { icono: ICONOS.opinion, texto: 'Si algo falla o tenés una idea, contanos desde "Dejanos tu opinión".' },
 ];

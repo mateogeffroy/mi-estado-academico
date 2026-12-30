@@ -4,6 +4,7 @@ import { CareerData, Materia } from '../domain/entities/Materia';
 import { DetallesMaterias, EstadoMateria, MateriasEstado } from '../domain/entities/Progreso';
 import { AccionMateria } from '../application/useCases/actualizarProgreso';
 import { calcularDesbloqueos } from '../domain/services/calcularDesbloqueos';
+import { ReactNode } from 'react';
 import PanelLateral from './materia/PanelLateral';
 
 interface MateriaDetailModalProps {
@@ -15,7 +16,12 @@ interface MateriaDetailModalProps {
   detalles: DetallesMaterias;
   careerData: CareerData;
   onCambiarEstado: (accion: AccionMateria) => void;
-  onEditarNota: () => void;
+  onEditarNota?: () => void;
+  // Segunda columna (comisiones y horarios); sin ella la ficha va a una columna.
+  segunda?: ReactNode;
+  // En Cuatrimestre: sin "Marcar como" (el estado se cambia en Plan) y con
+  // "Qué destraba" siempre a la vista, aunque la materia esté disponible.
+  sinMarcar?: boolean;
 }
 
 const ESTADO_INFO: Record<string, { label: string; color: string }> = {
@@ -38,7 +44,7 @@ const getCheckIcon = (ok: boolean) => ok
   : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>;
 
 export default function MateriaDetailModal({
-  isOpen, onClose, subject, estadoActual, materias, detalles, careerData, onCambiarEstado, onEditarNota,
+  isOpen, onClose, subject, estadoActual, materias, detalles, careerData, onCambiarEstado, onEditarNota, segunda, sinMarcar = false,
 }: MateriaDetailModalProps) {
   if (!isOpen || !subject) return null;
 
@@ -54,8 +60,8 @@ export default function MateriaDetailModal({
     return s ? s.name.replace(/\s*\(.*?\)/g, '') : id;
   };
 
-  const puedeCambiarEstado = estadoActual !== 'disabled';
-  const muestraDestraba = estadoActual === 'cursando' || estadoActual === 'cursada';
+  const puedeCambiarEstado = estadoActual !== 'disabled' && !sinMarcar;
+  const muestraDestraba = sinMarcar || estadoActual === 'cursando' || estadoActual === 'cursada';
   const { siCursada, siAprobadaAdicional } = muestraDestraba
     ? calcularDesbloqueos(subject.id, materias, careerData)
     : { siCursada: [], siAprobadaAdicional: [] };
@@ -64,6 +70,8 @@ export default function MateriaDetailModal({
 
   return (
     <PanelLateral ariaLabel={subject.name} onCerrar={onClose}>
+      <div className={segunda ? 'md-dos' : undefined}>
+      <div>
 
         <div style={{ color: 'var(--muted)', fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '4px' }}>
           {subject.num}
@@ -123,7 +131,7 @@ export default function MateriaDetailModal({
           </div>
         )}
 
-        {estadoActual === 'aprobada' && (
+        {estadoActual === 'aprobada' && onEditarNota && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: '12px', padding: '12px 14px', marginBottom: '20px' }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
               Nota final: <b style={{ color: notaFinal ? 'var(--text-strong)' : 'var(--muted)' }}>{notaFinal ?? 'sin cargar'}</b>
@@ -160,9 +168,10 @@ export default function MateriaDetailModal({
           </div>
         )}
 
-        {muestraDestraba && (siCursada.length > 0 || siAprobadaAdicional.length > 0) && (
+        {muestraDestraba && (sinMarcar || siCursada.length > 0 || siAprobadaAdicional.length > 0) && (
           <div>
             <div style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>Qué destraba</div>
+            {siCursada.length === 0 && siAprobadaAdicional.length === 0 && <p className="md-tenue" style={{ margin: 0, fontSize: '0.85rem' }}>No destraba otras materias.</p>}
             {siCursada.length > 0 && (
               <div style={{ marginBottom: '8px' }}>
                 <b style={{ display: 'block', marginBottom: '4px', fontSize: '0.85rem', opacity: 0.9 }}>Si la marcás Cursada:</b>
@@ -187,6 +196,9 @@ export default function MateriaDetailModal({
             )}
           </div>
         )}
+      </div>
+      {segunda && <div className="md-segunda">{segunda}</div>}
+      </div>
     </PanelLateral>
   );
 }

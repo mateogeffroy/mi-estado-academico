@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import IconoCerrar from '../ui/IconoCerrar';
 
@@ -36,7 +37,10 @@ export default function PanelLateral({ children, ariaLabel, onCerrar }: { childr
     };
   }, [cerrar]);
 
-  return (
+  // En un portal al body: abierto desde adentro de otro modal (agregar evento
+  // sobre la materia) no queda atrapado en la caja ni en la animación del de abajo.
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <motion.div className="panel-lateral-fondo" onMouseDown={e => e.target === e.currentTarget && cerrar()} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
       <motion.div
         ref={panel}
@@ -52,6 +56,7 @@ export default function PanelLateral({ children, ariaLabel, onCerrar }: { childr
         <button type="button" className="ui-icon-btn panel-lateral-cerrar" aria-label="Cerrar" onClick={cerrar}><IconoCerrar /></button>
         {children}
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }

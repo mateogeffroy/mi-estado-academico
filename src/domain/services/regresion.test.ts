@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { evaluarCorrelatividades } from './evaluarCorrelatividades';
 import { calcularEstadisticas } from './calcularEstadisticas';
-import { getCareerData } from '../../lib/data/registry';
+import { getCareerData } from '../../lib/catalogo/cliente';
+import { registrarPlanesReales } from '../../lib/catalogo/planesReales';
+
+registrarPlanesReales();
 
 // Corre las funciones puras contra el catálogo real (no una fixture) para
 // detectar cualquier diferencia de comportamiento frente a la lógica

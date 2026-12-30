@@ -55,6 +55,9 @@ const diaValido = (texto: string): Dia | null => {
   return DIAS.includes(d) ? d : null;
 };
 
+// "Viernes (1°C)" -> '1'; sin aclaración, null (vale la duración de la comisión).
+export const cuatriDelDia = (nombre: string): '1' | '2' | null => (nombre.match(/\(([12])\s*[°º]\s*C\)/)?.[1] as '1' | '2' | undefined) ?? null;
+
 const fueraDeCuatri = (c: '1' | '2' | 'A', cuatri: '1' | '2') => c !== 'A' && c !== cuatri;
 
 export function construirHorarioSemanal(
@@ -74,8 +77,11 @@ export function construirHorarioSemanal(
       const c = (comision.duration ?? 'A') as '1' | '2' | 'A';
       if (fueraDeCuatri(c, cuatri)) continue;
       for (const d of comision.dias) {
+        // Una anual puede cambiar de horario según el cuatrimestre: "Viernes (1°C)".
+        const delDia = cuatriDelDia(d.nombre) ?? c;
+        if (fueraDeCuatri(delDia, cuatri)) continue;
         const dia = diaValido(d.nombre);
-        if (dia) horario[dia].push({ id: `${m.id}-${d.nombre}`, materiaId: m.id, materia, dia, inicio: d.inicio, fin: d.fin, comision: comision.id, cuatrimestre: c });
+        if (dia) horario[dia].push({ id: `${m.id}-${d.nombre}`, materiaId: m.id, materia, dia, inicio: d.inicio, fin: d.fin, comision: comision.id, cuatrimestre: delDia });
       }
     } else {
       for (const h of detalle?.horariosCustom ?? []) {

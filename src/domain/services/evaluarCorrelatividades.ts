@@ -1,5 +1,6 @@
 import { CareerData } from '../entities/Materia';
 import { MateriasEstado } from '../entities/Progreso';
+import { aplicaPlanHoras } from './planHoras';
 
 type EstadoPlaceholder = 'available' | 'cursando' | 'aprobada';
 
@@ -57,6 +58,12 @@ export function evaluarCorrelatividades(estadosActuales: MateriasEstado, careerD
         huboCambios = true;
       }
     });
+  }
+
+  // Plan de horas (ver planHoras.ts): con pocas horas por regularizar se
+  // puede cursar todo, así que nada queda bloqueado por correlativas.
+  if (aplicaPlanHoras(careerData, estados)) {
+    for (const id of Object.keys(estados)) if (estados[id] === 'disabled') estados[id] = 'available';
   }
 
   return estados;

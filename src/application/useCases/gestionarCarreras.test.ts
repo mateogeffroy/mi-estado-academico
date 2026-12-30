@@ -1,8 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { registrarPlanesReales } from '../../lib/catalogo/planesReales';
 import { agregarCarrera, borrarCarrera } from './gestionarCarreras';
 import { CarrerasRepository } from '../ports/CarrerasRepository';
 import { ProgresoRepository } from '../ports/ProgresoRepository';
 import { EventosRepository } from '../ports/EventosRepository';
+
+beforeAll(registrarPlanesReales);
 
 // Fakes en memoria de los tres puertos que usa el borrado en cascada.
 // borrarPorPrefijo/borrarCarrera devuelven { error } en vez de tirar,

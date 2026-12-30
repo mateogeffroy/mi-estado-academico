@@ -9,13 +9,20 @@ import UpdateModal, { UPDATE_VERSION_KEY } from './UpdateModal';
 import Avatar from './Avatar';
 import { supabase } from '../lib/supabase';
 import { feedbackPort } from '../infrastructure/repositorios';
-import Sidebar from './shell/Sidebar';
+import Sidebar, { Logo } from './shell/Sidebar';
 import BottomTabs from './shell/BottomTabs';
 import Buscador, { useAtajoBuscar } from './shell/Buscador';
 import PantallaCarga from './shell/PantallaCarga';
 import { usePlan } from '../context/PlanContext';
 import IconoCerrar from './ui/IconoCerrar';
 import PanelLateral from './materia/PanelLateral';
+import PanelInstalar from './instalar/PanelInstalar';
+import { leerSesion } from '../infrastructure/offline/sesion';
+import { borrarCopias } from '../infrastructure/offline/copiaLocal';
+import { useSinConexion } from './useSinConexion';
+import { useInstalar } from './instalar/useInstalar';
+
+const INSTALAR_OFRECIDO = 'instalar_ofrecido';
 
 const esRutaPublica = (path: string) =>
   path === '/login' ||
@@ -45,6 +52,26 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   const [buscadorAbierto, setBuscadorAbierto] = useState(false);
   const abrirBuscador = useCallback(() => setBuscadorAbierto(true), []);
   useAtajoBuscar(abrirBuscador);
+  const { esApp } = useInstalar();
+  const [instalarAbierto, setInstalarAbierto] = useState(false);
+  const sinConexion = useSinConexion();
+  useEffect(() => {
+    // Solo en producción: en desarrollo la caché taparía los cambios del código.
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(e => Sentry.captureException(e));
+    }
+  }, []);
+  // La instalación se ofrece sola una única vez, en el navegador, cuando ya
+  // hay sesión y no está abierto el aviso de novedades. Después, solo desde
+  // el botón «Instalar la app».
+  useEffect(() => {
+    if (!hasSession || esApp || isUpdateModalOpen || localStorage.getItem(INSTALAR_OFRECIDO)) return;
+    const t = setTimeout(() => {
+      localStorage.setItem(INSTALAR_OFRECIDO, '1');
+      setInstalarAbierto(true);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [hasSession, esApp, isUpdateModalOpen]);
 
 
   useEffect(() => {
@@ -71,7 +98,9 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   }, []);
 
   const fetchUserData = async () => {
+    // getUser va a la red; sin conexión alcanza con el usuario de la sesión guardada.
     const { data } = await supabase.auth.getUser();
+    data.user ??= (await leerSesion(supabase))?.user ?? null;
     if (data.user) {
       const fullName = data.user.user_metadata?.full_name || data.user.email || 'Usuario';
       const avatarUrl = data.user.user_metadata?.avatar_url || '';
@@ -93,7 +122,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
     const checkAccess = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const session = await leerSesion(supabase);
         if (!isMounted) return;
 
         setHasSession(!!session);
@@ -152,6 +181,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    borrarCopias();
     window.location.href = '/login';
   };
 
@@ -237,14 +267,20 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
         }}
       />
 
+      {sinConexion && hasSession && (
+        <div className="aviso-sin-conexion" role="status">Sin conexión: lo que cambies se guarda en este dispositivo y se sube solo cuando vuelva la conexión.</div>
+      )}
+      {instalarAbierto && <PanelInstalar onCerrar={() => setInstalarAbierto(false)} />}
+
       {hasSession ? (
         <div className="app-shell">
-          <Sidebar cuenta={cuenta} tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onBuscar={abrirBuscador} />
+          <Sidebar cuenta={cuenta} tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onBuscar={abrirBuscador} onInstalar={esApp ? undefined : () => setInstalarAbierto(true)} />
           <div className="workspace">
+            <div className="shell-marca-movil"><Logo /></div>
             {children}
             {pie}
           </div>
-          <BottomTabs tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onSalir={handleLogout} onBuscar={abrirBuscador} />
+          <BottomTabs tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onSalir={handleLogout} onBuscar={abrirBuscador} onInstalar={esApp ? undefined : () => setInstalarAbierto(true)} />
           <Buscador abierto={buscadorAbierto} onCerrar={() => setBuscadorAbierto(false)} />
         </div>
       ) : (

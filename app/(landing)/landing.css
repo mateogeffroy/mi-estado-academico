@@ -1,0 +1,257 @@
+/* Landing de miestadoacademico.com.ar. Usa los tokens y componentes de la app
+   (globals.css, tema oscuro). Las secciones alternan hoja cuadriculada y rayada.
+   Todo con prefijo lp- para no cruzarse con la app. */
+
+:root {
+  --lp-papel: var(--bg);
+  --lp-linea: rgba(31, 42, 68, 0.07);
+  --lp-margen-rojo: rgba(244, 63, 94, 0.22);
+  --lp-tinta: var(--text-strong);
+  --lp-tinta-2: var(--text);
+  --lp-hoja: var(--panel);
+  --lp-aprobada: var(--estado-aprobada);
+  --lp-cursada: var(--estado-cursada);
+  --lp-cursando: var(--estado-cursando);
+  --lp-borde: var(--border);
+  --lp-display: var(--font-logo);
+  --lp-texto: var(--font-sans);
+  --lp-ancho: 1180px;
+  --lp-margen: clamp(20px, 5vw, 56px);
+}
+.dark { --lp-linea: rgba(255, 255, 255, 0.045); }
+
+/* Escala de computadora (ver layout.tsx); pisa la escala por escalones de la app. */
+html.lp-html { zoom: var(--lp-zoom, 1); }
+
+.lp-body {
+  position: relative;
+  display: block;
+  color: var(--lp-tinta);
+  background: var(--lp-papel);
+  font: 400 17px/1.6 var(--lp-texto), system-ui, sans-serif;
+}
+
+/* Cada sección ocupa todo el ancho (para su hoja de fondo) y centra su contenido. */
+.lp-sec { padding-inline: max(var(--lp-margen), calc((100% - var(--lp-ancho)) / 2 + var(--lp-margen))); }
+main > .lp-sec:nth-child(odd) {
+  background-image:
+    linear-gradient(var(--lp-linea) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lp-linea) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+main > .lp-sec:nth-child(even) {
+  background-image:
+    linear-gradient(90deg, transparent 72px, var(--lp-margen-rojo) 72px, var(--lp-margen-rojo) 73.5px, transparent 73.5px),
+    repeating-linear-gradient(transparent 0 31px, var(--lp-linea) 31px 32px);
+}
+
+.lp-body a { color: inherit; }
+.lp-body :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Garabatos en los márgenes */
+.lp-garabatos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.lp-garabatos img, .lp-garabato-texto { position: absolute; opacity: 0.6; }
+@media (max-width: 1099px) { .lp-garabatos { display: none; } }
+main, footer { position: relative; z-index: 1; }
+/* El <main> de la app tiene ancho máximo y padding propios: acá no. */
+.lp-body main { max-width: none; margin: 0; padding: 0 !important; }
+main > .lp-sec { position: relative; }
+
+/* Barra */
+.lp-barra {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); transition: transform 0.25s ease;
+}
+.lp-barra[data-oculta] { transform: translateY(-100%); }
+.lp-barra-acciones { display: flex; align-items: center; gap: 12px; }
+.lp-tema { width: 38px; height: 38px; color: var(--text-strong); }
+/* En la barra lateral de la app el logo lleva 16 px abajo; acá va centrado. */
+.lp-barra .shell-logo { text-decoration: none; padding: 0; }
+.lp-entrar-chico {
+  font-weight: 600; text-decoration: none; padding: 8px 16px; font-size: 0.95rem;
+  border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent) !important;
+}
+.lp-entrar-chico:hover { background: var(--accent); color: var(--on-ink) !important; }
+
+/* Hero */
+.lp-hero { padding-top: clamp(48px, 12vh, 140px); padding-bottom: clamp(56px, 10vh, 120px); }
+.lp-titular {
+  margin: 0;
+  font: 800 clamp(2.4rem, 6.2vw, 5.6rem)/0.95 var(--lp-display);
+  letter-spacing: -0.035em;
+}
+.lp-titular.chico { font-size: clamp(2.6rem, 7vw, 6rem); max-width: none; }
+.lp-hero-pie {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 32px 56px; margin-top: clamp(32px, 6vh, 64px);
+}
+.lp-bajada { margin: 0; max-width: 36rem; font-size: 1.2rem; color: var(--lp-tinta-2); }
+.lp-cta { display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; color: var(--lp-tinta-2); }
+.lp-boton {
+  display: inline-block; align-self: flex-start;
+  padding: 16px 30px; border-radius: 999px;
+  background: var(--accent); color: var(--on-ink) !important;
+  font-weight: 600; font-size: 1.05rem; text-decoration: none;
+  transition: transform 0.15s ease;
+}
+.lp-boton:hover { transform: translateY(-2px); }
+
+/* Recorrido: el plan que se completa */
+.lp-recorrido {
+  display: grid; grid-template-columns: minmax(300px, 1fr) 2fr; align-items: center; gap: 48px;
+  padding-top: clamp(56px, 10vh, 110px); padding-bottom: clamp(56px, 10vh, 110px);
+}
+.lp-anio {
+  margin: 0; font: 800 clamp(1.6rem, 2.1vw, 2.1rem)/1.1 var(--lp-display); letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.lp-recorrido-bajada { margin: 18px 0 0; max-width: 24rem; min-height: 5.2em; color: var(--lp-tinta-2); font-size: 1.08rem; }
+.lp-contador { margin: 24px 0 0; font-size: 0.95rem; }
+.lp-contador b { font: 700 1.6rem/1 var(--lp-display); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.lp-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 0.85rem; color: var(--lp-tinta-2); }
+.lp-leyenda li { display: inline-flex; align-items: center; gap: 7px; }
+.lp-leyenda li::before { content: ''; width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--lp-borde); }
+.lp-leyenda .aprobada::before { background: var(--lp-aprobada); border-color: var(--lp-aprobada); }
+.lp-leyenda .cursada::before { background: var(--lp-cursada); border-color: var(--lp-cursada); }
+.lp-leyenda .cursando::before { background: var(--lp-cursando); border-color: var(--lp-cursando); }
+.lp-leyenda .pendiente::before { background: var(--available); border-color: var(--available-border); }
+.lp-leyenda .bloqueada::before { background: var(--disabled); border-color: var(--disabled-border); }
+.lp-ejemplo { margin: 18px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+.lp-plan {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+  padding: 18px; border-radius: 18px; background: var(--bg); border: 1px solid var(--lp-borde);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.6);
+  font-size: 13px; line-height: 1.55; color: var(--text);
+}
+.lp-plan .year-panel-header { margin-bottom: 10px; }
+.lp-plan .subject-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lp-plan .subject-card { width: 100%; min-height: 66px; padding: 9px 12px; }
+/* La materia que se acaba de destrabar se ilumina un momento. */
+.lp-plan .subject-card.lp-destrabada { animation: lp-destrabe 0.9s ease-out; }
+@keyframes lp-destrabe {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); transform: scale(1.04); }
+  100% { box-shadow: 0 0 0 10px transparent; transform: scale(1); }
+}
+
+/* Módulos */
+.lp-funciones, .lp-planes, .lp-cierre { padding-top: clamp(72px, 12vh, 140px); padding-bottom: clamp(40px, 6vh, 72px); }
+.lp-h2 {
+  margin: 0 0 clamp(32px, 6vh, 56px); max-width: 16ch;
+  font: 800 clamp(1.8rem, 5vw, 3.8rem)/1 var(--lp-display); letter-spacing: -0.025em;
+}
+.lp-funcion {
+  display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px 56px; align-items: center;
+  padding: 48px 0; border-top: 1px solid var(--border);
+}
+.lp-funcion-texto h3 { margin: 0 0 12px; font: 700 1.6rem/1.15 var(--lp-display); letter-spacing: -0.01em; color: var(--text-strong); }
+.lp-funcion-texto p { margin: 0; max-width: 30rem; color: var(--lp-tinta-2); }
+/* Los componentes de la app van a su tamaño de siempre (13px). */
+.lp-modulo { font-size: 13px; line-height: 1.55; color: var(--text); min-width: 0; }
+.lp-modulo-pila { display: grid; gap: 14px; }
+/* Lo que no entra a lo ancho (horario, barra de la carrera) scrollea dentro del panel. */
+.lp-modulo .panel { overflow-x: auto; }
+/* La lista de lo que destrabás puede ser larga: scrollea dentro del panel. */
+.lp-modulo .sim { max-height: 440px; overflow-y: auto; }
+
+/* Celular */
+.lp-movil {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 40px 72px;
+  padding-top: clamp(72px, 12vh, 140px); padding-bottom: clamp(72px, 12vh, 140px);
+}
+.lp-celular {
+  width: 330px; padding: 12px; border-radius: 46px; background: #05070a;
+  box-shadow: 0 0 0 1.5px #2a303b, 0 30px 70px -30px rgba(0, 0, 0, 0.7);
+}
+.lp-celular-pantalla {
+  position: relative; height: 640px; border-radius: 36px; overflow: hidden;
+  background: var(--bg); display: flex; flex-direction: column;
+  font-size: 13px; line-height: 1.55; color: var(--text);
+}
+.lp-celular-pantalla::before {
+  content: ''; position: absolute; top: 10px; left: 50%; width: 90px; height: 24px;
+  transform: translateX(-50%); border-radius: 999px; background: #05070a;
+}
+.lp-celular-cabecera {
+  display: flex; align-items: center; gap: 10px; padding: 48px 18px 12px;
+  font: 700 1.15rem/1 var(--font-sans); color: var(--text-strong);
+}
+.lp-celular-contenido { flex: 1; display: grid; align-content: start; gap: 14px; padding: 0 14px; overflow: hidden; }
+.lp-celular-tabs {
+  display: flex; padding: 8px 0 18px; background: var(--sidebar); border-top: 1px solid var(--border);
+}
+.lp-celular-tabs span {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+}
+.lp-celular-tabs span.activa { color: var(--text-strong); }
+
+/* Planes */
+.lp-planes-grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px 64px; }
+.lp-planes-grilla h3 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font: 700 1.3rem/1.2 var(--lp-display); }
+.lp-planes-grilla ul { margin: 0; padding: 0; list-style: none; columns: 1; }
+.lp-planes-grilla li { padding: 6px 0; }
+.lp-planes-grilla li span { color: var(--lp-tinta-2); font-size: 0.9rem; white-space: nowrap; }
+.lp-planes-nota { margin: 36px 0 0; font-weight: 500; }
+
+/* Cierre y pie */
+.lp-cierre { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: clamp(72px, 12vh, 140px); }
+.lp-planes-nota a { color: var(--accent); }
+.lp-pie {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px;
+  width: calc(100% - 2 * var(--lp-margen)); max-width: calc(var(--lp-ancho) - 2 * var(--lp-margen));
+  margin: 0 auto; padding: 28px 0 40px;
+  border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--lp-tinta-2);
+}
+.lp-pie nav { display: flex; flex-wrap: wrap; gap: 20px; }
+
+@media (max-width: 1099px) {
+  .lp-recorrido { grid-template-columns: 1fr; gap: 24px; }
+  .lp-plan { grid-template-columns: 1fr; padding: 12px; border-radius: 14px; }
+  .lp-funcion { grid-template-columns: 1fr; padding: 36px 0; gap: 20px; }
+  .lp-movil { grid-template-columns: 1fr; justify-items: center; }
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .lp-body { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  :root { --lp-margen: 18px; }
+  /* La app pone header { padding: 0 16px !important } en pantallas chicas. */
+  .lp-barra { padding: 12px var(--lp-margen) !important; }
+  .lp-barra .logo-icono { width: 30px; height: 30px; }
+  .lp-barra .shell-logo-texto { font-size: 0.82rem; }
+  .lp-barra-acciones { gap: 6px; }
+  .lp-tema { width: 34px; height: 34px; }
+  .lp-entrar-chico { padding: 6px 14px; font-size: 0.88rem; }
+  .lp-hero { padding-top: 40px; padding-bottom: 48px; }
+  .lp-titular { font-size: clamp(1.9rem, 9vw, 2.6rem); line-height: 1.02; overflow-wrap: anywhere; }
+  .lp-titular br { display: none; }
+  .lp-hero-pie { margin-top: 24px; gap: 24px; }
+  .lp-bajada { font-size: 1.02rem; }
+  .lp-boton { padding: 14px 24px; font-size: 1rem; }
+  .lp-h2 { font-size: clamp(1.7rem, 8vw, 2.2rem); margin-bottom: 20px; }
+  .lp-recorrido { padding-top: 48px; padding-bottom: 48px; }
+  .lp-plan { padding: 10px; }
+  .lp-plan .subject-card { min-height: 58px; padding: 8px 10px; }
+  .lp-funcion-texto h3 { font-size: 1.3rem; }
+  .lp-funciones, .lp-planes, .lp-cierre, .lp-movil { padding-top: 56px; }
+  .lp-movil { padding-bottom: 56px; }
+  .lp-celular { width: min(330px, 100%); }
+  .lp-celular-pantalla { height: 600px; }
+  .lp-planes-grilla { gap: 28px; }
+  .lp-cierre .lp-titular { font-size: clamp(2rem, 10vw, 2.8rem); }
+  /* Las líneas del margen del cuaderno van más pegadas al borde. */
+  main > .lp-sec:nth-child(even) {
+    background-image:
+      linear-gradient(90deg, transparent 10px, var(--lp-margen-rojo) 10px, var(--lp-margen-rojo) 11.5px, transparent 11.5px),
+      repeating-linear-gradient(transparent 0 31px, var(--lp-linea) 31px 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-boton { transition: none; }
+  .lp-plan .subject-card.lp-destrabada { animation: none; }
+  .lp-boton:hover { transform: none; }
+}

@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { usePlan } from '../../context/PlanContext';
 import { useCursada } from '../../context/useCursada';
 import { eventosRepository } from '../../infrastructure/repositorios';
-import { agregarEvento } from '../../application/useCases/gestionarEventos';
-import { TipoEvento } from '../../domain/entities/Progreso';
+import { actualizarEvento, agregarEvento } from '../../application/useCases/gestionarEventos';
+import { EventoAcademico, TipoEvento } from '../../domain/entities/Progreso';
 import { ETIQUETA_TIPO } from '../../domain/services/eventos';
 import { diaDeLaSemana, fechaISO, parseFechaLocal } from '../../domain/services/agenda';
 import { getCuatrimestreActual } from '../../lib/data/calendario';
@@ -19,18 +19,19 @@ interface FormEventoProps {
   materiaId?: string; // fijo (panel de materia); si falta, se elige de `materias`
   materias?: OpcionSelect<string>[];
   tipoInicial?: TipoEvento;
+  evento?: EventoAcademico; // si viene, el formulario edita ese evento
   onListo: () => void;
 }
 
-// Alta de examen/entrega. Lo usan el detalle de materia y la pantalla Exámenes.
+// Alta y edición de examen/entrega. Lo usan el detalle de materia y la pantalla Exámenes.
 // Sin hora, toma la de la clase de esa materia ese día, si cursa ese día.
-export default function FormEvento({ materiaId, materias = [], tipoInicial = 'parcial', onListo }: FormEventoProps) {
+export default function FormEvento({ materiaId, materias = [], tipoInicial = 'parcial', evento, onListo }: FormEventoProps) {
   const { actualizarDetalleMateria, user } = usePlan();
   const [materia, setMateria] = useState<string | null>(materiaId ?? null);
-  const [nombre, setNombre] = useState('');
-  const [tipo, setTipo] = useState<TipoEvento>(tipoInicial);
-  const [fecha, setFecha] = useState(fechaISO(new Date()));
-  const [hora, setHora] = useState('');
+  const [nombre, setNombre] = useState(evento?.nombre ?? '');
+  const [tipo, setTipo] = useState<TipoEvento>(evento?.tipo ?? tipoInicial);
+  const [fecha, setFecha] = useState(evento?.fecha ?? fechaISO(new Date()));
+  const [hora, setHora] = useState(evento?.hora ?? '');
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
@@ -46,8 +47,14 @@ export default function FormEvento({ materiaId, materias = [], tipoInicial = 'pa
     if (!fecha) return setError('Elegí la fecha.');
     setGuardando(true);
     try {
-      const creado = await agregarEvento(user.id, { materiaId: materia, nombre: nombre.trim(), tipo, fecha, hora: hora || horaDeClase, nota: null }, eventosRepository);
-      await actualizarDetalleMateria(materia, d => ({ ...d, eventos: [...(d.eventos ?? []), creado] }));
+      const datos = { nombre: nombre.trim(), tipo, fecha, hora: hora || horaDeClase };
+      if (evento) {
+        await actualizarEvento(user.id, evento.id, datos, eventosRepository);
+        await actualizarDetalleMateria(materia, d => ({ ...d, eventos: (d.eventos ?? []).map(x => (x.id === evento.id ? { ...x, ...datos } : x)) }));
+      } else {
+        const creado = await agregarEvento(user.id, { materiaId: materia, ...datos, nota: null }, eventosRepository);
+        await actualizarDetalleMateria(materia, d => ({ ...d, eventos: [...(d.eventos ?? []), creado] }));
+      }
       onListo();
     } catch {
       setError('No pudimos guardarlo. Probá de nuevo en un momento.');
@@ -88,7 +95,7 @@ export default function FormEvento({ materiaId, materias = [], tipoInicial = 'pa
         </span>
       </div>
       {error && <p role="alert" className="ui-error">{error}</p>}
-      <button type="submit" className="boton" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>
+      <button type="submit" className="boton" disabled={guardando}>{guardando ? 'Guardando…' : evento ? 'Guardar cambios' : 'Guardar'}</button>
     </form>
   );
 }

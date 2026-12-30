@@ -57,9 +57,15 @@ export class SupabaseEventosRepository implements EventosRepository {
   async crearEvento(userId: string, evento: Omit<EventoAcademico, 'id'>): Promise<EventoAcademico> {
     // El id se genera del lado del cliente porque la tabla existente no
     // tiene un default de servidor (ver ARCHITECTURE.md).
-    const id = crypto.randomUUID();
-    const { error } = await this.client.from('usuario_eventos').insert({
-      id,
+    const conId = { id: crypto.randomUUID(), ...evento };
+    await this.guardarEventoConId(userId, conId);
+    return conId;
+  }
+
+  // Upsert por id: mandarlo dos veces (un reintento sin conexión) no lo duplica.
+  async guardarEventoConId(userId: string, evento: EventoAcademico): Promise<void> {
+    const { error } = await this.client.from('usuario_eventos').upsert({
+      id: evento.id,
       user_id: userId,
       materia_id: evento.materiaId,
       nombre: evento.nombre,
@@ -69,7 +75,6 @@ export class SupabaseEventosRepository implements EventosRepository {
       nota: evento.nota,
     });
     if (error) throw new Error(`No se pudo agendar el evento: ${error.message}`);
-    return { id, ...evento };
   }
 
   async borrarEvento(userId: string, eventoId: string): Promise<void> {
