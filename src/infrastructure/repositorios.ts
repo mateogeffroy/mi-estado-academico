@@ -5,11 +5,9 @@ import { supabase } from '../lib/supabase';
 import { SupabaseDificultadRepository } from './supabase/SupabaseDificultadRepository';
 import { SupabaseAuthAdapter } from './supabase/SupabaseAuthAdapter';
 import { HttpFeedbackAdapter } from './http/HttpFeedbackAdapter';
-import { CarrerasConCopia, EventosConCopia, ProgresoConCopia } from './offline/repositoriosConCopia';
+import { crearRepositoriosConCopia } from './offline/repositoriosConCopia';
 
-export const progresoRepository = new ProgresoConCopia(supabase);
-export const carrerasRepository = new CarrerasConCopia(supabase);
-export const eventosRepository = new EventosConCopia(supabase);
+export const { progresoRepository, carrerasRepository, eventosRepository } = crearRepositoriosConCopia(supabase);
 export const dificultadRepository = new SupabaseDificultadRepository(supabase);
 export const authPort = new SupabaseAuthAdapter(supabase);
 export const feedbackPort = new HttpFeedbackAdapter();

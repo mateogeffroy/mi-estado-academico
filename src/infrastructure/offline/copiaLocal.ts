@@ -12,13 +12,22 @@ export function esFallaDeRed(e: unknown): boolean {
   return /failed to fetch|networkerror|load failed|fetch failed/i.test(msj);
 }
 
+export function leerCopia<T>(userId: string, nombre: string): T | null {
+  const guardada = localStorage.getItem(clave(userId, nombre));
+  return guardada === null ? null : (JSON.parse(guardada) as T);
+}
+
+export function guardarCopia(userId: string, nombre: string, valor: unknown): void {
+  try { localStorage.setItem(clave(userId, nombre), JSON.stringify(valor)); } catch { /* sin espacio: sigue sin copia */ }
+}
+
 export async function conCopia<T>(userId: string, nombre: string, traer: () => Promise<T>): Promise<T> {
   try {
     // Sin red ni se intenta: con la sesión vencida, cada consulta esperaría
     // ~30 s a que Supabase la renueve antes de fallar.
     if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('Failed to fetch: sin conexión');
     const valor = await traer();
-    try { localStorage.setItem(clave(userId, nombre), JSON.stringify(valor)); } catch { /* sin espacio: sigue sin copia */ }
+    guardarCopia(userId, nombre, valor);
     return valor;
   } catch (e) {
     const guardada = esFallaDeRed(e) ? localStorage.getItem(clave(userId, nombre)) : null;
