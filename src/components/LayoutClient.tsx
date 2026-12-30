@@ -16,6 +16,10 @@ import PantallaCarga from './shell/PantallaCarga';
 import { usePlan } from '../context/PlanContext';
 import IconoCerrar from './ui/IconoCerrar';
 import PanelLateral from './materia/PanelLateral';
+import PanelInstalar from './instalar/PanelInstalar';
+import { useInstalar } from './instalar/useInstalar';
+
+const INSTALAR_OFRECIDO = 'instalar_ofrecido';
 
 const esRutaPublica = (path: string) =>
   path === '/login' ||
@@ -45,6 +49,19 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   const [buscadorAbierto, setBuscadorAbierto] = useState(false);
   const abrirBuscador = useCallback(() => setBuscadorAbierto(true), []);
   useAtajoBuscar(abrirBuscador);
+  const { esApp } = useInstalar();
+  const [instalarAbierto, setInstalarAbierto] = useState(false);
+  // La instalación se ofrece sola una única vez, en el navegador, cuando ya
+  // hay sesión y no está abierto el aviso de novedades. Después, solo desde
+  // el botón «Instalar la app».
+  useEffect(() => {
+    if (!hasSession || esApp || isUpdateModalOpen || localStorage.getItem(INSTALAR_OFRECIDO)) return;
+    const t = setTimeout(() => {
+      localStorage.setItem(INSTALAR_OFRECIDO, '1');
+      setInstalarAbierto(true);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [hasSession, esApp, isUpdateModalOpen]);
 
 
   useEffect(() => {
@@ -237,15 +254,17 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
         }}
       />
 
+      {instalarAbierto && <PanelInstalar onCerrar={() => setInstalarAbierto(false)} />}
+
       {hasSession ? (
         <div className="app-shell">
-          <Sidebar cuenta={cuenta} tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onBuscar={abrirBuscador} />
+          <Sidebar cuenta={cuenta} tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onBuscar={abrirBuscador} onInstalar={esApp ? undefined : () => setInstalarAbierto(true)} />
           <div className="workspace">
             <div className="shell-marca-movil"><Logo /></div>
             {children}
             {pie}
           </div>
-          <BottomTabs tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onSalir={handleLogout} onBuscar={abrirBuscador} />
+          <BottomTabs tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onSalir={handleLogout} onBuscar={abrirBuscador} onInstalar={esApp ? undefined : () => setInstalarAbierto(true)} />
           <Buscador abierto={buscadorAbierto} onCerrar={() => setBuscadorAbierto(false)} />
         </div>
       ) : (

@@ -13,11 +13,12 @@ interface BottomTabsProps {
   onOpinion: () => void;
   onSalir: () => void;
   onBuscar?: () => void;
+  onInstalar?: () => void;
 }
 
 const PRINCIPALES = ['inicio', 'horario', 'examenes', 'plan'];
 
-export default function BottomTabs({ tema, onTema, onOpinion, onSalir, onBuscar }: BottomTabsProps) {
+export default function BottomTabs({ tema, onTema, onOpinion, onSalir, onBuscar, onInstalar }: BottomTabsProps) {
   const pathname = usePathname();
   const badges = useBadges();
   const [mas, setMas] = useState(false);
@@ -69,6 +70,9 @@ export default function BottomTabs({ tema, onTema, onOpinion, onSalir, onBuscar 
               {secundarias.map(s => (
                 <Link key={s.href} href={s.href} onClick={cerrar} className={`shell-nav-item${esActiva(s.href, pathname) ? ' activa' : ''}`}>{s.icono}<span>{s.label}</span></Link>
               ))}
+              {onInstalar && (
+                <button type="button" className="shell-nav-item" onClick={() => { setMas(false); onInstalar(); }}>{ICONOS.instalar}<span>Instalar la app</span></button>
+              )}
               <button type="button" className="shell-nav-item" onClick={onTema}>{tema === 'dark' ? ICONOS.sol : ICONOS.luna}<span>{tema === 'dark' ? 'Tema claro' : 'Tema oscuro'}</span></button>
               <button type="button" className="shell-nav-item" onClick={() => { setMas(false); onOpinion(); }}>{ICONOS.opinion}<span>Dejanos tu opinión</span></button>
               <button type="button" className="shell-nav-item peligro" onClick={onSalir}>{ICONOS.salir}<span>Cerrar sesión</span></button>
