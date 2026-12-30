@@ -9,7 +9,7 @@ import UpdateModal, { UPDATE_VERSION_KEY } from './UpdateModal';
 import Avatar from './Avatar';
 import { supabase } from '../lib/supabase';
 import { feedbackPort } from '../infrastructure/repositorios';
-import Sidebar from './shell/Sidebar';
+import Sidebar, { Logo } from './shell/Sidebar';
 import BottomTabs from './shell/BottomTabs';
 import Buscador, { useAtajoBuscar } from './shell/Buscador';
 import PantallaCarga from './shell/PantallaCarga';
@@ -241,6 +241,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
         <div className="app-shell">
           <Sidebar cuenta={cuenta} tema={tema} onTema={alternarTema} onOpinion={abrirOpinion} onBuscar={abrirBuscador} />
           <div className="workspace">
+            <div className="shell-marca-movil"><Logo /></div>
             {children}
             {pie}
           </div>
