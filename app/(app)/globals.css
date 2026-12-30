@@ -709,13 +709,9 @@ div > div:nth-child(7n) .calendar-tooltip-card::after { left: auto; right: 15px;
    RESPONSIVE — TABLET (≤ 900px)
    ============================================================ */
 @media (max-width: 900px) {
-  :root { --header-height: 64px; }
-
   .desktop-only { display: none !important; }
   .mobile-only  { display: flex !important; }
 
-  header { padding: 0 16px !important; }
-  header > div { padding: 0 !important; }
   .subtitle { display: none; }
 
   .main-logo { flex-direction: column !important; line-height: 1.1 !important; gap: 1px; }
@@ -1008,7 +1004,12 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   padding: 14px 12px calc(var(--tabbar-total) + 8px); display: flex; flex-direction: column; gap: 2px;
 }
 
+/* En el celular no está la sidebar: el logo va arriba de cada pantalla. */
+.shell-marca-movil { display: none; }
 @media (max-width: 767px) {
+  .shell-marca-movil { display: flex; padding: 14px 16px 0; }
+  .shell-marca-movil .shell-logo { padding: 0; }
+  .inicio-fecha { white-space: normal; font-size: 19px; }
   .shell-sidebar { display: none; }
   .pantalla { padding: 18px 16px 32px; }
   .shell-footer { padding: 18px 16px calc(18px + var(--tabbar-total)); }
