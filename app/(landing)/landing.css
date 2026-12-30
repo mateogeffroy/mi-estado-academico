@@ -50,7 +50,7 @@ main > .lp-sec:nth-child(even) {
 
 /* Garabatos en los márgenes */
 .lp-garabatos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-.lp-garabatos img { position: absolute; opacity: 0.6; }
+.lp-garabatos img, .lp-garabato-texto { position: absolute; opacity: 0.6; }
 @media (max-width: 1099px) { .lp-garabatos { display: none; } }
 main, footer { position: relative; z-index: 1; }
 /* El <main> de la app tiene ancho máximo y padding propios: acá no. */

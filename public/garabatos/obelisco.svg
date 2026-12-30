@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#7aa6f2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Obelisco en lapicera: la aguja, la punta, la ventanita y el piso. -->
+  <g stroke-dasharray="24 3 16 4 10 3">
+    <path d="M44 88 L46.5 20 L50 11 L53.5 20 L56 88" />
+    <path d="M46.5 20 L53.5 20" opacity="0.6" />
+  </g>
+  <path d="M49 25 L51 25 L51 29 L49 29 Z" stroke-width="2" />
+  <path d="M30 88 C42 87 58 89 72 88" stroke-dasharray="12 3 7 3" />
+  <path d="M47 50 C47.5 58 47.5 68 47 80" opacity="0.45" stroke-dasharray="5 4" />
+</svg>

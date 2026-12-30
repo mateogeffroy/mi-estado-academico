@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Mancha de yerba: un solo color, transparente y de borde irregular, sin trazo. -->
+  <path fill="#7fae3e" fill-opacity="0.45" d="M40 18 C46 12 52 20 58 17 C64 14 66 22 72 24 C80 26 77 34 83 38 C90 42 84 49 87 55 C91 63 82 64 80 71 C78 77 85 83 79 86 C73 89 70 81 63 83 C56 85 55 93 47 90 C40 87 44 79 37 77 C29 75 24 84 19 78 C14 72 22 67 18 61 C14 55 6 55 9 48 C12 42 20 45 22 38 C24 31 17 27 22 22 C27 17 34 24 40 18 Z" />
+  <path fill="#7fae3e" fill-opacity="0.4" d="M88 22 C91 19 95 22 93 26 C91 29 87 27 88 22 Z" />
+  <path fill="#7fae3e" fill-opacity="0.35" d="M90 74 C92 72 95 74 94 76 C93 78 90 77 90 74 Z" />
+  <path fill="#7fae3e" fill-opacity="0.35" d="M8 86 C10 84 13 85 13 88 C12 90 9 90 8 86 Z" />
+</svg>

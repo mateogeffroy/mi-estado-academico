@@ -5,8 +5,12 @@ import { useState, useSyncExternalStore } from 'react';
 // Dibujos en los márgenes, como los que se hacen al costado de la hoja. En
 // cada visita cambian cuántos hay, dónde, cuánto giran y cómo tiembla el trazo
 // (un filtro de ruido con semilla al azar), así nunca quedan iguales.
-// Para sumar dibujos, agregalos a public/garabatos/ y a esta lista.
-const DIBUJOS = ['/garabatos/logo.svg', '/garabatos/bola8.svg', '/garabatos/manzana.svg', '/garabatos/cafe.svg'];
+// Para sumar dibujos, agregalos a public/garabatos/ y a esta lista. 'texto' es
+// el nombre de la app escrito con la letra y los colores del logo.
+const DIBUJOS = [
+  '/garabatos/logo.svg', '/garabatos/bola8.svg', '/garabatos/manzana.svg', '/garabatos/cafe.svg',
+  '/garabatos/obelisco.svg', '/garabatos/sol.svg', '/garabatos/mate.svg', '/garabatos/mancha.svg', 'texto',
+];
 
 type Garabato = { src: string; lado: 'left' | 'right'; x: number; y: number; giro: number; tam: number; semilla: number };
 
@@ -43,7 +47,16 @@ export default function Garabatos() {
           </filter>
         ))}
       </svg>
-      {garabatos.map((g, i) => (
+      {garabatos.map((g, i) => g.src === 'texto' ? (
+        <span
+          key={i}
+          className="logo shell-logo-texto lp-garabato-texto"
+          style={{ [g.lado]: `${g.x}%`, top: `${g.y}%`, transform: `rotate(${g.giro}deg)`, filter: `url(#lp-temblor-${i})` }}
+        >
+          <span>Mi Estado</span>
+          <span className="shell-logo-acento">Académico</span>
+        </span>
+      ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={i}
