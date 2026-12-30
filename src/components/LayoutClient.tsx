@@ -17,6 +17,9 @@ import { usePlan } from '../context/PlanContext';
 import IconoCerrar from './ui/IconoCerrar';
 import PanelLateral from './materia/PanelLateral';
 import PanelInstalar from './instalar/PanelInstalar';
+import { leerSesion } from '../infrastructure/offline/sesion';
+import { borrarCopias } from '../infrastructure/offline/copiaLocal';
+import { useSinConexion } from './useSinConexion';
 import { useInstalar } from './instalar/useInstalar';
 
 const INSTALAR_OFRECIDO = 'instalar_ofrecido';
@@ -51,6 +54,13 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   useAtajoBuscar(abrirBuscador);
   const { esApp } = useInstalar();
   const [instalarAbierto, setInstalarAbierto] = useState(false);
+  const sinConexion = useSinConexion();
+  useEffect(() => {
+    // Solo en producción: en desarrollo la caché taparía los cambios del código.
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(e => Sentry.captureException(e));
+    }
+  }, []);
   // La instalación se ofrece sola una única vez, en el navegador, cuando ya
   // hay sesión y no está abierto el aviso de novedades. Después, solo desde
   // el botón «Instalar la app».
@@ -88,7 +98,9 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   }, []);
 
   const fetchUserData = async () => {
+    // getUser va a la red; sin conexión alcanza con el usuario de la sesión guardada.
     const { data } = await supabase.auth.getUser();
+    data.user ??= (await leerSesion(supabase))?.user ?? null;
     if (data.user) {
       const fullName = data.user.user_metadata?.full_name || data.user.email || 'Usuario';
       const avatarUrl = data.user.user_metadata?.avatar_url || '';
@@ -110,7 +122,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
     const checkAccess = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const session = await leerSesion(supabase);
         if (!isMounted) return;
 
         setHasSession(!!session);
@@ -169,6 +181,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    borrarCopias();
     window.location.href = '/login';
   };
 
@@ -254,6 +267,9 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
         }}
       />
 
+      {sinConexion && hasSession && (
+        <div className="aviso-sin-conexion" role="status">Sin conexión: ves lo último que se guardó en este dispositivo. Hasta que vuelva, los cambios no se guardan.</div>
+      )}
       {instalarAbierto && <PanelInstalar onCerrar={() => setInstalarAbierto(false)} />}
 
       {hasSession ? (

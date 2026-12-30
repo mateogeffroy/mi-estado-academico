@@ -1,5 +1,6 @@
 import { AuthChangeEvent, Session, SupabaseClient } from '@supabase/supabase-js';
 import { AuthPort, EventoAuth, UsuarioAutenticado } from '../../application/ports/AuthPort';
+import { leerSesion } from '../offline/sesion';
 
 function aUsuarioAutenticado(session: Session | null): UsuarioAutenticado | null {
   const user = session?.user;
@@ -23,8 +24,7 @@ export class SupabaseAuthAdapter implements AuthPort {
   constructor(private readonly client: SupabaseClient) {}
 
   async obtenerSesionActual(): Promise<UsuarioAutenticado | null> {
-    const { data } = await this.client.auth.getSession();
-    return aUsuarioAutenticado(data.session);
+    return aUsuarioAutenticado(await leerSesion(this.client));
   }
 
   onCambioDeSesion(callback: (evento: EventoAuth, usuario: UsuarioAutenticado | null) => void): () => void {
