@@ -434,9 +434,7 @@
    "name": "Física I",
    "level": 1,
    "type": "Anual",
-   "correlCursada": [
-    "UTN-AM1"
-   ],
+   "correlCursada": [],
    "correlAprobada": [],
    "comisiones": [
     {
