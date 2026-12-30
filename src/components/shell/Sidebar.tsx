@@ -12,6 +12,7 @@ interface SidebarProps {
   onTema: () => void;
   onOpinion: () => void;
   onBuscar?: () => void;
+  onInstalar?: () => void; // solo en el navegador, no en la app instalada
 }
 
 export function Logo() {
@@ -26,7 +27,7 @@ export function Logo() {
   );
 }
 
-export default function Sidebar({ cuenta, tema, onTema, onOpinion, onBuscar }: SidebarProps) {
+export default function Sidebar({ cuenta, tema, onTema, onOpinion, onBuscar, onInstalar }: SidebarProps) {
   const pathname = usePathname();
   const badges = useBadges();
 
@@ -59,6 +60,12 @@ export default function Sidebar({ cuenta, tema, onTema, onOpinion, onBuscar }: S
       </nav>
 
       <div className="shell-pie">
+        {onInstalar && (
+          <button type="button" className="shell-nav-item" onClick={onInstalar}>
+            {ICONOS.instalar}
+            <span className="shell-nav-label">Instalar la app</span>
+          </button>
+        )}
         <button type="button" className="shell-nav-item" onClick={onOpinion}>
           {ICONOS.opinion}
           <span className="shell-nav-label">Dejanos tu opinión</span>
