@@ -268,7 +268,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
       />
 
       {sinConexion && hasSession && (
-        <div className="aviso-sin-conexion" role="status">Sin conexión: ves lo último que se guardó en este dispositivo. Hasta que vuelva, los cambios no se guardan.</div>
+        <div className="aviso-sin-conexion" role="status">Sin conexión: lo que cambies se guarda en este dispositivo y se sube solo cuando vuelva la conexión.</div>
       )}
       {instalarAbierto && <PanelInstalar onCerrar={() => setInstalarAbierto(false)} />}
 
