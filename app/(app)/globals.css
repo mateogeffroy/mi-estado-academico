@@ -1764,3 +1764,9 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
 
 /* Pasos para instalar la app desde el menú del navegador */
 .instalar-pasos { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; list-style: decimal; }
+
+/* Aviso de que no hay conexión: franja fija arriba, sin tapar la barra de abajo */
+.aviso-sin-conexion {
+  position: sticky; top: 0; z-index: 60; padding: 8px 16px; text-align: center;
+  font-size: 12.5px; background: color-mix(in srgb, var(--estado-cursada) 22%, var(--panel)); color: var(--text-strong);
+}
